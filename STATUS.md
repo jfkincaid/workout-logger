@@ -48,13 +48,20 @@ Builders: change only your task's row, inside your pull request. On `main` a row
 
 ## Milestone tags
 
-None yet. A passed review adds `mN` here with the date.
+A passed review adds `mN` here with the date.
+
+- `m0`: 2026-11-30
 
 ## Review log
 
 Newest first. Each entry: date, review (milestone N or final gate), model used, verdict (PASS, PASS WITH FOLLOW-UPS, CHANGES NEEDED, or for the final gate PASS or FAIL), and up to 5 findings. Full detail goes in docs/HISTORY.md.
 
-_No reviews yet._
+- 2026-11-30, Milestone 0, Opus 5.5, PASS WITH FOLLOW-UPS
+  - Checks, CI and the Pages deploy pass; boundary, network, `any`/skip and personal-data greps are clean.
+  - TypeScript pinned to `~6.0` because `typescript-eslint` doesn't support 7 yet; recorded in HISTORY and architecture section 2.
+  - iPhone checks pending (install to home screen, full screen, airplane mode, safe areas, dark mode, three tabs).
+  - LICENSE copyright line still has a TODO (follow-up 1a).
+  - Update notice not yet hidden during a workout; added to task 18's file instead of a follow-up, since it needs the workout screen.
 
 ## Follow-up tasks
 
@@ -62,3 +69,4 @@ Fixes a review asks for. Builders pick these up like any task; they come before 
 
 | # | Fix | From review | Status | PR |
 |---|---|---|---|---|
+| 1a | In `LICENSE`, replace the copyright TODO with the name shown on the repository owner's GitHub profile (ask the owner if none is shown). Read and touch only `LICENSE`. | Milestone 0 | todo | |

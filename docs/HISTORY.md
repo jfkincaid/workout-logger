@@ -4,6 +4,18 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-11-30: Milestone 0 review (scaffolding, CI and deploy)
+
+**Built:** Vite + Preact 11 + TypeScript (strict) project with `base: '/workout-logger/'` (task 1); ESLint import-boundary and network-ban rules, shown failing on a planted plugin import in PR #2 (task 2); CI on every pull request and push (task 3); GitHub Pages deploy from `main` only, publishing `dist` (task 4); PWA manifest, icons, Apple meta tags and a service worker with an "Update ready: Reload" notice that never reloads on its own (task 5); hash router, bottom nav and the shared UI kit with light and dark themes, 16 px inputs and safe-area padding (task 6).
+**Verdict:** PASS WITH FOLLOW-UPS (reviewed on Opus 5.5). `npm ci`, `npm run check` (8 tests) and `npm run build` pass; CI and the Pages deploy were green on the last merge; boundary, `any`/skip, network and personal-data checks found nothing. Not a full PASS because the iPhone checks are not done yet, the LICENSE still has a TODO for the owner's name, and the update notice is not yet hidden during a workout (that needs the workout screen).
+**Plan changes:** task 18 now also hides the update notice during a workout (docs/tasks/18); architecture section 2 lists Preact 11, the TypeScript 6.0 pin and `workbox-window`.
+
+## 2026-11-30: TypeScript pinned to 6.0
+
+**Decision:** Keep TypeScript at `~6.0` (6.0.x) rather than 7.
+**Why:** Task 1 installed TypeScript 7, the new native compiler. In task 2, `typescript-eslint` 8.74 refused to run on it ("does not support TS 7.0"), so lint, which enforces the plugin boundaries, could not run. Joel approved the downgrade. 6.0 does everything this app needs.
+**Revisit:** at a later milestone review, check whether `typescript-eslint` and Vitest support TypeScript 7; if so, a follow-up task can move up.
+
 ## 2026-11-29: Owner's manual and this history
 
 **Decision:** Keep `docs/MANUAL.md` (a plain-English how-to) and this file in the repo. Reviews update both.

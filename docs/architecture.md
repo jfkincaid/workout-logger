@@ -6,8 +6,8 @@ Section numbers are shared across the docs: 2, 3 and 9 are in architecture.md; 4
 
 | Part | Choice | Why |
 |---|---|---|
-| UI | Preact 10 with hooks, TypeScript | Small, fast, React-style code that is easy to write and review |
-| Language | TypeScript, `strict: true` | Types catch mistakes between core and plugins |
+| UI | Preact 11 with hooks, TypeScript | Small, fast, React-style code that is easy to write and review |
+| Language | TypeScript 6.0, `strict: true`, pinned `~6.0` | Types catch mistakes between core and plugins. Held at 6.0 because `typescript-eslint` does not support TypeScript 7 yet (docs/HISTORY.md, 2026-11-30) |
 | Build | Vite with `@preact/preset-vite` | Simple config, fast dev server |
 | PWA | `vite-plugin-pwa` (generateSW mode) | Manifest and offline service worker |
 | Storage | IndexedDB through Dexie 4 | Reliable wrapper; used only inside `src/storage/` |
@@ -17,7 +17,7 @@ Section numbers are shared across the docs: 2, 3 and 9 are in architecture.md; 4
 | Icons | `@vite-pwa/assets-generator` | Makes PWA and Apple icons from one SVG |
 | Hosting | GitHub Pages via GitHub Actions | Free, deploys on push to `main` |
 
-Allowed runtime dependencies: `preact`, `dexie`, `zod`. Allowed dev dependencies: the rest of the table. Use the current stable major of each when task 1 runs, commit `package-lock.json`, and do not upgrade a major version inside a feature task.
+Allowed runtime dependencies: `preact`, `dexie`, `zod`. Allowed dev dependencies: the rest of the table. Use the current stable major of each when task 1 runs, commit `package-lock.json`, and do not upgrade a major version inside a feature task. `workbox-window` is also allowed as a dev dependency: `vite-plugin-pwa` needs it for the update prompt. TypeScript stays on `~6.0` until a milestone review checks that `typescript-eslint` and Vitest support TypeScript 7.
 
 Target: Safari on iOS 17 or later, installed to the home screen. It should also work in desktop Chrome and Safari for development.
 

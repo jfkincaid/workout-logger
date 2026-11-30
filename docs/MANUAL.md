@@ -91,7 +91,7 @@ If Claude says it's blocked, it tells you why. Usually a previous pull request i
 ## 9. The live site and your iPhone (after milestone 0)
 
 1. Turn on GitHub Pages once (during task 4): on github.com open the repo, **Settings**, **Pages**, and under **Source** choose **GitHub Actions**.
-2. The app's address is `https://<your-github-username>.github.io/workout-logger/`.
+2. The app's address is https://jfkincaid.github.io/workout-logger/ (live since milestone 0).
 3. On your iPhone, open that address in **Safari**, tap **Share**, then **Add to Home Screen**.
 4. Always use the home screen icon, not a Safari tab. On iPhone they keep separate data.
 5. When the app shows "Update ready: Reload", tap it on the start screen (it never shows during a workout).
