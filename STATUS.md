@@ -59,7 +59,7 @@ Newest first. Each entry: date, review (milestone N or final gate), model used, 
 - 2026-11-30, Milestone 0, Opus 5.5, PASS WITH FOLLOW-UPS
   - Checks, CI and the Pages deploy pass; boundary, network, `any`/skip and personal-data greps are clean.
   - TypeScript pinned to `~6.0` because `typescript-eslint` doesn't support 7 yet; recorded in HISTORY and architecture section 2.
-  - iPhone: owner says "The iphone version works nicely" (Nov 30); airplane-mode offline load not separately confirmed.
+  - iPhone: owner says it works nicely; it opens in airplane mode after one online open from the home screen icon (Nov 30). The first offline try failed only because that open was skipped; MANUAL section 9 now says so.
   - LICENSE copyright line still has a TODO (follow-up 1a).
   - Update notice not yet hidden during a workout; added to task 18's file instead of a follow-up, since it needs the workout screen.
 
