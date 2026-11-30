@@ -5,7 +5,7 @@ Builders: change only your task's row, inside your pull request. On `main` a row
 | # | Task | M | Depends on | Status | PR |
 |---|---|---|---|---|---|
 | 1 | [Project scaffold](docs/tasks/01-project-scaffold.md) | 0 | nothing | done | #1 |
-| 2 | [Lint rules for import boundaries](docs/tasks/02-lint-rules-for-import-boundaries.md) | 0 | 1 | todo | |
+| 2 | [Lint rules for import boundaries](docs/tasks/02-lint-rules-for-import-boundaries.md) | 0 | 1 | done | |
 | 3 | [CI workflow](docs/tasks/03-ci-workflow.md) | 0 | 1, 2 | todo | |
 | 4 | [Deploy to GitHub Pages](docs/tasks/04-deploy-to-github-pages.md) | 0 | 3 | todo | |
 | 5 | [PWA manifest, icons and offline](docs/tasks/05-pwa-manifest-icons-and-offline.md) | 0 | 4 | todo | |
