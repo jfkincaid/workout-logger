@@ -1,0 +1,11 @@
+node_modules
+dist
+dev-dist
+coverage
+.claude/settings.local.json
+
+# Never commit real workout data (docs/architecture.md section 9.6)
+*.csv
+*backup*.json
+!src/**/__fixtures__/*.csv
+!src/**/__fixtures__/*backup*.json
