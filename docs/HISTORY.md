@@ -1,0 +1,81 @@
+# Project history
+
+Dated decisions and review results, newest first. Each entry says what was decided and why. Reviews add entries at the top.
+
+---
+
+## 2026-11-29: Owner's manual and this history
+
+**Decision:** Keep `docs/MANUAL.md` (a plain-English how-to) and this file in the repo. Reviews update both.
+**Why:** Joel is new to app design and project management and wants a guide and a record that survive without any one chat.
+
+## 2026-11-29: Layout that keeps reading costs down
+
+**Decision:** Short `CLAUDE.md`; PLAN.md as an overview linking to separate design docs; one file per build task listing exactly what to read; `.claude/settings.json` blocks reading `node_modules`, `dist`, `coverage`, `package-lock.json` and the exercise list; a fresh session per task; milestone reviews read only the changes since the last milestone tag; the final gate samples code by risk.
+**Why:** Every file a session reads costs money. Most tasks need a small, known set of files.
+**Note:** `docs/HISTORY.md` is not blocked, because reviews must edit it. Builders are told not to read it.
+
+## 2026-11-29: Works from the desktop app or VS Code
+
+**Decision:** Everything the work needs (plan, status, review rules, saved commands) lives in the repo.
+**Why:** So Joel can carry on in the Claude desktop app or VS Code if access is lost to Claude Duet.
+
+## 2026-11-29: Final gate on the Fable model
+
+**Decision:** Before version 1.0.0, `/final-gate` runs on the Fable model for an independent last review.
+**Why:** Joel wants a stronger model to sign off before relying on the app for a training history. Using it only once keeps cost down.
+
+## 2026-11-29: Build plan written
+
+**Decision:** 10 milestones (0 to 9), 41 tasks. Backup and export land in milestone 3, right after the data layer and first logging screen.
+**Why:** iOS can clear a web app's storage, so backups have to exist before real workouts pile up.
+
+## 2026-11-29: Version 1 additions
+
+**Decision:** Version 1 also includes: last time's numbers while logging, custom exercises, each set saved the moment it's logged, an in-progress workout that survives closing the app, editing past workouts, and a "last backup was N days ago" nudge with a request for persistent storage.
+**Why:** Joel adopted these from the design review as things a daily logger needs.
+
+## 2026-11-29: Restore replaces everything
+
+**Decision:** Restoring a JSON backup replaces all data, after a clear confirmation, with a one-step undo.
+**Why:** Joel's choice. Simple and predictable, with no half-merged data.
+
+## 2026-11-29: Pounds only for now
+
+**Decision:** The app shows and enters pounds. Each set stores its unit, so kilograms can be added later without changing old data.
+**Why:** Joel trains in pounds and wants the kilogram option kept open.
+
+## 2026-11-29: Preact and TypeScript
+
+**Decision:** Preact with TypeScript, built with Vite.
+**Why:** Small and fast on a phone, familiar React-style code that build sessions write well, and types that catch mistakes between the core and plugins. Joel already knows some TypeScript.
+
+## 2026-11-29: Storage on the phone through one layer
+
+**Decision:** IndexedDB through Dexie, used only behind one repository interface. Database name `workout-logger`, since all of Joel's GitHub Pages sites share one browser origin.
+**Why:** Keeps data on the phone and lets a later native app swap the storage without touching the rest.
+
+## 2026-11-29: Plugin system
+
+**Decision:** A small core (exercises, routines, workouts, sets). Rest timer, history, calendar and backup are built-in plugins on the same versioned hooks Joel's later add-ons will use. Plugins are compiled in, never downloaded.
+**Why:** New features, like progress charts, can be added later without breaking existing ones.
+
+## 2026-11-29: Routines
+
+**Decision:** Free logging is the main mode. Saved named routines can be started and changed on the fly; at the end the app asks "Save changes to this routine?" and changes it only on yes.
+**Why:** Joel's design.
+
+## 2026-11-29: Exercise library
+
+**Decision:** Write our own list of about 100 exercises rather than copy an outside one.
+**Why:** No outside license to track.
+
+## 2026-11-29: A web app first, native later
+
+**Decision:** A Progressive Web App on GitHub Pages from a public repo, with no workout data ever in the repo. A native iPhone app later through Capacitor.
+**Why:** Free, quick to start, and runs on the phone. The known limit: an iPhone web app can't alert when the rest timer ends while the phone is locked; the native app fixes that.
+
+## 2026-11-29: How the work is split
+
+**Decision:** A planner designs and reviews; cheaper build sessions do one task each from the plan; reviews happen at each milestone.
+**Why:** Keeps cost down while keeping quality checks at the points that matter.

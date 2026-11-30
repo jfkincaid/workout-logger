@@ -1,0 +1,64 @@
+# Status
+
+Builders: change only your task's row, inside your pull request. On `main` a row reads `todo`, `done` (its pull request is merged) or `blocked` (say why in the PR column). A task can start when every task in its "Depends on" is `done`.
+
+| # | Task | M | Depends on | Status | PR |
+|---|---|---|---|---|---|
+| 1 | [Project scaffold](docs/tasks/01-project-scaffold.md) | 0 | nothing | todo | |
+| 2 | [Lint rules for import boundaries](docs/tasks/02-lint-rules-for-import-boundaries.md) | 0 | 1 | todo | |
+| 3 | [CI workflow](docs/tasks/03-ci-workflow.md) | 0 | 1, 2 | todo | |
+| 4 | [Deploy to GitHub Pages](docs/tasks/04-deploy-to-github-pages.md) | 0 | 3 | todo | |
+| 5 | [PWA manifest, icons and offline](docs/tasks/05-pwa-manifest-icons-and-offline.md) | 0 | 4 | todo | |
+| 6 | [App shell and shared UI kit](docs/tasks/06-app-shell-and-shared-ui.md) | 0 | 5 | todo | |
+| 7 | [Data model and helpers](docs/tasks/07-data-model-and-helpers.md) | 1 | 1 | todo | |
+| 8 | [Repository interface and Dexie implementation](docs/tasks/08-repository-interface-and-dexie-implementation.md) | 1 | 7 | todo | |
+| 9 | [Core event bus](docs/tasks/09-core-event-bus.md) | 1 | 7 | todo | |
+| 10 | [Settings service](docs/tasks/10-settings-service.md) | 1 | 8 | todo | |
+| 11 | [Platform service (web)](docs/tasks/11-platform-service-web.md) | 1 | 7 | todo | |
+| 12 | [Built-in exercise library and seeding](docs/tasks/12-built-in-exercise-library-and.md) | 1 | 8 | todo | |
+| 13 | [Exercise and workout services](docs/tasks/13-exercise-and-workout-services.md) | 1 | 8, 9, 10, 12 | todo | |
+| 14 | [Core context, useQuery and exercise picker](docs/tasks/14-core-context-usequery-and-exercise.md) | 2 | 6, 13 | todo | |
+| 15 | [Active workout screen: start and add exercises](docs/tasks/15-active-workout-screen-start-and.md) | 2 | 14 | todo | |
+| 16 | [Set entry and logging](docs/tasks/16-set-entry-and-logging.md) | 2 | 15 | todo | |
+| 17 | [Edit and delete sets; reorder, swap and remove exercises](docs/tasks/17-edit-and-delete-sets-reorder.md) | 2 | 16 | todo | |
+| 18 | [Finish, discard and resume](docs/tasks/18-finish-discard-and-resume.md) | 2 | 17 | todo | |
+| 19 | [Last time's numbers](docs/tasks/19-last-times-numbers.md) | 2 | 16 | todo | |
+| 20 | [Plugin API types](docs/tasks/20-plugin-api-types.md) | 3 | 9, 13 | todo | |
+| 21 | [History query implementation](docs/tasks/21-history-query-implementation.md) | 3 | 19, 20 | todo | |
+| 22 | [Plugin host](docs/tasks/22-plugin-host.md) | 3 | 10, 11, 20, 21 | todo | |
+| 23 | [UI extension points and Settings screen](docs/tasks/23-ui-extension-points-and-settings.md) | 3 | 6, 22 | todo | |
+| 24 | [Backup core: snapshot, migrate, restore](docs/tasks/24-backup-core-snapshot-migrate-restore.md) | 3 | 8, 10, 22 | todo | |
+| 25 | [Backup plugin: JSON export and restore screen](docs/tasks/25-backup-plugin-json-export-and.md) | 3 | 23, 24 | todo | |
+| 26 | [CSV export](docs/tasks/26-csv-export.md) | 3 | 25 | todo | |
+| 27 | [Backup nudge and persistent storage](docs/tasks/27-backup-nudge-and-persistent-storage.md) | 3 | 25 | todo | |
+| 28 | [Routine service](docs/tasks/28-routine-service.md) | 4 | 13 | todo | |
+| 29 | [Routines screens](docs/tasks/29-routines-screens.md) | 4 | 14, 28 | todo | |
+| 30 | [Start a workout from a routine](docs/tasks/30-start-a-workout-from-a.md) | 4 | 18, 29 | todo | |
+| 31 | ["Save changes to this routine?"](docs/tasks/31-save-changes-to-this-routine.md) | 4 | 30 | todo | |
+| 32 | [Rest time per exercise in the UI](docs/tasks/32-rest-time-per-exercise-in.md) | 5 | 17, 29 | todo | |
+| 33 | [Rest timer plugin](docs/tasks/33-rest-timer-plugin.md) | 5 | 23, 32 | todo | |
+| 34 | [Workout detail and editing (core)](docs/tasks/34-workout-detail-and-editing-core.md) | 6 | 17, 21, 23 | todo | |
+| 35 | [History plugin](docs/tasks/35-history-plugin.md) | 6 | 21, 23, 34 | todo | |
+| 36 | [Calendar plugin](docs/tasks/36-calendar-plugin.md) | 7 | 21, 23, 34 | todo | |
+| 37 | [Library screen and custom exercises](docs/tasks/37-library-screen-and-custom-exercises.md) | 8 | 14, 23 | todo | |
+| 38 | [Install hint and iOS fit and finish](docs/tasks/38-install-hint-and-ios-fit.md) | 9 | 6, 11 | todo | |
+| 39 | [Keep screen on during workouts](docs/tasks/39-keep-screen-on-during-workouts.md) | 9 | 11, 18 | todo | |
+| 40 | [Content Security Policy and privacy audit](docs/tasks/40-content-security-policy-and-privacy.md) | 9 | 25 | todo | |
+| 41 | [User guide and version 1.0.0](docs/tasks/41-user-guide-and-version-1.md) | 9 | all earlier tasks | todo | |
+
+## Milestone tags
+
+None yet. A passed review adds `mN` here with the date.
+
+## Review log
+
+Newest first. Each entry: date, review (milestone N or final gate), model used, verdict (PASS, PASS WITH FOLLOW-UPS, CHANGES NEEDED, or for the final gate PASS or FAIL), and up to 5 findings. Full detail goes in docs/HISTORY.md.
+
+_No reviews yet._
+
+## Follow-up tasks
+
+Fixes a review asks for. Builders pick these up like any task; they come before the next milestone's tasks.
+
+| # | Fix | From review | Status | PR |
+|---|---|---|---|---|

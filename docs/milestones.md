@@ -1,0 +1,114 @@
+# Milestones
+
+Each milestone ends with `/review-milestone N`. When it passes, the reviewer tags that commit `mN` (m0, m1, ...). The next review reads only the changes since that tag. After milestone 9, `/final-gate` (run on the Fable model) decides on version 1.0.0.
+
+## Milestone 0: Scaffolding, CI and deploy
+
+An empty app that builds, is checked on every change, deploys to GitHub Pages and installs on the iPhone home screen.
+
+| Task | Title | Depends on |
+|---|---|---|
+| 1 | [Project scaffold](tasks/01-project-scaffold.md) | nothing |
+| 2 | [Lint rules for import boundaries](tasks/02-lint-rules-for-import-boundaries.md) | 1 |
+| 3 | [CI workflow](tasks/03-ci-workflow.md) | 1, 2 |
+| 4 | [Deploy to GitHub Pages](tasks/04-deploy-to-github-pages.md) | 3 |
+| 5 | [PWA manifest, icons and offline](tasks/05-pwa-manifest-icons-and-offline.md) | 4 |
+| 6 | [App shell and shared UI kit](tasks/06-app-shell-and-shared-ui.md) | 5 |
+
+## Milestone 1: Core data layer
+
+All data, rules and events, fully tested, with no screens yet.
+
+| Task | Title | Depends on |
+|---|---|---|
+| 7 | [Data model and helpers](tasks/07-data-model-and-helpers.md) | 1 |
+| 8 | [Repository interface and Dexie implementation](tasks/08-repository-interface-and-dexie-implementation.md) | 7 |
+| 9 | [Core event bus](tasks/09-core-event-bus.md) | 7 |
+| 10 | [Settings service](tasks/10-settings-service.md) | 8 |
+| 11 | [Platform service (web)](tasks/11-platform-service-web.md) | 7 |
+| 12 | [Built-in exercise library and seeding](tasks/12-built-in-exercise-library-and.md) | 8 |
+| 13 | [Exercise and workout services](tasks/13-exercise-and-workout-services.md) | 8, 9, 10, 12 |
+
+## Milestone 2: First logging screen
+
+Free logging works on the phone: start, add exercises, log, edit, finish, and see last time's numbers.
+
+| Task | Title | Depends on |
+|---|---|---|
+| 14 | [Core context, useQuery and exercise picker](tasks/14-core-context-usequery-and-exercise.md) | 6, 13 |
+| 15 | [Active workout screen: start and add exercises](tasks/15-active-workout-screen-start-and.md) | 14 |
+| 16 | [Set entry and logging](tasks/16-set-entry-and-logging.md) | 15 |
+| 17 | [Edit and delete sets; reorder, swap and remove exercises](tasks/17-edit-and-delete-sets-reorder.md) | 16 |
+| 18 | [Finish, discard and resume](tasks/18-finish-discard-and-resume.md) | 17 |
+| 19 | [Last time's numbers](tasks/19-last-times-numbers.md) | 16 |
+
+## Milestone 3: Plugin host and backup
+
+Plugins load safely, and backup lands early: JSON backup and restore, CSV export, backup nudge.
+
+| Task | Title | Depends on |
+|---|---|---|
+| 20 | [Plugin API types](tasks/20-plugin-api-types.md) | 9, 13 |
+| 21 | [History query implementation](tasks/21-history-query-implementation.md) | 19, 20 |
+| 22 | [Plugin host](tasks/22-plugin-host.md) | 10, 11, 20, 21 |
+| 23 | [UI extension points and Settings screen](tasks/23-ui-extension-points-and-settings.md) | 6, 22 |
+| 24 | [Backup core: snapshot, migrate, restore](tasks/24-backup-core-snapshot-migrate-restore.md) | 8, 10, 22 |
+| 25 | [Backup plugin: JSON export and restore screen](tasks/25-backup-plugin-json-export-and.md) | 23, 24 |
+| 26 | [CSV export](tasks/26-csv-export.md) | 25 |
+| 27 | [Backup nudge and persistent storage](tasks/27-backup-nudge-and-persistent-storage.md) | 25 |
+
+## Milestone 4: Routines
+
+Saved routines, starting from one, and "Save changes to this routine?".
+
+| Task | Title | Depends on |
+|---|---|---|
+| 28 | [Routine service](tasks/28-routine-service.md) | 13 |
+| 29 | [Routines screens](tasks/29-routines-screens.md) | 14, 28 |
+| 30 | [Start a workout from a routine](tasks/30-start-a-workout-from-a.md) | 18, 29 |
+| 31 | ["Save changes to this routine?"](tasks/31-save-changes-to-this-routine.md) | 30 |
+
+## Milestone 5: Rest timer
+
+A rest timer that stays accurate after the phone sleeps.
+
+| Task | Title | Depends on |
+|---|---|---|
+| 32 | [Rest time per exercise in the UI](tasks/32-rest-time-per-exercise-in.md) | 17, 29 |
+| 33 | [Rest timer plugin](tasks/33-rest-timer-plugin.md) | 23, 32 |
+
+## Milestone 6: History and editing past workouts
+
+History list, per-exercise history, and editing or deleting past workouts.
+
+| Task | Title | Depends on |
+|---|---|---|
+| 34 | [Workout detail and editing (core)](tasks/34-workout-detail-and-editing-core.md) | 17, 21, 23 |
+| 35 | [History plugin](tasks/35-history-plugin.md) | 21, 23, 34 |
+
+## Milestone 7: Calendar
+
+Month calendar of workouts.
+
+| Task | Title | Depends on |
+|---|---|---|
+| 36 | [Calendar plugin](tasks/36-calendar-plugin.md) | 21, 23, 34 |
+
+## Milestone 8: Exercise library and custom exercises
+
+Browse the library, create custom exercises, archive.
+
+| Task | Title | Depends on |
+|---|---|---|
+| 37 | [Library screen and custom exercises](tasks/37-library-screen-and-custom-exercises.md) | 14, 23 |
+
+## Milestone 9: iPhone polish and version 1.0
+
+Fit and finish on iPhone, privacy lock-down, user guide, version 1.0.0.
+
+| Task | Title | Depends on |
+|---|---|---|
+| 38 | [Install hint and iOS fit and finish](tasks/38-install-hint-and-ios-fit.md) | 6, 11 |
+| 39 | [Keep screen on during workouts](tasks/39-keep-screen-on-during-workouts.md) | 11, 18 |
+| 40 | [Content Security Policy and privacy audit](tasks/40-content-security-policy-and-privacy.md) | 25 |
+| 41 | [User guide and version 1.0.0](tasks/41-user-guide-and-version-1.md) | all earlier tasks |

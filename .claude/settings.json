@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./node_modules/**)",
+      "Read(./dist/**)",
+      "Read(./coverage/**)",
+      "Read(./dev-dist/**)",
+      "Read(./package-lock.json)",
+      "Read(./src/core/data/exercises.json)"
+    ]
+  }
+}

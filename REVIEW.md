@@ -1,0 +1,134 @@
+# Review guide
+
+What `/review-milestone N` and `/final-gate` check, and how they record it. Reviewers never change app code. They write findings, add follow-up tasks, update the owner's docs and tag passing milestones.
+
+## 1. Keep the review cheap
+
+- Read the changes, not the codebase. Start with `git diff --stat <previous tag>..main`, then open changed files in the risk order of section 4. For milestone 0 there is no previous tag; use the repository's first commit (`git rev-list --max-parents=0 HEAD`).
+- Read only the "Done when" and "iPhone check" parts of this milestone's task files.
+- Don't read `node_modules/`, `dist/`, `coverage/`, `package-lock.json` or the exercise list. Don't read `docs/HISTORY.md` except to add the new entry at the top.
+- Let tools do the wide checks (lint, tests, `git grep`) instead of reading files to look for problems.
+- Stop reading a file once you know whether it passes.
+
+## 2. Verdicts
+
+- **PASS**: everything in sections 3 and 5 holds. Tag the milestone.
+- **PASS WITH FOLLOW-UPS**: small issues that don't risk data, boundaries or the build. Add follow-up rows, then tag.
+- **CHANGES NEEDED**: anything that risks data loss, breaks a plugin boundary, fails a check, skips a test, or misses a "Done when". Add follow-up rows. Don't tag. The milestone is reviewed again after the fixes merge.
+
+## 3. General checklist (every milestone)
+
+1. **Checks pass:** `npm ci`, `npm run check` and `npm run build` succeed on `main`. CI is green on the last merge.
+2. **Tasks match the plan:** every task in the milestone is `done` in STATUS.md, each "Done when" is met, and the files changed match the task's list (or the pull request explains why not).
+3. **Plugin boundaries:** lint passes with the boundary rules unchanged (`git diff <tag>..main -- eslint.config.js` shows no loosening). `git grep -n "from 'dexie'"` finds nothing outside `src/storage/dexie/`. `git grep -nE "from '\.\./\.\./(core|storage|app|plugin-host)" src/plugins` finds nothing. Plugins don't write core records.
+4. **Core untouched by plugins:** core code has no plugin-specific names or special cases (`git grep -nE "rest-timer|calendar|history|backup" src/core src/app` returns only the expected core backup module and core routes). The app still starts with every plugin disabled.
+5. **Types and tests:** no `any`, no `@ts-ignore` without a reason, no `.skip` or `.only` (`git grep -nE "\.skip\(|\.only\(|: any\b|as any" src`). New logic has tests that would fail if it broke.
+6. **Data safety:** every logged set is written at once; multi-record changes use a transaction; events fire after the write; destructive actions confirm and name what is lost.
+7. **Migrations:** if `DATA_SCHEMA_VERSION` or any stored shape changed, section 6.4's five steps are all present, including a frozen old-version fixture and its test.
+8. **Backup round trip:** once milestone 3 exists, the round-trip test runs and passes, and new data (new fields, plugin data) is covered by the fixture.
+9. **Offline and PWA:** the build still emits the manifest and service worker; no network calls in app code (`git grep -nE "fetch\(|XMLHttpRequest|WebSocket|EventSource|https?://" src` shows nothing unexpected).
+10. **No personal data:** `git ls-files | grep -iE "\.csv$|backup.*\.json$"` lists only made-up fixtures under `__fixtures__/`. No real names, emails, phone numbers or workout logs anywhere in the diff.
+11. **Dependencies:** `git diff <tag>..main -- package.json` adds nothing beyond the allowed list in section 2, or the pull request gives a reason the reviewer accepts.
+12. **iPhone checks:** list this milestone's iPhone checks for the owner, and record the answers. A failed iPhone check is CHANGES NEEDED.
+
+## 4. Risk order for reading changed files
+
+1. `src/storage/`, `src/core/backup/`
+2. `src/plugin-host/`, `src/plugin-api/`
+3. `src/core/services/`, `src/core/model/`
+4. `src/plugins/`
+5. `src/app/`, `src/ui/`
+6. Config, workflows, docs
+
+## 5. Milestone checklists
+
+**M0 Scaffolding, CI and deploy**
+- Strict TypeScript; scripts in task 1 exist; Vite base is `/workout-logger/`.
+- Lint fails on a planted boundary break (shown in task 2's pull request).
+- CI runs on pull requests; deploy runs on `main` only and publishes `dist`.
+- Manifest, icons, service worker with update prompt that never reloads on its own.
+- `.claude/settings.json` and `.claude/commands/` are committed, not ignored.
+- iPhone: installs to the home screen, opens full screen, loads in airplane mode, safe areas and dark mode look right.
+
+**M1 Core data layer**
+- Types match section 4.2 exactly; database name is `workout-logger`.
+- Repository contract tests are reusable (factory-based) and cover cascades, transactions and `replaceAll`.
+- Services enforce limits and the single active workout; events fire once, after commit, never on a failed write.
+- Exercise list test passes; seeding is idempotent and keeps archived built-ins archived.
+- Platform service fails quietly when an API is missing.
+
+**M2 First logging screen**
+- A set is saved the moment "Log set" is tapped; no in-memory batching.
+- Prefill and "Last time" follow section 10; warm-ups are marked and left out of "Last time".
+- Swap is blocked when a card has sets; remove and discard confirm.
+- In-progress workout resumes after a forced close; the 12-hour prompt works.
+- iPhone: log, force-close, reopen with nothing lost; decimal and number keypads; no zoom on inputs.
+
+**M3 Plugin host and backup**
+- Plugin API matches section 5.1; CHANGELOG has an entry; `PLUGIN_API_VERSION` is 1.
+- Host covers every status in task 22; a crashing plugin or slot leaves the core working.
+- Plugin storage and settings are isolated by plugin id.
+- Backup restore follows section 6.3's eight steps in order; bad files change nothing; undo works.
+- Round-trip test is deep-equal, including plugin data and a kg set.
+- CSV matches section 6.5's header and quoting.
+- iPhone: back up to Files, restore from it, counts match; CSV opens in Numbers; nudge shows and clears.
+
+**M4 Routines**
+- Starting from a routine copies it; editing the workout never changes the routine.
+- The routine diff counts only added, removed, swapped and reordered exercises.
+- "Save changes to this routine?" changes the routine only on yes; targets survive for kept items.
+- iPhone: the No and Yes paths from task 31.
+
+**M5 Rest timer**
+- Timer state is a timestamp in plugin storage; remaining time is computed, not counted down.
+- It survives reload and backgrounding; it clears on finish, discard and restore.
+- The plugin reaches the core only through its context.
+- The settings note about iPhone alerts is present.
+- iPhone: lock the phone past the rest time, return, see "Rest ended ... ago"; chime plays with the app open.
+
+**M6 History and editing**
+- Editing a finished workout emits `workout.edited`; deleting emits `workout.deleted`; date changes recompute `localDate`.
+- History is read-only through `ctx.history` and refreshes on events.
+- Archived exercises still show by name in history.
+- iPhone: edit last week's weight and see it in History.
+
+**M7 Calendar**
+- Week start follows the setting; months and leap years are right; days with two workouts list both.
+- iPhone: grid fits the width with no sideways scroll.
+
+**M8 Exercise library**
+- Custom exercises create and edit; archive hides from the picker but not from history or routines.
+- Built-ins can be archived, not renamed.
+
+**M9 iPhone polish and version 1.0**
+- Install hint shows only in a Safari tab.
+- Wake lock fails quietly.
+- CSP is in place with no console errors through a full log, backup, restore cycle.
+- README user guide covers install, logging, routines, timer limits, backup, restore, CSV, updates.
+- Version shows in Settings and `package.json` is `1.0.0`.
+
+## 6. Recording the review
+
+1. **STATUS.md review log:** add an entry at the top: date, "Milestone N", the model used, verdict, up to five findings in one line each.
+2. **Follow-ups:** add a row to "Follow-up tasks" for each fix, numbered `NNa`, `NNb` after the task it belongs to, with a one-line fix description detailed enough to start cold, and the files to read and touch.
+3. **docs/HISTORY.md:** add a dated entry at the top: what the milestone built, the verdict and why, any change to the plan and its reason.
+4. **docs/MANUAL.md:** update the sections this milestone unlocks (each section says which milestone it needs) and remove "not yet" notes that no longer apply.
+5. **Commit and tag:** commit the doc changes to `main` with a message like `Review: milestone 3 PASS`, push, and on PASS or PASS WITH FOLLOW-UPS create and push tag `mN` (`git tag mN && git push origin mN`). Add the tag and date under "Milestone tags" in STATUS.md in the same commit.
+6. **Tell the owner** in plain words: the verdict, what the owner needs to do (iPhone checks, merges), and what the next task is.
+
+## 7. Final gate (version 1.0.0)
+
+Run with `/final-gate` on the Fable model, after milestone 9 passes. Its job is an independent last look, not a rerun of every review.
+
+Reads: `PLAN.md`, this file, the STATUS.md table and review log, `docs/plugin-api.md` section 5.5 and `docs/storage-and-backup.md` sections 6.3 and 6.4. Then code by risk, sampling rather than reading everything:
+
+1. Restore and migrations: `src/core/backup/restore.ts`, `migrate.ts`, `format.ts`, and their tests.
+2. Repository: `src/storage/dexie/dexieRepository.ts` (transactions, `replaceAll`, cascades).
+3. Plugin host: `src/plugin-host/host.ts` and `context.ts` (isolation, capabilities, migrations).
+4. Logging writes: `logSet`, `finishWorkout`, `discardWorkout` in `src/core/services/workoutService.ts`.
+5. One plugin end to end, chosen by the gate (usually `rest-timer`), to confirm it uses only its context.
+6. Any file the review log flagged that a follow-up changed.
+
+Checks: every general check in section 3 across the whole repository (from the first commit to `main`); all follow-up rows are `done`; every milestone has a PASS or PASS WITH FOLLOW-UPS tag; the owner confirms the M9 iPhone checks and one full backup-and-restore on the phone.
+
+Verdict: **PASS** only if nothing would risk the owner's data, the boundaries hold, all checks pass and the iPhone checks are confirmed. Otherwise **FAIL**, with each reason and a follow-up row for it. Record it as in section 6 (review log, HISTORY.md, MANUAL.md). On PASS, tag `v1.0.0` and push the tag.

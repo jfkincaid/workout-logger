@@ -1,0 +1,130 @@
+# Owner's manual
+
+Your plain-English guide to running this project. Each milestone review updates the sections it affects. A section marked "after milestone N" won't work until that milestone is done.
+
+Build sessions don't read this file, so it costs nothing to keep it detailed.
+
+---
+
+## 1. Words you'll see
+
+- **Repository (repo):** the project's folder on GitHub, with every file and its full change history.
+- **Clone:** your own copy of the repo on your computer. You make it once.
+- **Commit:** a saved snapshot of changes, with a short message saying what changed.
+- **Branch:** a separate line of work. Each task is built on its own branch so `main` stays working.
+- **main:** the main branch. Whatever is on `main` is what goes live.
+- **Push / pull:** push sends your computer's commits to GitHub; pull brings GitHub's newest commits to your computer.
+- **Pull request (PR):** a request to add a branch's changes to `main`. You read it and press Merge.
+- **Merge:** adding a pull request's changes into `main`.
+- **Tag:** a name pinned to one moment in the history, like `m3` (end of milestone 3) or `v1.0.0`.
+- **CI:** the automatic checks GitHub runs on every change (tests, type checks, build). A green check means they passed.
+- **Deploy:** publishing the app to the web. Here it happens on its own after each merge to `main`.
+- **PWA:** a website that installs to your home screen, opens full screen and works offline.
+- **Session:** one conversation with Claude Code. `/clear` empties it so the next task starts fresh.
+- **Model:** which Claude does the work. You switch with `/model`.
+
+## 2. What each file is for
+
+- `CLAUDE.md`: short rules every Claude session reads first.
+- `PLAN.md`: the overview and a map of the other docs.
+- `STATUS.md`: which tasks are done, milestone tags, and the review log. Glance here to see where things stand.
+- `docs/tasks/`: one file per build task.
+- `docs/milestones.md`: what each milestone delivers.
+- `docs/architecture.md`, `data-model.md`, `plugin-api.md`, `storage-and-backup.md`, `ios-and-pwa.md`, `logging-screen.md`: the design detail builders read only when a task points them there.
+- `REVIEW.md`: what reviews check.
+- `docs/MANUAL.md`: this file.
+- `docs/HISTORY.md`: what was decided, when, and why.
+- `.claude/commands/`: the saved commands `/next-task`, `/review-milestone` and `/final-gate`.
+- `.claude/settings.json`: stops Claude from reading big files that would cost you money and never help.
+
+## 3. One-time setup on your computer
+
+You need this only if you work outside Claude Duet (or want the option).
+
+1. Install **Git** (git-scm.com), **Node.js** LTS (nodejs.org), and the **GitHub CLI** (cli.github.com).
+2. Install either the **Claude desktop app** or **VS Code** with the **Claude Code** extension.
+3. Open a terminal (on Windows, "Terminal" or "PowerShell"; on a Mac, "Terminal") and run `gh auth login`. Choose GitHub.com, HTTPS, and log in with your browser.
+4. Pick a folder for projects, go there in the terminal (for example `cd Documents`), and run `gh repo clone <your-github-username>/workout-logger`. You now have a `workout-logger` folder. This is your clone.
+
+## 4. Opening the project
+
+- **Claude desktop app:** open the Code tab, choose the `workout-logger` folder.
+- **VS Code:** File, Open Folder, choose `workout-logger`, then open the Claude Code panel.
+
+Either way, Claude reads `CLAUDE.md` on its own and the saved commands work the same. First thing each time, type: `pull the latest from main` (or run `git pull` in the terminal).
+
+## 5. Building a task
+
+1. Start a fresh session (or type `/clear`). One task per session keeps cost down.
+2. Pick a cheaper model for building with `/model` if you like (a Sonnet model is plenty for these tasks).
+3. Type `/next-task`. Claude says which task it's starting, builds it, runs the checks, and gives you a pull request link.
+4. Open the link. Wait for the green check. Press **Merge pull request**, then **Confirm merge**. (Or tell Claude "merge the pull request".)
+5. If the task lists an iPhone check, do it a few minutes after merging, once the site has updated.
+6. Repeat from step 1 until every task in the milestone shows `done` in STATUS.md.
+
+If Claude says it's blocked, it tells you why. Usually a previous pull request isn't merged yet.
+
+## 6. Reviewing a milestone
+
+1. When a milestone's tasks are all `done`, start a fresh session and type `/review-milestone 3` (with the milestone number).
+2. It runs the checks, reads only what changed since the last milestone, and asks you to do a few iPhone checks. Answer each one.
+3. Verdicts:
+   - **PASS:** tagged; start the next milestone.
+   - **PASS WITH FOLLOW-UPS:** tagged; small fixes are listed in STATUS.md and `/next-task` does them first.
+   - **CHANGES NEEDED:** not tagged. Fixes are listed in STATUS.md. Run `/next-task` until they're done, then run the same review again.
+4. The review writes a short entry in STATUS.md and a fuller one in `docs/HISTORY.md`, and updates this manual.
+
+## 7. The final gate with Fable (after milestone 9)
+
+1. Start a fresh session and type `/model`. Choose **Fable** from the list. (If it isn't listed, your plan doesn't include it.)
+2. Type `/final-gate`. It reads the plan, the review log and the riskiest code, and asks you to confirm a few things on your iPhone, including one full backup and restore.
+3. **PASS** tags version `v1.0.0`. **FAIL** lists each reason as a fix task; do them with `/next-task`, then run the gate again.
+4. Switch back to a cheaper model with `/model` afterwards.
+
+## 8. Keeping cost down
+
+- New session (or `/clear`) for every task and every review.
+- Let `/next-task` choose; don't ask a builder to "look around the code".
+- Don't paste large files or logs into the chat; point to the file name instead.
+- Use the Fable model only for the final gate.
+
+## 9. The live site and your iPhone (after milestone 0)
+
+1. Turn on GitHub Pages once (during task 4): on github.com open the repo, **Settings**, **Pages**, and under **Source** choose **GitHub Actions**.
+2. The app's address is `https://<your-github-username>.github.io/workout-logger/`.
+3. On your iPhone, open that address in **Safari**, tap **Share**, then **Add to Home Screen**.
+4. Always use the home screen icon, not a Safari tab. On iPhone they keep separate data.
+5. When the app shows "Update ready: Reload", tap it on the start screen (it never shows during a workout).
+
+## 10. Backing up and restoring your data (after milestone 3)
+
+Your workouts live only on your phone. Deleting the home screen icon deletes them, and iOS can clear storage when space runs low. Back up often.
+
+- **Back up:** More, **Backup & export**, **Back up now**. Choose **Save to Files** (iCloud Drive is a good place).
+- **Restore:** same screen, **Restore from backup**, pick the file, read the counts, tap **Replace all my data**. This replaces everything on the phone with the file's contents.
+- **Undo a restore:** **Undo last restore** on the same screen, until you restore again.
+- **Spreadsheet copy:** **Export sets (CSV)** gives one row per set for Numbers, Excel, R or Python. It can't be restored from.
+
+## 11. Git cheat sheet
+
+You rarely need these, since Claude does them for you. Say the words in quotes, or type the command.
+
+| You want to | Say to Claude | Or type |
+|---|---|---|
+| Get the newest version | "pull the latest from main" | `git pull` |
+| See where things stand | "what's the git status?" | `git status` |
+| Go back to main | "switch to main" | `git checkout main` |
+| See open pull requests | "list open pull requests" | `gh pr list` |
+| Merge a pull request | "merge pull request 12" | `gh pr merge 12` |
+| Throw away unsaved local changes | "discard my local changes" (careful) | `git restore .` |
+| See recent history | "show the last 10 commits" | `git log --oneline -10` |
+
+## 12. If you lose access to Claude Duet
+
+Nothing is lost. Everything is in the repo. Do sections 3 and 4, then carry on with sections 5 to 7. STATUS.md shows where you left off.
+
+## 13. When something goes wrong
+
+- **A check fails on a pull request:** tell the build session "the checks failed, please fix", or start a fresh session and type `/next-task 14` (with that task number).
+- **The site didn't update:** on github.com open the repo, **Actions**, and look for a red mark on "Deploy". Tell Claude what it says.
+- **Claude wants to read a blocked file:** say no unless you know why it needs it.
