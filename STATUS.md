@@ -50,7 +50,7 @@ Builders: change only your task's row, inside your pull request. On `main` a row
 
 A passed review adds `mN` here with the date.
 
-- `m0`: 2026-11-30
+- `m0`: 2026-11-30 (review passed on commit 063f1eb; the git tag itself still has to be pushed from the owner's computer or GitHub, see docs/HISTORY.md)
 
 ## Review log
 
