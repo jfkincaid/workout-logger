@@ -1,0 +1,36 @@
+import type { JSX } from 'preact';
+
+export type IconName = 'log' | 'routines' | 'more' | 'plus' | 'minus' | 'close' | 'check';
+
+const PATHS: Record<IconName, string> = {
+  log: 'M4 12h3l2-6 4 12 2-6h5',
+  routines: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
+  close: 'M6 6l12 12M18 6L6 18',
+  check: 'M5 12l5 5L20 7',
+};
+
+export interface IconProps {
+  name: IconName;
+  size?: number;
+}
+
+export function Icon({ name, size = 24 }: IconProps): JSX.Element {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}
