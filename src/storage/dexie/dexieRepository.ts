@@ -20,7 +20,9 @@ export function createDexieRepository(db: WorkoutLoggerDb = new WorkoutLoggerDb(
   }
 
   return {
-    transaction: (fn) => db.transaction('rw', db.tables, fn),
+    // The async wrapper keeps Dexie's transaction alive across the service's own awaits, including
+    // ones that do no database work. Passing `fn` straight through lets the transaction commit early.
+    transaction: (fn) => db.transaction('rw', db.tables, async () => fn()),
 
     getExercise: (id) => db.exercises.get(id),
     getExerciseByBuiltinKey: (key) => db.exercises.where('builtinKey').equals(key).first(),
