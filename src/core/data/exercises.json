@@ -1,0 +1,709 @@
+[
+  {
+    "key": "back-squat-barbell",
+    "name": "Back Squat (Barbell)",
+    "equipment": "barbell",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": ["glutes", "hamstrings", "lower_back"]
+  },
+  {
+    "key": "front-squat-barbell",
+    "name": "Front Squat (Barbell)",
+    "equipment": "barbell",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": ["glutes", "abs"]
+  },
+  {
+    "key": "deadlift-barbell",
+    "name": "Deadlift (Barbell)",
+    "equipment": "barbell",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": ["glutes", "lower_back", "traps", "forearms"]
+  },
+  {
+    "key": "romanian-deadlift-barbell",
+    "name": "Romanian Deadlift (Barbell)",
+    "equipment": "barbell",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": ["glutes", "lower_back"]
+  },
+  {
+    "key": "bench-press-barbell",
+    "name": "Bench Press (Barbell)",
+    "equipment": "barbell",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": ["triceps", "shoulders"]
+  },
+  {
+    "key": "incline-bench-press-barbell",
+    "name": "Incline Bench Press (Barbell)",
+    "equipment": "barbell",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": ["shoulders", "triceps"]
+  },
+  {
+    "key": "decline-bench-press-barbell",
+    "name": "Decline Bench Press (Barbell)",
+    "equipment": "barbell",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": ["triceps", "shoulders"]
+  },
+  {
+    "key": "close-grip-bench-press-barbell",
+    "name": "Close-Grip Bench Press (Barbell)",
+    "equipment": "barbell",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": ["chest", "shoulders"]
+  },
+  {
+    "key": "overhead-press-barbell",
+    "name": "Overhead Press (Barbell)",
+    "equipment": "barbell",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": ["triceps", "traps"]
+  },
+  {
+    "key": "bent-over-row-barbell",
+    "name": "Bent-Over Row (Barbell)",
+    "equipment": "barbell",
+    "primaryMuscle": "back",
+    "secondaryMuscles": ["lats", "biceps", "lower_back"]
+  },
+  {
+    "key": "pendlay-row-barbell",
+    "name": "Pendlay Row (Barbell)",
+    "equipment": "barbell",
+    "primaryMuscle": "back",
+    "secondaryMuscles": ["lats", "biceps"]
+  },
+  {
+    "key": "hip-thrust-barbell",
+    "name": "Hip Thrust (Barbell)",
+    "equipment": "barbell",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": ["hamstrings"]
+  },
+  {
+    "key": "curl-barbell",
+    "name": "Curl (Barbell)",
+    "equipment": "barbell",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": ["forearms"]
+  },
+  {
+    "key": "good-morning-barbell",
+    "name": "Good Morning (Barbell)",
+    "equipment": "barbell",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": ["glutes", "lower_back"]
+  },
+  {
+    "key": "shrug-barbell",
+    "name": "Shrug (Barbell)",
+    "equipment": "barbell",
+    "primaryMuscle": "traps",
+    "secondaryMuscles": ["forearms"]
+  },
+  {
+    "key": "lunge-barbell",
+    "name": "Lunge (Barbell)",
+    "equipment": "barbell",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": ["glutes", "hamstrings"]
+  },
+  {
+    "key": "skull-crusher-barbell",
+    "name": "Skull Crusher (Barbell)",
+    "equipment": "barbell",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "sumo-deadlift-barbell",
+    "name": "Sumo Deadlift (Barbell)",
+    "equipment": "barbell",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": ["quads", "adductors", "hamstrings"]
+  },
+  {
+    "key": "upright-row-barbell",
+    "name": "Upright Row (Barbell)",
+    "equipment": "barbell",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": ["traps", "biceps"]
+  },
+  {
+    "key": "bench-press-dumbbell",
+    "name": "Bench Press (Dumbbell)",
+    "equipment": "dumbbell",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": ["triceps", "shoulders"]
+  },
+  {
+    "key": "incline-bench-press-dumbbell",
+    "name": "Incline Bench Press (Dumbbell)",
+    "equipment": "dumbbell",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": ["shoulders", "triceps"]
+  },
+  {
+    "key": "shoulder-press-dumbbell",
+    "name": "Shoulder Press (Dumbbell)",
+    "equipment": "dumbbell",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": ["triceps"]
+  },
+  {
+    "key": "lateral-raise-dumbbell",
+    "name": "Lateral Raise (Dumbbell)",
+    "equipment": "dumbbell",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "front-raise-dumbbell",
+    "name": "Front Raise (Dumbbell)",
+    "equipment": "dumbbell",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "rear-delt-fly-dumbbell",
+    "name": "Rear Delt Fly (Dumbbell)",
+    "equipment": "dumbbell",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": ["back", "traps"]
+  },
+  {
+    "key": "one-arm-row-dumbbell",
+    "name": "One-Arm Row (Dumbbell)",
+    "equipment": "dumbbell",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": ["back", "biceps"]
+  },
+  {
+    "key": "curl-dumbbell",
+    "name": "Curl (Dumbbell)",
+    "equipment": "dumbbell",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": ["forearms"]
+  },
+  {
+    "key": "hammer-curl-dumbbell",
+    "name": "Hammer Curl (Dumbbell)",
+    "equipment": "dumbbell",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": ["forearms"]
+  },
+  {
+    "key": "incline-curl-dumbbell",
+    "name": "Incline Curl (Dumbbell)",
+    "equipment": "dumbbell",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "overhead-triceps-extension-dumbbell",
+    "name": "Overhead Triceps Extension (Dumbbell)",
+    "equipment": "dumbbell",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "goblet-squat-dumbbell",
+    "name": "Goblet Squat (Dumbbell)",
+    "equipment": "dumbbell",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": ["glutes", "abs"]
+  },
+  {
+    "key": "bulgarian-split-squat-dumbbell",
+    "name": "Bulgarian Split Squat (Dumbbell)",
+    "equipment": "dumbbell",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": ["glutes", "hamstrings"]
+  },
+  {
+    "key": "lunge-dumbbell",
+    "name": "Lunge (Dumbbell)",
+    "equipment": "dumbbell",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": ["glutes", "hamstrings"]
+  },
+  {
+    "key": "romanian-deadlift-dumbbell",
+    "name": "Romanian Deadlift (Dumbbell)",
+    "equipment": "dumbbell",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": ["glutes", "lower_back"]
+  },
+  {
+    "key": "fly-dumbbell",
+    "name": "Fly (Dumbbell)",
+    "equipment": "dumbbell",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": ["shoulders"]
+  },
+  {
+    "key": "shrug-dumbbell",
+    "name": "Shrug (Dumbbell)",
+    "equipment": "dumbbell",
+    "primaryMuscle": "traps",
+    "secondaryMuscles": ["forearms"]
+  },
+  {
+    "key": "step-up-dumbbell",
+    "name": "Step-Up (Dumbbell)",
+    "equipment": "dumbbell",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": ["glutes"]
+  },
+  {
+    "key": "hip-thrust-dumbbell",
+    "name": "Hip Thrust (Dumbbell)",
+    "equipment": "dumbbell",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": ["hamstrings"]
+  },
+  {
+    "key": "wrist-curl-dumbbell",
+    "name": "Wrist Curl (Dumbbell)",
+    "equipment": "dumbbell",
+    "primaryMuscle": "forearms",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "leg-press-machine",
+    "name": "Leg Press (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": ["glutes", "hamstrings"]
+  },
+  {
+    "key": "hack-squat-machine",
+    "name": "Hack Squat (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": ["glutes"]
+  },
+  {
+    "key": "leg-extension-machine",
+    "name": "Leg Extension (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "seated-leg-curl-machine",
+    "name": "Seated Leg Curl (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "lying-leg-curl-machine",
+    "name": "Lying Leg Curl (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "chest-press-machine",
+    "name": "Chest Press (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": ["triceps", "shoulders"]
+  },
+  {
+    "key": "incline-chest-press-machine",
+    "name": "Incline Chest Press (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": ["shoulders", "triceps"]
+  },
+  {
+    "key": "pec-deck-machine",
+    "name": "Pec Deck (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": ["shoulders"]
+  },
+  {
+    "key": "shoulder-press-machine",
+    "name": "Shoulder Press (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": ["triceps"]
+  },
+  {
+    "key": "lateral-raise-machine",
+    "name": "Lateral Raise (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "seated-row-machine",
+    "name": "Seated Row (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "back",
+    "secondaryMuscles": ["lats", "biceps"]
+  },
+  {
+    "key": "lat-pulldown-machine",
+    "name": "Lat Pulldown (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": ["biceps", "back"]
+  },
+  {
+    "key": "hip-abduction-machine",
+    "name": "Hip Abduction (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "abductors",
+    "secondaryMuscles": ["glutes"]
+  },
+  {
+    "key": "hip-adduction-machine",
+    "name": "Hip Adduction (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "adductors",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "standing-calf-raise-machine",
+    "name": "Standing Calf Raise (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "seated-calf-raise-machine",
+    "name": "Seated Calf Raise (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "assisted-pull-up-machine",
+    "name": "Assisted Pull-Up (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": ["biceps", "back"]
+  },
+  {
+    "key": "preacher-curl-machine",
+    "name": "Preacher Curl (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "triceps-dip-machine",
+    "name": "Triceps Dip (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": ["chest", "shoulders"]
+  },
+  {
+    "key": "glute-kickback-machine",
+    "name": "Glute Kickback (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": ["hamstrings"]
+  },
+  {
+    "key": "rear-delt-fly-machine",
+    "name": "Rear Delt Fly (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": ["back", "traps"]
+  },
+  {
+    "key": "back-extension-machine",
+    "name": "Back Extension (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "lower_back",
+    "secondaryMuscles": ["glutes", "hamstrings"]
+  },
+  {
+    "key": "ab-crunch-machine",
+    "name": "Ab Crunch (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "abs",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "triceps-pushdown-cable",
+    "name": "Triceps Pushdown (Cable)",
+    "equipment": "cable",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "overhead-triceps-extension-cable",
+    "name": "Overhead Triceps Extension (Cable)",
+    "equipment": "cable",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "curl-cable",
+    "name": "Curl (Cable)",
+    "equipment": "cable",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": ["forearms"]
+  },
+  {
+    "key": "face-pull-cable",
+    "name": "Face Pull (Cable)",
+    "equipment": "cable",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": ["traps", "back"]
+  },
+  {
+    "key": "seated-row-cable",
+    "name": "Seated Row (Cable)",
+    "equipment": "cable",
+    "primaryMuscle": "back",
+    "secondaryMuscles": ["lats", "biceps"]
+  },
+  {
+    "key": "lat-pulldown-cable",
+    "name": "Lat Pulldown (Cable)",
+    "equipment": "cable",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": ["biceps", "back"]
+  },
+  {
+    "key": "crossover-cable",
+    "name": "Crossover (Cable)",
+    "equipment": "cable",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": ["shoulders"]
+  },
+  {
+    "key": "lateral-raise-cable",
+    "name": "Lateral Raise (Cable)",
+    "equipment": "cable",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "woodchopper-cable",
+    "name": "Woodchopper (Cable)",
+    "equipment": "cable",
+    "primaryMuscle": "obliques",
+    "secondaryMuscles": ["abs", "shoulders"]
+  },
+  {
+    "key": "crunch-cable",
+    "name": "Crunch (Cable)",
+    "equipment": "cable",
+    "primaryMuscle": "abs",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "pull-through-cable",
+    "name": "Pull-Through (Cable)",
+    "equipment": "cable",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": ["hamstrings"]
+  },
+  {
+    "key": "straight-arm-pulldown-cable",
+    "name": "Straight-Arm Pulldown (Cable)",
+    "equipment": "cable",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": ["triceps"]
+  },
+  {
+    "key": "glute-kickback-cable",
+    "name": "Glute Kickback (Cable)",
+    "equipment": "cable",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": ["hamstrings"]
+  },
+  {
+    "key": "squat-smith",
+    "name": "Squat (Smith Machine)",
+    "equipment": "smith",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": ["glutes", "hamstrings"]
+  },
+  {
+    "key": "bench-press-smith",
+    "name": "Bench Press (Smith Machine)",
+    "equipment": "smith",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": ["triceps", "shoulders"]
+  },
+  {
+    "key": "incline-press-smith",
+    "name": "Incline Press (Smith Machine)",
+    "equipment": "smith",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": ["shoulders", "triceps"]
+  },
+  {
+    "key": "shoulder-press-smith",
+    "name": "Shoulder Press (Smith Machine)",
+    "equipment": "smith",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": ["triceps"]
+  },
+  {
+    "key": "pull-up-bodyweight",
+    "name": "Pull-Up (Bodyweight)",
+    "equipment": "bodyweight",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": ["biceps", "back"]
+  },
+  {
+    "key": "chin-up-bodyweight",
+    "name": "Chin-Up (Bodyweight)",
+    "equipment": "bodyweight",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": ["biceps", "back"]
+  },
+  {
+    "key": "push-up-bodyweight",
+    "name": "Push-Up (Bodyweight)",
+    "equipment": "bodyweight",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": ["triceps", "shoulders"]
+  },
+  {
+    "key": "dip-bodyweight",
+    "name": "Dip (Bodyweight)",
+    "equipment": "bodyweight",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": ["chest", "shoulders"]
+  },
+  {
+    "key": "inverted-row-bodyweight",
+    "name": "Inverted Row (Bodyweight)",
+    "equipment": "bodyweight",
+    "primaryMuscle": "back",
+    "secondaryMuscles": ["lats", "biceps"]
+  },
+  {
+    "key": "plank-bodyweight",
+    "name": "Plank (Bodyweight)",
+    "equipment": "bodyweight",
+    "primaryMuscle": "abs",
+    "secondaryMuscles": ["obliques", "shoulders"]
+  },
+  {
+    "key": "hanging-leg-raise-bodyweight",
+    "name": "Hanging Leg Raise (Bodyweight)",
+    "equipment": "bodyweight",
+    "primaryMuscle": "abs",
+    "secondaryMuscles": ["forearms"]
+  },
+  {
+    "key": "back-extension-bodyweight",
+    "name": "Back Extension (Bodyweight)",
+    "equipment": "bodyweight",
+    "primaryMuscle": "lower_back",
+    "secondaryMuscles": ["glutes", "hamstrings"]
+  },
+  {
+    "key": "crunch-bodyweight",
+    "name": "Crunch (Bodyweight)",
+    "equipment": "bodyweight",
+    "primaryMuscle": "abs",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "sit-up-bodyweight",
+    "name": "Sit-Up (Bodyweight)",
+    "equipment": "bodyweight",
+    "primaryMuscle": "abs",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "bodyweight-squat-bodyweight",
+    "name": "Bodyweight Squat (Bodyweight)",
+    "equipment": "bodyweight",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": ["glutes"]
+  },
+  {
+    "key": "lunge-bodyweight",
+    "name": "Lunge (Bodyweight)",
+    "equipment": "bodyweight",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": ["glutes", "hamstrings"]
+  },
+  {
+    "key": "glute-bridge-bodyweight",
+    "name": "Glute Bridge (Bodyweight)",
+    "equipment": "bodyweight",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": ["hamstrings"]
+  },
+  {
+    "key": "calf-raise-bodyweight",
+    "name": "Calf Raise (Bodyweight)",
+    "equipment": "bodyweight",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "side-plank-bodyweight",
+    "name": "Side Plank (Bodyweight)",
+    "equipment": "bodyweight",
+    "primaryMuscle": "obliques",
+    "secondaryMuscles": ["abs"]
+  },
+  {
+    "key": "mountain-climber-bodyweight",
+    "name": "Mountain Climber (Bodyweight)",
+    "equipment": "bodyweight",
+    "primaryMuscle": "abs",
+    "secondaryMuscles": ["shoulders", "quads"]
+  },
+  {
+    "key": "burpee-bodyweight",
+    "name": "Burpee (Bodyweight)",
+    "equipment": "bodyweight",
+    "primaryMuscle": "full_body",
+    "secondaryMuscles": []
+  },
+  {
+    "key": "swing-kettlebell",
+    "name": "Swing (Kettlebell)",
+    "equipment": "kettlebell",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": ["hamstrings", "lower_back"]
+  },
+  {
+    "key": "goblet-squat-kettlebell",
+    "name": "Goblet Squat (Kettlebell)",
+    "equipment": "kettlebell",
+    "primaryMuscle": "quads",
+    "secondaryMuscles": ["glutes", "abs"]
+  },
+  {
+    "key": "turkish-get-up-kettlebell",
+    "name": "Turkish Get-Up (Kettlebell)",
+    "equipment": "kettlebell",
+    "primaryMuscle": "full_body",
+    "secondaryMuscles": ["shoulders", "abs"]
+  },
+  {
+    "key": "pull-apart-band",
+    "name": "Pull-Apart (Band)",
+    "equipment": "band",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": ["back", "traps"]
+  },
+  {
+    "key": "face-pull-band",
+    "name": "Face Pull (Band)",
+    "equipment": "band",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": ["traps", "back"]
+  }
+]
