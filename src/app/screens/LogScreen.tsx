@@ -83,7 +83,12 @@ export function LogScreen(): JSX.Element {
         }
       />
       {data.items.map((item) => (
-        <ExerciseCard key={item.id} item={item} exercise={data.exercises.get(item.exerciseId)} />
+        <ExerciseCard
+          key={item.id}
+          item={item}
+          exercise={data.exercises.get(item.exerciseId)}
+          onChanged={() => setVersion((v) => v + 1)}
+        />
       ))}
       <Button onClick={() => setPicking(true)}>Add exercise</Button>
       <ExercisePicker
