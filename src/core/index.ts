@@ -4,6 +4,7 @@ import { EventBus, type EventBusOptions } from './events/eventBus';
 import type { CoreEvents } from './events/types';
 import type { Clock } from './model/time';
 import { createExerciseService, type ExerciseService } from './services/exerciseService';
+import { createHistoryService, type HistoryService } from './services/historyService';
 import { createSettingsService, type SettingsService } from './services/settingsService';
 import { createWorkoutService, type WorkoutService } from './services/workoutService';
 
@@ -22,6 +23,7 @@ export interface Core {
   settings: SettingsService;
   exercises: ExerciseService;
   workouts: WorkoutService;
+  history: HistoryService;
 }
 
 /** Wires the services together. Everything the screens need from the core comes from here. */
@@ -33,5 +35,6 @@ export function createCore(deps: CoreDeps): Core {
   const settings = createSettingsService(repository);
   const exercises = createExerciseService({ repository, events, clock });
   const workouts = createWorkoutService({ repository, settings, events, clock });
-  return { repository, platform, events, settings, exercises, workouts };
+  const history = createHistoryService({ repository });
+  return { repository, platform, events, settings, exercises, workouts, history };
 }
