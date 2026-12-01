@@ -1,4 +1,6 @@
 import type { JSX } from 'preact';
+import { useCore } from './coreContext';
+import { useQuery } from './hooks/useQuery';
 import { useUpdatePrompt } from './hooks/useUpdatePrompt';
 import { buildTabs } from './nav';
 import { routePath, useRoute, type Route } from './router';
@@ -41,6 +43,16 @@ function renderRoute(route: Route): JSX.Element {
 
 export function App() {
   const { updateReady, reload } = useUpdatePrompt();
+  const core = useCore();
+  // Never show the update notice while a workout is in progress (docs section 7).
+  const { data: active } = useQuery<boolean>(
+    async () => (await core.workouts.getActive()) !== undefined,
+    [],
+    {
+      events: ['workout.started', 'workout.finished', 'workout.discarded', 'data.restored'],
+    },
+  );
+  const showUpdate = updateReady && active === false;
   const route = useRoute();
   const current = routePath(route);
   const tabs = buildTabs();
@@ -48,7 +60,7 @@ export function App() {
     <div class="app-shell">
       <h1 class="visually-hidden">Workout Logger</h1>
       <main class="app-main">
-        {updateReady && (
+        {showUpdate && (
           <div role="status">
             Update ready:{' '}
             <button type="button" onClick={reload}>
