@@ -18,7 +18,7 @@ Builders: change only your task's row, inside your pull request. On `main` a row
 | 12 | [Built-in exercise library and seeding](docs/tasks/12-built-in-exercise-library-and.md) | 1 | 8 | done | #16 |
 | 13 | [Exercise and workout services](docs/tasks/13-exercise-and-workout-services.md) | 1 | 8, 9, 10, 12 | done | #17 |
 | 14 | [Core context, useQuery and exercise picker](docs/tasks/14-core-context-usequery-and-exercise.md) | 2 | 6, 13 | done | #21 |
-| 15 | [Active workout screen: start and add exercises](docs/tasks/15-active-workout-screen-start-and.md) | 2 | 14 | done | |
+| 15 | [Active workout screen: start and add exercises](docs/tasks/15-active-workout-screen-start-and.md) | 2 | 14 | done | #22 |
 | 16 | [Set entry and logging](docs/tasks/16-set-entry-and-logging.md) | 2 | 15 | todo | |
 | 17 | [Edit and delete sets; reorder, swap and remove exercises](docs/tasks/17-edit-and-delete-sets-reorder.md) | 2 | 16 | todo | |
 | 18 | [Finish, discard and resume](docs/tasks/18-finish-discard-and-resume.md) | 2 | 17 | todo | |
