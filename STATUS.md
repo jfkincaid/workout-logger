@@ -12,7 +12,7 @@ Builders: change only your task's row, inside your pull request. On `main` a row
 | 6 | [App shell and shared UI kit](docs/tasks/06-app-shell-and-shared-ui.md) | 0 | 5 | done | #6 |
 | 7 | [Data model and helpers](docs/tasks/07-data-model-and-helpers.md) | 1 | 1 | done | #10 |
 | 8 | [Repository interface and Dexie implementation](docs/tasks/08-repository-interface-and-dexie-implementation.md) | 1 | 7 | done | #11 |
-| 9 | [Core event bus](docs/tasks/09-core-event-bus.md) | 1 | 7 | done | |
+| 9 | [Core event bus](docs/tasks/09-core-event-bus.md) | 1 | 7 | done | #13 |
 | 10 | [Settings service](docs/tasks/10-settings-service.md) | 1 | 8 | todo | |
 | 11 | [Platform service (web)](docs/tasks/11-platform-service-web.md) | 1 | 7 | todo | |
 | 12 | [Built-in exercise library and seeding](docs/tasks/12-built-in-exercise-library-and.md) | 1 | 8 | todo | |
