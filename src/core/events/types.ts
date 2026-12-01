@@ -1,0 +1,34 @@
+import type { Id, IsoDateTime, WorkoutExercise, WorkoutSet } from '../model/types';
+
+export type Disposer = () => void;
+
+export interface CoreEvents {
+  'workout.started': { workoutId: Id; routineId: Id | null; at: IsoDateTime };
+  'workout.finished': { workoutId: Id; at: IsoDateTime };
+  'workout.discarded': { workoutId: Id };
+  'workout.edited': { workoutId: Id }; // any change to a finished workout
+  'workout.deleted': { workoutId: Id };
+  'workoutExercise.added': {
+    workoutId: Id;
+    workoutExercise: Readonly<WorkoutExercise>;
+  };
+  'workoutExercise.removed': { workoutId: Id; workoutExerciseId: Id };
+  'workoutExercise.swapped': {
+    workoutId: Id;
+    workoutExerciseId: Id;
+    fromExerciseId: Id;
+    toExerciseId: Id;
+  };
+  'set.logged': { set: Readonly<WorkoutSet>; restSeconds: number }; // restSeconds = effective rest for that exercise
+  'set.edited': { before: Readonly<WorkoutSet>; after: Readonly<WorkoutSet> };
+  'set.deleted': { set: Readonly<WorkoutSet> };
+  'exercise.changed': { exerciseId: Id }; // created, edited, archived, unarchived
+  'routine.changed': { routineId: Id };
+  'data.restored': { at: IsoDateTime }; // everything was replaced; reload any cached state
+  'app.visible': { at: IsoDateTime };
+  'app.hidden': { at: IsoDateTime };
+}
+
+export type CoreEventName = keyof CoreEvents;
+
+export type EventHandler<P> = (payload: P) => void | Promise<void>;
