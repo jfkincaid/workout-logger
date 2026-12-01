@@ -50,13 +50,19 @@ Builders: change only your task's row, inside your pull request. On `main` a row
 
 A passed review adds `mN` here with the date.
 
-- `m0` (2026-11-30): Milestone 0, scaffolding, CI and deploy. Tagged on `main` at 39cb6ff.
-
-- `m0`: 2026-11-30 (review passed on commit 063f1eb; the git tag `m0` is pushed to GitHub and points at 39cb6ff)
+- `m0` (2026-11-30): Milestone 0, scaffolding, CI and deploy. Review commit 063f1eb; Joel made the tag as a GitHub release ("Milestone 0") on 39cb6ff, the iPhone offline check commit that followed it.
+- `m1`: not tagged. The milestone 1 review on 2026-12-01 asked for changes (follow-up 13a).
 
 ## Review log
 
 Newest first. Each entry: date, review (milestone N or final gate), model used, verdict (PASS, PASS WITH FOLLOW-UPS, CHANGES NEEDED, or for the final gate PASS or FAIL), and up to 5 findings. Full detail goes in docs/HISTORY.md.
+
+- 2026-12-01, Milestone 1, Opus 5.5, CHANGES NEEDED
+  - `npm ci`, `npm run check` (117 tests) and `npm run build` pass; CI and deploy green on eade685; boundary, network, `any`/skip and personal-data greps are clean; only `dexie` and `fake-indexeddb` added, both allowed.
+  - Blocker: on the real Dexie repository (fake-indexeddb), `addExercise`, `moveExercise`, `removeExercise`, `swapExercise`, `setRestSeconds` and `logSet` throw Dexie `PrematureCommitError`, yet their writes are saved and no event fires. Service tests only use the in-memory `testRepo`, so they miss it. Follow-up 13a.
+  - Types match section 4.2; database name is `workout-logger`; contract tests are factory-based and cover cascades, transactions and `replaceAll`; seeding is idempotent and keeps archived built-ins archived; platform calls fail quietly.
+  - `editSet` never changes `createdAt` (it copies the old set and has no `createdAt` input; a test checks it), so CSV `logged_at` is safe.
+  - Looking up a workout exercise scans every finished workout; fine now, slow for task 34 after years of data. Noted in task 34's file.
 
 - 2026-11-30, Milestone 0, Opus 5.5, PASS WITH FOLLOW-UPS
   - Checks, CI and the Pages deploy pass; boundary, network, `any`/skip and personal-data greps are clean.
@@ -72,3 +78,4 @@ Fixes a review asks for. Builders pick these up like any task; they come before 
 | # | Fix | From review | Status | PR |
 |---|---|---|---|---|
 | 1a | In `LICENSE`, replace the copyright TODO with the name shown on the repository owner's GitHub profile (ask the owner if none is shown). Read and touch only `LICENSE`. | Milestone 0 | done | #8 |
+| 13a | Make workout service writes work on the real Dexie database. Today, inside `repo.transaction`, awaiting an async helper that does no database work (`renumberExercises` when nothing moves, `noteEdit` on an in-progress workout) loses Dexie's transaction, so the next write runs outside it: on Dexie with fake-indexeddb, `addExercise`, `moveExercise`, `removeExercise`, `swapExercise`, `setRestSeconds` and `logSet` throw `PrematureCommitError` while their writes are still saved and no event fires. First add a test that runs the workout service on `createDexieRepository` with fake-indexeddb (start, add, move, swap, rest, log, edit, delete set, remove, rename, finish, discard, plus a failed write that keeps nothing) and see it fail; put it where lint allows both core and storage imports (likely `src/app/`). Then fix so every service write stays in one transaction (for example, never await a helper that skips the database inside a transaction, or make the Dexie repository's `transaction` keep the zone), keeping the core free of Dexie. Read: this row, `docs/tasks/13-exercise-and-workout-services.md`, `src/core/services/workoutService.ts`, `src/core/services/services.test.ts`, `src/core/services/testRepo.ts`, `src/storage/dexie/dexieRepository.ts`. Touch: `workoutService.ts`, `dexieRepository.ts` if needed, the new test. | Milestone 1 | todo | |

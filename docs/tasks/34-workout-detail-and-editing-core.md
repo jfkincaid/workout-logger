@@ -20,6 +20,8 @@ If one of these files does not exist yet, the task that makes it is not done: st
 
 `#/workout/:id` screen for any workout: date, start time, duration, name, notes, exercises with sets. "Edit" mode reusing the card, set edit sheet and picker: change sets, add and delete sets, add, remove, reorder exercises, change name, notes, start date and time (recomputes `localDate`), and "Delete workout" with confirm. Service methods in `workoutService` for editing finished workouts emit `workout.edited` (and `workout.deleted`). `workoutDetail.footer` slot.
 
+Review note (milestone 1): `workoutService` finds a workout exercise by scanning every finished workout, because the repository has no lookup by id. Editing old workouts after years of data could be slow, so consider adding `getWorkoutExercise(id)` to the repository (interface, contract test, Dexie, `testRepo`) as part of this task, and say so in the pull request.
+
 ## Files to touch
 
 `src/app/screens/WorkoutDetailScreen.tsx`, `src/core/services/workoutService.ts`, components reused, tests.
