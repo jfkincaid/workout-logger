@@ -1,0 +1,360 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { EventBus } from '../events/eventBus';
+import type { CoreEvents } from '../events/types';
+import type { Exercise, Routine } from '../model/types';
+import {
+  BuiltinExerciseLocked,
+  ActiveWorkoutExists,
+  SwapNotAllowed,
+  ValidationError,
+} from './errors';
+import { createExerciseService } from './exerciseService';
+import { createSettingsService } from './settingsService';
+import { createMemoryRepository } from './testRepo';
+import { createWorkoutService } from './workoutService';
+
+const TIME = new Date('2026-11-30T14:00:00.000Z');
+
+function setup() {
+  const { repo, state, hooks } = createMemoryRepository();
+  const events = new EventBus<CoreEvents>();
+  const log: Array<[string, unknown]> = [];
+  for (const name of [
+    'workout.started',
+    'workout.finished',
+    'workout.discarded',
+    'workout.edited',
+    'workoutExercise.added',
+    'workoutExercise.removed',
+    'workoutExercise.swapped',
+    'set.logged',
+    'set.edited',
+    'set.deleted',
+    'exercise.changed',
+  ] as const) {
+    events.on(name, (p) => {
+      log.push([name, p]);
+    });
+  }
+  let now = TIME.getTime();
+  const clock = () => new Date((now += 1000));
+  const settings = createSettingsService(repo);
+  const exercises = createExerciseService({ repository: repo, events, clock });
+  const workouts = createWorkoutService({
+    repository: repo,
+    settings,
+    events,
+    clock,
+    timeZone: () => 'America/New_York',
+  });
+  const names = () => log.map(([n]) => n);
+  return { repo, state, hooks, exercises, workouts, settings, log, names };
+}
+
+const input = { weight: 135, reps: 8, rir: 2, kind: 'working' as const };
+
+async function seedExercise(s: ReturnType<typeof setup>, name = 'Squat') {
+  const ex = await s.exercises.createCustom({ name, equipment: 'barbell', primaryMuscle: 'quads' });
+  s.log.length = 0;
+  return ex;
+}
+
+describe('exerciseService', () => {
+  let s: ReturnType<typeof setup>;
+  beforeEach(() => {
+    s = setup();
+  });
+
+  it('creates a custom exercise and fires exercise.changed once', async () => {
+    const ex = await s.exercises.createCustom({
+      name: '  Cable Fly ',
+      equipment: 'cable',
+      primaryMuscle: 'chest',
+    });
+    expect(ex.name).toBe('Cable Fly');
+    expect(ex.source).toBe('custom');
+    expect(s.log).toEqual([['exercise.changed', { exerciseId: ex.id }]]);
+  });
+
+  it('rejects empty and over-long names', async () => {
+    await expect(
+      s.exercises.createCustom({ name: '   ', equipment: 'cable', primaryMuscle: 'chest' }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    await expect(
+      s.exercises.createCustom({
+        name: 'x'.repeat(81),
+        equipment: 'cable',
+        primaryMuscle: 'chest',
+      }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    expect(s.log).toEqual([]);
+  });
+
+  it('hides archived exercises from the picker list but can show them', async () => {
+    const a = await seedExercise(s, 'A');
+    await seedExercise(s, 'B');
+    await s.exercises.archive(a.id);
+    expect((await s.exercises.list()).map((e) => e.name)).toEqual(['B']);
+    expect((await s.exercises.list({ includeArchived: true })).map((e) => e.name)).toEqual([
+      'A',
+      'B',
+    ]);
+    await s.exercises.unarchive(a.id);
+    expect((await s.exercises.list()).map((e) => e.name)).toEqual(['A', 'B']);
+  });
+
+  it('edits custom exercises but not built-in ones, which can still be archived', async () => {
+    const builtin: Exercise = {
+      id: 'b1',
+      name: 'Bench Press (Barbell)',
+      equipment: 'barbell',
+      primaryMuscle: 'chest',
+      secondaryMuscles: [],
+      source: 'builtin',
+      builtinKey: 'bench-press-barbell',
+      archived: false,
+      createdAt: TIME.toISOString(),
+      updatedAt: TIME.toISOString(),
+    };
+    await s.repo.putExercise(builtin);
+    await expect(s.exercises.editCustom('b1', { name: 'Mine' })).rejects.toBeInstanceOf(
+      BuiltinExerciseLocked,
+    );
+    expect((await s.exercises.archive('b1')).archived).toBe(true);
+    const custom = await seedExercise(s);
+    const edited = await s.exercises.editCustom(custom.id, { name: 'Front Squat' });
+    expect(edited.name).toBe('Front Squat');
+    expect(s.names()).toEqual(['exercise.changed']);
+  });
+});
+
+describe('workoutService', () => {
+  let s: ReturnType<typeof setup>;
+  beforeEach(() => {
+    s = setup();
+  });
+
+  it('allows only one active workout and fires workout.started once', async () => {
+    const w = await s.workouts.startWorkout();
+    expect(w.localDate).toBe('2026-11-30');
+    expect(w.timeZone).toBe('America/New_York');
+    expect(s.log).toEqual([
+      ['workout.started', { workoutId: w.id, routineId: null, at: w.startedAt }],
+    ]);
+    await expect(s.workouts.startWorkout()).rejects.toBeInstanceOf(ActiveWorkoutExists);
+    expect(s.names()).toEqual(['workout.started']);
+    expect(await s.workouts.getActive()).toMatchObject({ id: w.id });
+  });
+
+  it('adds exercises at the end or after another, keeping order gap-free', async () => {
+    const a = await seedExercise(s, 'A');
+    const b = await seedExercise(s, 'B');
+    const c = await seedExercise(s, 'C');
+    const w = await s.workouts.startWorkout();
+    const wa = await s.workouts.addExercise(w.id, a.id);
+    const wb = await s.workouts.addExercise(w.id, b.id);
+    const wc = await s.workouts.addExercise(w.id, c.id, { afterWorkoutExerciseId: wa.id });
+    const rows = await s.repo.listWorkoutExercises(w.id);
+    expect(rows.map((r) => r.id)).toEqual([wa.id, wc.id, wb.id]);
+    expect(rows.map((r) => r.order)).toEqual([0, 1, 2]);
+    expect(s.names().filter((n) => n === 'workoutExercise.added')).toHaveLength(3);
+    await s.workouts.moveExercise(wb.id, 'up');
+    expect((await s.repo.listWorkoutExercises(w.id)).map((r) => r.id)).toEqual([
+      wa.id,
+      wb.id,
+      wc.id,
+    ]);
+    await s.workouts.moveExercise(wa.id, 'up'); // already first: nothing changes
+    await s.workouts.removeExercise(wb.id);
+    const left = await s.repo.listWorkoutExercises(w.id);
+    expect(left.map((r) => [r.id, r.order])).toEqual([
+      [wa.id, 0],
+      [wc.id, 1],
+    ]);
+    expect(s.log.at(-1)).toEqual([
+      'workoutExercise.removed',
+      { workoutId: w.id, workoutExerciseId: wb.id },
+    ]);
+  });
+
+  it('logs sets with computed fields, in order, and keeps order gap-free after deletes', async () => {
+    const ex = await seedExercise(s);
+    const w = await s.workouts.startWorkout();
+    const we = await s.workouts.addExercise(w.id, ex.id);
+    s.log.length = 0;
+    const s1 = await s.workouts.logSet(we.id, input);
+    const s2 = await s.workouts.logSet(we.id, { ...input, weight: 140 });
+    const s3 = await s.workouts.logSet(we.id, { ...input, weight: 145, kind: 'warmup' });
+    expect([s1.order, s2.order, s3.order]).toEqual([0, 1, 2]);
+    expect(s1).toMatchObject({ exerciseId: ex.id, workoutId: w.id, weightUnit: 'lb' });
+    expect(s1.createdAt).toBe(s1.completedAt);
+    expect(s.names()).toEqual(['set.logged', 'set.logged', 'set.logged']);
+    expect(s.log[0]![1]).toMatchObject({ restSeconds: 120 });
+
+    await s.workouts.deleteSet(we.id, s1.id);
+    const rest = await s.repo.listSets({ workoutExerciseId: we.id });
+    expect(rest.map((x) => [x.id, x.order])).toEqual([
+      [s2.id, 0],
+      [s3.id, 1],
+    ]);
+    expect((await s.workouts.logSet(we.id, input)).order).toBe(2);
+    expect(s.log.filter(([n]) => n === 'set.deleted')).toEqual([['set.deleted', { set: s1 }]]);
+  });
+
+  it('uses the weight unit setting', async () => {
+    await s.settings.set('weightUnit', 'kg');
+    const ex = await seedExercise(s);
+    const w = await s.workouts.startWorkout();
+    const we = await s.workouts.addExercise(w.id, ex.id);
+    expect((await s.workouts.logSet(we.id, input)).weightUnit).toBe('kg');
+  });
+
+  it('edits a set: updatedAt moves, createdAt never does, and the event has before and after', async () => {
+    const ex = await seedExercise(s);
+    const w = await s.workouts.startWorkout();
+    const we = await s.workouts.addExercise(w.id, ex.id);
+    const set = await s.workouts.logSet(we.id, input);
+    s.log.length = 0;
+    const after = await s.workouts.editSet(we.id, set.id, { reps: 10, rir: null });
+    expect(after).toMatchObject({ reps: 10, rir: null, createdAt: set.createdAt });
+    expect(after.updatedAt).not.toBe(set.updatedAt);
+    expect(s.log).toEqual([['set.edited', { before: set, after }]]);
+  });
+
+  it('validates sets, rest and names without writing or emitting', async () => {
+    const ex = await seedExercise(s);
+    const w = await s.workouts.startWorkout();
+    const we = await s.workouts.addExercise(w.id, ex.id);
+    s.log.length = 0;
+    for (const bad of [
+      { ...input, weight: -1 },
+      { ...input, weight: 2001 },
+      { ...input, reps: 1.5 },
+      { ...input, reps: 1000 },
+      { ...input, rir: 11 },
+      { ...input, rir: 1.5 },
+    ]) {
+      await expect(s.workouts.logSet(we.id, bad)).rejects.toBeInstanceOf(ValidationError);
+    }
+    const set = await s.workouts.logSet(we.id, input);
+    s.log.length = 0;
+    await expect(s.workouts.editSet(we.id, set.id, { weight: 5000 })).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    await expect(s.workouts.setRestSeconds(we.id, -5)).rejects.toBeInstanceOf(ValidationError);
+    await expect(s.workouts.renameWorkout(w.id, '  ')).rejects.toBeInstanceOf(ValidationError);
+    expect(s.log).toEqual([]);
+    expect(s.state.sets.size).toBe(1);
+  });
+
+  it('swaps an exercise only while it has no sets', async () => {
+    const a = await seedExercise(s, 'A');
+    const b = await seedExercise(s, 'B');
+    const w = await s.workouts.startWorkout();
+    const we = await s.workouts.addExercise(w.id, a.id);
+    s.log.length = 0;
+    const swapped = await s.workouts.swapExercise(we.id, b.id);
+    expect(swapped.exerciseId).toBe(b.id);
+    expect(s.log).toEqual([
+      [
+        'workoutExercise.swapped',
+        { workoutId: w.id, workoutExerciseId: we.id, fromExerciseId: a.id, toExerciseId: b.id },
+      ],
+    ]);
+    await s.workouts.logSet(we.id, input);
+    s.log.length = 0;
+    await expect(s.workouts.swapExercise(we.id, a.id)).rejects.toBeInstanceOf(SwapNotAllowed);
+    expect(s.log).toEqual([]);
+    expect((await s.repo.listWorkoutExercises(w.id))[0]!.exerciseId).toBe(b.id);
+  });
+
+  it('works out rest: exercise override, then routine item, then the setting', async () => {
+    const ex = await seedExercise(s);
+    const routine: Routine = {
+      id: 'r1',
+      name: 'Push',
+      archived: false,
+      createdAt: TIME.toISOString(),
+      updatedAt: TIME.toISOString(),
+      items: [{ id: 'ri1', exerciseId: ex.id, order: 0, restSeconds: 90 }],
+    };
+    await s.repo.putRoutine(routine);
+    const w = await s.workouts.startWorkout();
+    await s.repo.putWorkout({ ...w, routineId: 'r1' });
+    const plain = await s.workouts.addExercise(w.id, ex.id);
+    const fromRoutine = { ...(await s.workouts.addExercise(w.id, ex.id)), routineItemId: 'ri1' };
+    await s.repo.putWorkoutExercise(fromRoutine);
+    expect(await s.workouts.effectiveRestSeconds(plain.id)).toBe(120);
+    expect(await s.workouts.effectiveRestSeconds(fromRoutine.id)).toBe(90);
+    await s.workouts.setRestSeconds(fromRoutine.id, 45);
+    expect(await s.workouts.effectiveRestSeconds(fromRoutine.id)).toBe(45);
+    await s.workouts.setRestSeconds(fromRoutine.id, undefined);
+    expect(await s.workouts.effectiveRestSeconds(fromRoutine.id)).toBe(90);
+    await s.settings.set('defaultRestSeconds', 60);
+    expect(await s.workouts.effectiveRestSeconds(plain.id)).toBe(60);
+  });
+
+  it('finishes, renames and discards, each firing once', async () => {
+    const ex = await seedExercise(s);
+    const w = await s.workouts.startWorkout();
+    const we = await s.workouts.addExercise(w.id, ex.id);
+    await s.workouts.logSet(we.id, input);
+    s.log.length = 0;
+    await s.workouts.renameWorkout(w.id, ' Leg Day ');
+    expect(s.log).toEqual([]); // in progress: not an edit of a finished workout
+    const done = await s.workouts.finishWorkout(w.id);
+    expect(done).toMatchObject({ status: 'finished', name: 'Leg Day' });
+    expect(done.finishedAt).not.toBeNull();
+    expect(s.log).toEqual([['workout.finished', { workoutId: w.id, at: done.finishedAt }]]);
+    s.log.length = 0;
+    await s.workouts.renameWorkout(w.id, 'Legs');
+    expect(s.names()).toEqual(['workout.edited']);
+
+    const next = await s.workouts.startWorkout();
+    s.log.length = 0;
+    await s.workouts.discardWorkout(next.id);
+    expect(s.log).toEqual([['workout.discarded', { workoutId: next.id }]]);
+    expect(await s.workouts.getActive()).toBeUndefined();
+  });
+
+  it('announces edits to a finished workout', async () => {
+    const ex = await seedExercise(s);
+    const w = await s.workouts.startWorkout();
+    const we = await s.workouts.addExercise(w.id, ex.id);
+    const set = await s.workouts.logSet(we.id, input);
+    await s.workouts.finishWorkout(w.id);
+    s.log.length = 0;
+    await s.workouts.editSet(we.id, set.id, { weight: 150 });
+    expect(s.names()).toEqual(['workout.edited', 'set.edited']);
+  });
+
+  it('emits nothing and keeps nothing when a write fails', async () => {
+    const ex = await seedExercise(s);
+    const w = await s.workouts.startWorkout();
+    const we = await s.workouts.addExercise(w.id, ex.id);
+    s.log.length = 0;
+    s.hooks.failPutSet = true;
+    await expect(s.workouts.logSet(we.id, input)).rejects.toThrow('disk full');
+    expect(s.log).toEqual([]);
+    expect(s.state.sets.size).toBe(0);
+  });
+
+  it('sends events only after the data is stored', async () => {
+    const ex = await seedExercise(s);
+    const w = await s.workouts.startWorkout();
+    const we = await s.workouts.addExercise(w.id, ex.id);
+    let seen = -1;
+    const events = new EventBus<CoreEvents>();
+    const svc = createWorkoutService({
+      repository: s.repo,
+      settings: s.settings,
+      events,
+      clock: () => TIME,
+    });
+    events.on('set.logged', async () => {
+      seen = (await s.repo.listSets({ workoutExerciseId: we.id })).length;
+    });
+    await svc.logSet(we.id, input);
+    expect(seen).toBe(1);
+  });
+});

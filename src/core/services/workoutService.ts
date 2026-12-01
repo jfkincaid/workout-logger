@@ -1,0 +1,421 @@
+import type { Repository } from '../../storage/repository';
+import type { EventBus } from '../events/eventBus';
+import type { CoreEvents } from '../events/types';
+import { newId } from '../model/ids';
+import { currentTimeZone, localDateOf, nowIso, type Clock } from '../model/time';
+import type {
+  Id,
+  IsoDateTime,
+  SetKind,
+  Workout,
+  WorkoutExercise,
+  WorkoutSet,
+} from '../model/types';
+import { isValidReps, isValidRir, isValidWeight, normalizeName } from '../model/validation';
+import {
+  ActiveWorkoutExists,
+  NotFoundError,
+  SwapNotAllowed,
+  ValidationError,
+  WorkoutNotInProgress,
+} from './errors';
+import type { SettingsService } from './settingsService';
+
+export interface SetInput {
+  weight: number;
+  reps: number;
+  rir: number | null;
+  kind: SetKind;
+}
+
+export interface SetEdit {
+  weight?: number;
+  reps?: number;
+  rir?: number | null;
+  kind?: SetKind;
+  notes?: string;
+  completedAt?: IsoDateTime;
+}
+
+export interface WorkoutService {
+  /** Refuses (`ActiveWorkoutExists`) if one is already in progress. */
+  startWorkout(opts?: { routineId?: null }): Promise<Workout>;
+  getActive(): Promise<Workout | undefined>;
+
+  addExercise(
+    workoutId: Id,
+    exerciseId: Id,
+    opts?: { afterWorkoutExerciseId?: Id },
+  ): Promise<WorkoutExercise>;
+  removeExercise(workoutExerciseId: Id): Promise<void>;
+  /** Only while the exercise has no sets; otherwise throws `SwapNotAllowed`. */
+  swapExercise(workoutExerciseId: Id, newExerciseId: Id): Promise<WorkoutExercise>;
+  moveExercise(workoutExerciseId: Id, direction: 'up' | 'down'): Promise<void>;
+  /** `undefined` clears the override so the default applies again. */
+  setRestSeconds(workoutExerciseId: Id, seconds: number | undefined): Promise<void>;
+
+  logSet(workoutExerciseId: Id, input: SetInput): Promise<WorkoutSet>;
+  editSet(workoutExerciseId: Id, setId: Id, changes: SetEdit): Promise<WorkoutSet>;
+  /** The remaining sets are renumbered so `order` has no gaps. */
+  deleteSet(workoutExerciseId: Id, setId: Id): Promise<void>;
+
+  renameWorkout(workoutId: Id, name: string): Promise<void>;
+  finishWorkout(workoutId: Id): Promise<Workout>;
+  discardWorkout(workoutId: Id): Promise<void>;
+
+  /** Workout exercise override, then routine item override, then `core.defaultRestSeconds`. */
+  effectiveRestSeconds(workoutExerciseId: Id): Promise<number>;
+}
+
+export interface WorkoutServiceDeps {
+  repository: Pick<
+    Repository,
+    | 'transaction'
+    | 'getExercise'
+    | 'getRoutine'
+    | 'getActiveWorkout'
+    | 'listWorkouts'
+    | 'getWorkout'
+    | 'putWorkout'
+    | 'deleteWorkout'
+    | 'listWorkoutExercises'
+    | 'putWorkoutExercise'
+    | 'deleteWorkoutExercise'
+    | 'listSets'
+    | 'putSet'
+    | 'deleteSet'
+  >;
+  settings: Pick<SettingsService, 'get'>;
+  events: EventBus<CoreEvents>;
+  clock: Clock;
+  /** Used for the workout's time zone. Tests pass a fixed one. */
+  timeZone?: () => string;
+}
+
+type Pending = { [K in keyof CoreEvents]: [K, CoreEvents[K]] }[keyof CoreEvents];
+
+export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
+  const { repository: repo, settings, events, clock } = deps;
+  const timeZone = deps.timeZone ?? currentTimeZone;
+
+  /**
+   * Runs `fn` in one transaction and collects the events it wants to send.
+   * The events go out only after the transaction has committed, in order.
+   */
+  const commit = async <T>(
+    fn: (emit: <K extends keyof CoreEvents>(n: K, p: CoreEvents[K]) => void) => Promise<T>,
+  ): Promise<T> => {
+    const queued: Pending[] = [];
+    const result = await repo.transaction(() =>
+      fn((name, payload) => {
+        queued.push([name, payload] as Pending);
+      }),
+    );
+    for (const [name, payload] of queued) {
+      await events.emit(name, payload as never);
+    }
+    return result;
+  };
+
+  const requireWorkout = async (id: Id): Promise<Workout> => {
+    const w = await repo.getWorkout(id);
+    if (!w) throw new NotFoundError(`Workout ${id} not found`);
+    return w;
+  };
+
+  /**
+   * The repository has no lookup by workout exercise id, so look in the active workout first
+   * (the common case), then scan finished workouts, newest first.
+   */
+  const requireWorkoutExercise = async (
+    id: Id,
+  ): Promise<{ we: WorkoutExercise; workout: Workout }> => {
+    const active = await repo.getActiveWorkout();
+    if (active) {
+      const hit = (await repo.listWorkoutExercises(active.id)).find((x) => x.id === id);
+      if (hit) return { we: hit, workout: active };
+    }
+    for (const workout of await repo.listWorkouts({ status: 'finished', order: 'newest' })) {
+      const hit = (await repo.listWorkoutExercises(workout.id)).find((x) => x.id === id);
+      if (hit) return { we: hit, workout };
+    }
+    throw new NotFoundError(`Workout exercise ${id} not found`);
+  };
+
+  type Emit = <K extends keyof CoreEvents>(name: K, payload: CoreEvents[K]) => void;
+
+  /** Changing a finished workout stamps it and announces `workout.edited`. */
+  const noteEdit = async (workout: Workout, emit: Emit): Promise<void> => {
+    if (workout.status !== 'finished') return;
+    await repo.putWorkout({ ...workout, updatedAt: nowIso(clock) });
+    emit('workout.edited', { workoutId: workout.id });
+  };
+
+  const checkSetValues = (v: { weight?: number; reps?: number; rir?: number | null }): void => {
+    if (v.weight !== undefined && !isValidWeight(v.weight)) {
+      throw new ValidationError('Weight must be 0 to 2000');
+    }
+    if (v.reps !== undefined && !isValidReps(v.reps)) {
+      throw new ValidationError('Reps must be a whole number from 0 to 999');
+    }
+    if (v.rir !== undefined && !isValidRir(v.rir)) {
+      throw new ValidationError('RIR must be a whole number from 0 to 10, or empty');
+    }
+  };
+
+  const checkKind = (kind: SetKind | undefined): void => {
+    if (kind !== undefined && kind !== 'warmup' && kind !== 'working') {
+      throw new ValidationError('Set kind must be warmup or working');
+    }
+  };
+
+  const effectiveRest = async (we: WorkoutExercise, workout: Workout): Promise<number> => {
+    if (we.restSeconds !== undefined) return we.restSeconds;
+    if (we.routineItemId !== null && workout.routineId !== null) {
+      const routine = await repo.getRoutine(workout.routineId);
+      const item = routine?.items.find((i) => i.id === we.routineItemId);
+      if (item?.restSeconds !== undefined) return item.restSeconds;
+    }
+    return settings.get('defaultRestSeconds');
+  };
+
+  /** Rewrites `order` as 0, 1, 2... for the rows that need it. */
+  const renumberExercises = async (rows: WorkoutExercise[]): Promise<void> => {
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i]!;
+      if (row.order !== i) await repo.putWorkoutExercise({ ...row, order: i });
+    }
+  };
+
+  return {
+    async startWorkout() {
+      return commit(async (emit) => {
+        if (await repo.getActiveWorkout()) throw new ActiveWorkoutExists();
+        const at = nowIso(clock);
+        const zone = timeZone();
+        const workout: Workout = {
+          id: newId(),
+          status: 'in_progress',
+          routineId: null,
+          startedAt: at,
+          finishedAt: null,
+          localDate: localDateOf(at, zone),
+          timeZone: zone,
+          updatedAt: at,
+        };
+        await repo.putWorkout(workout);
+        emit('workout.started', { workoutId: workout.id, routineId: null, at });
+        return workout;
+      });
+    },
+
+    getActive: () => repo.getActiveWorkout(),
+
+    addExercise(workoutId, exerciseId, opts) {
+      return commit(async (emit) => {
+        const workout = await requireWorkout(workoutId);
+        if (!(await repo.getExercise(exerciseId))) {
+          throw new NotFoundError(`Exercise ${exerciseId} not found`);
+        }
+        const rows = await repo.listWorkoutExercises(workoutId);
+        let index = rows.length;
+        if (opts?.afterWorkoutExerciseId !== undefined) {
+          const after = rows.findIndex((r) => r.id === opts.afterWorkoutExerciseId);
+          if (after === -1)
+            throw new NotFoundError('The exercise to insert after is not in this workout');
+          index = after + 1;
+        }
+        const added: WorkoutExercise = {
+          id: newId(),
+          workoutId,
+          exerciseId,
+          order: index,
+          routineItemId: null,
+        };
+        rows.splice(index, 0, added);
+        await renumberExercises(rows);
+        await repo.putWorkoutExercise(added);
+        await noteEdit(workout, emit);
+        emit('workoutExercise.added', { workoutId, workoutExercise: added });
+        return added;
+      });
+    },
+
+    removeExercise(workoutExerciseId) {
+      return commit(async (emit) => {
+        const { we, workout } = await requireWorkoutExercise(workoutExerciseId);
+        await repo.deleteWorkoutExercise(we.id);
+        const rest = (await repo.listWorkoutExercises(workout.id)).filter((r) => r.id !== we.id);
+        await renumberExercises(rest);
+        await noteEdit(workout, emit);
+        emit('workoutExercise.removed', { workoutId: workout.id, workoutExerciseId: we.id });
+      });
+    },
+
+    swapExercise(workoutExerciseId, newExerciseId) {
+      return commit(async (emit) => {
+        const { we, workout } = await requireWorkoutExercise(workoutExerciseId);
+        if ((await repo.listSets({ workoutExerciseId })).length > 0) throw new SwapNotAllowed();
+        if (!(await repo.getExercise(newExerciseId))) {
+          throw new NotFoundError(`Exercise ${newExerciseId} not found`);
+        }
+        const swapped: WorkoutExercise = { ...we, exerciseId: newExerciseId };
+        await repo.putWorkoutExercise(swapped);
+        await noteEdit(workout, emit);
+        emit('workoutExercise.swapped', {
+          workoutId: workout.id,
+          workoutExerciseId: we.id,
+          fromExerciseId: we.exerciseId,
+          toExerciseId: newExerciseId,
+        });
+        return swapped;
+      });
+    },
+
+    moveExercise(workoutExerciseId, direction) {
+      return commit(async (emit) => {
+        const { we, workout } = await requireWorkoutExercise(workoutExerciseId);
+        const rows = await repo.listWorkoutExercises(workout.id);
+        const from = rows.findIndex((r) => r.id === we.id);
+        const to = direction === 'up' ? from - 1 : from + 1;
+        if (to < 0 || to >= rows.length) return;
+        const [moved] = rows.splice(from, 1);
+        rows.splice(to, 0, moved!);
+        await renumberExercises(rows);
+        await noteEdit(workout, emit);
+      });
+    },
+
+    setRestSeconds(workoutExerciseId, seconds) {
+      return commit(async (emit) => {
+        if (
+          seconds !== undefined &&
+          !(Number.isInteger(seconds) && seconds >= 0 && seconds <= 3600)
+        ) {
+          throw new ValidationError('Rest must be a whole number of seconds from 0 to 3600');
+        }
+        const { we, workout } = await requireWorkoutExercise(workoutExerciseId);
+        const next: WorkoutExercise = { ...we };
+        if (seconds === undefined) delete next.restSeconds;
+        else next.restSeconds = seconds;
+        await repo.putWorkoutExercise(next);
+        await noteEdit(workout, emit);
+      });
+    },
+
+    logSet(workoutExerciseId, input) {
+      return commit(async (emit) => {
+        checkSetValues(input);
+        checkKind(input.kind);
+        const { we, workout } = await requireWorkoutExercise(workoutExerciseId);
+        const existing = await repo.listSets({ workoutExerciseId });
+        const at = nowIso(clock);
+        const set: WorkoutSet = {
+          id: newId(),
+          workoutId: workout.id,
+          workoutExerciseId,
+          exerciseId: we.exerciseId,
+          order: existing.length,
+          kind: input.kind,
+          weight: input.weight,
+          weightUnit: await settings.get('weightUnit'),
+          reps: input.reps,
+          rir: input.rir,
+          completedAt: at,
+          createdAt: at,
+          updatedAt: at,
+        };
+        await repo.putSet(set);
+        await noteEdit(workout, emit);
+        emit('set.logged', { set, restSeconds: await effectiveRest(we, workout) });
+        return set;
+      });
+    },
+
+    editSet(workoutExerciseId, setId, changes) {
+      return commit(async (emit) => {
+        checkSetValues(changes);
+        checkKind(changes.kind);
+        if (changes.completedAt !== undefined && Number.isNaN(Date.parse(changes.completedAt))) {
+          throw new ValidationError('completedAt must be a valid date and time');
+        }
+        const { workout } = await requireWorkoutExercise(workoutExerciseId);
+        const before = (await repo.listSets({ workoutExerciseId })).find((s) => s.id === setId);
+        if (!before) throw new NotFoundError(`Set ${setId} not found`);
+        const after: WorkoutSet = { ...before, updatedAt: nowIso(clock) };
+        if (changes.weight !== undefined) after.weight = changes.weight;
+        if (changes.reps !== undefined) after.reps = changes.reps;
+        if (changes.rir !== undefined) after.rir = changes.rir;
+        if (changes.kind !== undefined) after.kind = changes.kind;
+        if (changes.completedAt !== undefined) after.completedAt = changes.completedAt;
+        if (changes.notes !== undefined) {
+          if (changes.notes.trim() === '') delete after.notes;
+          else after.notes = changes.notes.trim();
+        }
+        await repo.putSet(after);
+        await noteEdit(workout, emit);
+        emit('set.edited', { before, after });
+        return after;
+      });
+    },
+
+    deleteSet(workoutExerciseId, setId) {
+      return commit(async (emit) => {
+        const { workout } = await requireWorkoutExercise(workoutExerciseId);
+        const sets = await repo.listSets({ workoutExerciseId });
+        const target = sets.find((s) => s.id === setId);
+        if (!target) throw new NotFoundError(`Set ${setId} not found`);
+        await repo.deleteSet(setId);
+        // Renumber by their current position, keeping the order they were in.
+        const rest = sets.filter((s) => s.id !== setId).sort((a, b) => a.order - b.order);
+        for (let i = 0; i < rest.length; i++) {
+          const row = rest[i]!;
+          if (row.order !== i) await repo.putSet({ ...row, order: i });
+        }
+        await noteEdit(workout, emit);
+        emit('set.deleted', { set: target });
+      });
+    },
+
+    renameWorkout(workoutId, name) {
+      return commit(async (emit) => {
+        const clean = normalizeName(name);
+        if (clean === null) throw new ValidationError('Name must be 1 to 80 characters');
+        const workout = await requireWorkout(workoutId);
+        const next: Workout = { ...workout, name: clean, updatedAt: nowIso(clock) };
+        await repo.putWorkout(next);
+        if (workout.status === 'finished') emit('workout.edited', { workoutId });
+      });
+    },
+
+    finishWorkout(workoutId) {
+      return commit(async (emit) => {
+        const workout = await requireWorkout(workoutId);
+        if (workout.status !== 'in_progress') {
+          throw new WorkoutNotInProgress('This workout is already finished');
+        }
+        const at = nowIso(clock);
+        const next: Workout = { ...workout, status: 'finished', finishedAt: at, updatedAt: at };
+        await repo.putWorkout(next);
+        emit('workout.finished', { workoutId, at });
+        return next;
+      });
+    },
+
+    discardWorkout(workoutId) {
+      return commit(async (emit) => {
+        const workout = await requireWorkout(workoutId);
+        if (workout.status !== 'in_progress') {
+          throw new WorkoutNotInProgress('Only a workout in progress can be discarded');
+        }
+        await repo.deleteWorkout(workoutId);
+        emit('workout.discarded', { workoutId });
+      });
+    },
+
+    async effectiveRestSeconds(workoutExerciseId) {
+      const { we, workout } = await requireWorkoutExercise(workoutExerciseId);
+      return effectiveRest(we, workout);
+    },
+  };
+}
