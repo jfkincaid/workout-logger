@@ -7,6 +7,8 @@ import { Slot } from './SlotStub';
 export interface WorkoutHeaderProps {
   workout: Workout;
   onRename: (name: string) => void;
+  onFinish: () => void;
+  onDiscard: () => void;
 }
 
 /** "1:05:09" or "5:09". */
@@ -18,10 +20,16 @@ export function formatElapsed(ms: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
 }
 
-export function WorkoutHeader({ workout, onRename }: WorkoutHeaderProps): JSX.Element {
+export function WorkoutHeader({
+  workout,
+  onRename,
+  onFinish,
+  onDiscard,
+}: WorkoutHeaderProps): JSX.Element {
   const [now, setNow] = useState(() => Date.now());
   const [renaming, setRenaming] = useState(false);
   const [draft, setDraft] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -41,7 +49,24 @@ export function WorkoutHeader({ workout, onRename }: WorkoutHeaderProps): JSX.El
         {workout.name ?? 'Workout'}
       </button>
       <span aria-label="Elapsed time">{formatElapsed(now - Date.parse(workout.startedAt))}</span>
+      <Button variant="primary" onClick={onFinish}>
+        Finish
+      </Button>
+      <button type="button" aria-label="Workout menu" onClick={() => setMenuOpen(true)}>
+        ⋯
+      </button>
       <Slot name="workout.header" />
+      <Sheet open={menuOpen} title="Workout" onClose={() => setMenuOpen(false)}>
+        <Button
+          variant="danger"
+          onClick={() => {
+            setMenuOpen(false);
+            onDiscard();
+          }}
+        >
+          Discard workout
+        </Button>
+      </Sheet>
       <Sheet open={renaming} title="Rename workout" onClose={() => setRenaming(false)}>
         <input
           type="text"

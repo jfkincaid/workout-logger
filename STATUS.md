@@ -21,7 +21,7 @@ Builders: change only your task's row, inside your pull request. On `main` a row
 | 15 | [Active workout screen: start and add exercises](docs/tasks/15-active-workout-screen-start-and.md) | 2 | 14 | done | #22 |
 | 16 | [Set entry and logging](docs/tasks/16-set-entry-and-logging.md) | 2 | 15 | done | #23 |
 | 17 | [Edit and delete sets; reorder, swap and remove exercises](docs/tasks/17-edit-and-delete-sets-reorder.md) | 2 | 16 | done | #24 |
-| 18 | [Finish, discard and resume](docs/tasks/18-finish-discard-and-resume.md) | 2 | 17 | todo | |
+| 18 | [Finish, discard and resume](docs/tasks/18-finish-discard-and-resume.md) | 2 | 17 | done | #25 |
 | 19 | [Last time's numbers](docs/tasks/19-last-times-numbers.md) | 2 | 16 | todo | |
 | 20 | [Plugin API types](docs/tasks/20-plugin-api-types.md) | 3 | 9, 13 | todo | |
 | 21 | [History query implementation](docs/tasks/21-history-query-implementation.md) | 3 | 19, 20 | todo | |

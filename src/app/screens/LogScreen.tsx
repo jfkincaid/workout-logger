@@ -1,10 +1,11 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import type { Exercise, Workout, WorkoutExercise } from '../../core/model/types';
-import { Button, showToast } from '../../ui';
+import type { Exercise, Workout, WorkoutExercise, WorkoutSet } from '../../core/model/types';
+import { Button, confirm, showToast } from '../../ui';
 import { ExerciseCard } from '../components/ExerciseCard';
 import { ExercisePicker } from '../components/ExercisePicker';
 import { Slot } from '../components/SlotStub';
+import { StaleWorkoutDialog } from '../components/StaleWorkoutDialog';
 import { WorkoutHeader } from '../components/WorkoutHeader';
 import { useCore } from '../coreContext';
 import { useQuery } from '../hooks/useQuery';
@@ -14,6 +15,8 @@ interface ActiveData {
   items: WorkoutExercise[];
   exercises: Map<string, Exercise>;
 }
+
+const STALE_AFTER_MS = 12 * 60 * 60 * 1000;
 
 export function LogScreen(): JSX.Element {
   const core = useCore();
@@ -49,6 +52,9 @@ export function LogScreen(): JSX.Element {
     },
   );
 
+  // Set once the owner answers the 12-hour question, so it isn't asked again.
+  const [staleAnswered, setStaleAnswered] = useState(false);
+
   const run = (action: () => Promise<unknown>): void => {
     action().catch((e: unknown) =>
       showToast(e instanceof Error ? e.message : 'Something went wrong'),
@@ -59,6 +65,73 @@ export function LogScreen(): JSX.Element {
   if (!data) return <section>{loading ? <p>Loading…</p> : null}</section>;
 
   const { workout } = data;
+
+  const countSets = async (workoutId: string): Promise<WorkoutSet[]> =>
+    core.repository.listSets({ workoutId });
+
+  const finish = async (w: Workout): Promise<void> => {
+    const sets = await countSets(w.id);
+    if (sets.length === 0) {
+      const ok = await confirm({
+        title: 'Discard empty workout?',
+        message: 'This workout has no sets, so there is nothing to save.',
+        confirmLabel: 'Discard empty workout',
+        destructive: true,
+      });
+      if (ok) await core.workouts.discardWorkout(w.id);
+      return;
+    }
+    const ok = await confirm({
+      title: 'Finish workout?',
+      message: 'It will be saved to your history.',
+      confirmLabel: 'Finish',
+    });
+    if (!ok) return;
+    await core.workouts.finishWorkout(w.id);
+    const working = sets.filter((s) => s.kind === 'working').length;
+    const exercises = new Set(sets.map((s) => s.workoutExerciseId)).size;
+    showToast(
+      `Workout finished: ${exercises} ${exercises === 1 ? 'exercise' : 'exercises'}, ` +
+        `${working} working ${working === 1 ? 'set' : 'sets'}`,
+    );
+  };
+
+  const discard = async (w: Workout): Promise<void> => {
+    const ok = await confirm({
+      title: 'Discard workout?',
+      message: 'This deletes the workout and all of its sets. It cannot be undone.',
+      confirmLabel: 'Discard',
+      destructive: true,
+    });
+    if (ok) await core.workouts.discardWorkout(w.id);
+  };
+
+  // Finish a stale workout at the time of its last set (or its start if it has none).
+  const finishStale = async (w: Workout): Promise<void> => {
+    const sets = await countSets(w.id);
+    if (sets.length === 0) {
+      await core.workouts.discardWorkout(w.id);
+      showToast('Empty workout discarded');
+      return;
+    }
+    const last =
+      sets
+        .map((s) => s.completedAt)
+        .sort()
+        .at(-1) ?? w.startedAt;
+    await core.repository.putWorkout({
+      ...w,
+      status: 'finished',
+      finishedAt: last,
+      updatedAt: last,
+    });
+    await core.events.emit('workout.finished', { workoutId: w.id, at: last });
+  };
+
+  const stale =
+    workout !== undefined &&
+    !staleAnswered &&
+    Date.now() - Date.parse(workout.startedAt) > STALE_AFTER_MS;
   if (!workout) {
     return (
       <section>
@@ -75,6 +148,8 @@ export function LogScreen(): JSX.Element {
     <section>
       <WorkoutHeader
         workout={workout}
+        onFinish={() => run(() => finish(workout))}
+        onDiscard={() => run(() => discard(workout))}
         onRename={(name) =>
           run(async () => {
             await core.workouts.renameWorkout(workout.id, name);
@@ -91,6 +166,18 @@ export function LogScreen(): JSX.Element {
         />
       ))}
       <Button onClick={() => setPicking(true)}>Add exercise</Button>
+      <StaleWorkoutDialog
+        open={stale}
+        onFinish={() => {
+          setStaleAnswered(true);
+          run(() => finishStale(workout));
+        }}
+        onKeepGoing={() => setStaleAnswered(true)}
+        onDiscard={() => {
+          setStaleAnswered(true);
+          run(() => discard(workout));
+        }}
+      />
       <ExercisePicker
         open={picking}
         onClose={() => setPicking(false)}
