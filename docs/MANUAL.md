@@ -97,6 +97,7 @@ If Claude says it's blocked, it tells you why. Usually a previous pull request i
    To test offline: turn on airplane mode, swipe the app away to close it fully, then open it from the icon. It should load. iPhone may show its own alert saying to turn off airplane mode or use Wi-Fi to access data; that comes from iOS, not the app. Close it and the app keeps working.
 4. Always use the home screen icon, not a Safari tab. On iPhone they keep separate data.
 5. When the app shows "Update ready: Reload", tap it on the start screen (it never shows during a workout).
+6. Logging works from milestone 2: Log tab, **Start empty workout**, **Add exercise**, then **Log set** for each set. Each set is saved the moment you tap. Until milestone 3 there is no backup, so anything you log lives only on the phone; deleting the home screen app deletes it.
 
 ## 10. Backing up and restoring your data (after milestone 3)
 
