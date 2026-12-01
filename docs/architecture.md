@@ -161,6 +161,7 @@ Tests sit next to the code they test as `*.test.ts` or `*.test.tsx`. Made-up tes
 | `src/plugin-host/` | `src/plugin-api`, `src/core`, `src/platform`, `src/ui`, `preact` | `src/plugins/*` except through `src/plugins/registry.ts` |
 | `src/app/` | `src/core`, `src/plugin-host`, `src/platform`, `src/ui`, `preact` | `src/plugins/*`, `dexie` |
 | `src/ui/` | `preact` | everything in `src/` |
+| `src/integration/` | anything (tests only: `*.test.ts` that need the core and the Dexie repository together) | no app code; lint has no rule here, so reviewers check it holds only tests |
 
 Only `src/main.tsx` wires concrete implementations together (Dexie repository, web platform, plugin host).
 
