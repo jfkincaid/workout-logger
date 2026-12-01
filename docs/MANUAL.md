@@ -105,7 +105,7 @@ Your workouts live only on your phone. Deleting the home screen icon deletes the
 - **Back up:** More, **Backup & export**, **Back up now**. Choose **Save to Files** (iCloud Drive is a good place).
 - **Restore:** same screen, **Restore from backup**, pick the file, read the counts, tap **Replace all my data**. This replaces everything on the phone with the file's contents.
 - **Undo a restore:** **Undo last restore** on the same screen, until you restore again.
-- **Spreadsheet copy:** **Export sets (CSV)** gives one row per set for Numbers, Excel, R or Python. It can't be restored from.
+- **Spreadsheet copy:** **Export sets (CSV)** gives one row per set for Numbers, Excel, R or Python. It can't be restored from. Each row has `logged_at`, the moment you first logged that set (edits don't change it), and the workout's `time_zone`, so it can be lined up with heart rate data.
 
 ## 11. Git cheat sheet
 

@@ -105,7 +105,7 @@ export interface WorkoutSet {
   rir: number | null;           // integer 0-10; null = not recorded
   notes?: string;
   completedAt: IsoDateTime;     // when it was logged (editable for past workouts)
-  createdAt: IsoDateTime;
+  createdAt: IsoDateTime;       // set once by logSet; edits never change it (CSV logged_at)
   updatedAt: IsoDateTime;
 }
 

@@ -110,7 +110,7 @@ Plugin data follows the same idea through `dataVersion` and `migrateData`. Backu
 One row per set, finished workouts only, oldest first. UTF-8, no byte order mark, comma separated, RFC 4180 quoting, `\r\n` line ends, header row:
 
 ```
-date,workout_start,workout_name,exercise,equipment,primary_muscle,exercise_order,set_order,set_kind,weight,weight_unit,reps,rir,completed_at,workout_id,exercise_id,set_id
+date,workout_start,time_zone,workout_name,exercise,equipment,primary_muscle,exercise_order,set_order,set_kind,weight,weight_unit,reps,rir,completed_at,logged_at,workout_id,exercise_id,set_id
 ```
 
-`date` is `localDate`. Times are ISO UTC. `rir` is empty when null. `workout_name` is the workout name or empty. File name `workout-logger-sets-YYYY-MM-DD.csv`. CSV is for spreadsheets and R or Python, not for restore.
+`date` is `localDate`. Times are ISO UTC. `time_zone` is the workout's `timeZone` (IANA name, e.g. `America/New_York`). `completed_at` is the set's `completedAt`, which can be edited later; `logged_at` is its `createdAt`, the moment it was first logged, which edits never change. `rir` is empty when null. `workout_name` is the workout name or empty. File name `workout-logger-sets-YYYY-MM-DD.csv`. CSV is for spreadsheets and R or Python, not for restore.
