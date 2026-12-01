@@ -1,0 +1,66 @@
+import type { JSX } from 'preact';
+import { useState } from 'preact/hooks';
+import type { SetInput } from '../../core/services/workoutService';
+import { Button, Chip, NumberField } from '../../ui';
+
+export interface SetPrefill {
+  weight: number | null;
+  reps: number | null;
+  rir: number | null;
+}
+
+export interface SetEntryRowProps {
+  weightStep: number;
+  /** Starting numbers, usually copied from the previous set in this card. */
+  prefill: SetPrefill;
+  onLog: (input: SetInput) => void;
+}
+
+const RIR_CHOICES = [0, 1, 2, 3, 4, 5] as const;
+
+/** Weight and reps steppers, RIR chips, a warm-up chip and the Log set button. */
+export function SetEntryRow({ weightStep, prefill, onLog }: SetEntryRowProps): JSX.Element {
+  const [weight, setWeight] = useState<number | null>(prefill.weight);
+  const [reps, setReps] = useState<number | null>(prefill.reps);
+  const [rir, setRir] = useState<number | null>(prefill.rir);
+  const [warmup, setWarmup] = useState(false);
+
+  const toggleWarmup = (): void => {
+    const next = !warmup;
+    setWarmup(next);
+    if (next) setRir(null);
+  };
+
+  const canLog = weight !== null && reps !== null;
+  const log = (): void => {
+    if (weight === null || reps === null) return;
+    onLog({ weight, reps, rir: warmup ? null : rir, kind: warmup ? 'warmup' : 'working' });
+  };
+
+  return (
+    <div class="set-entry">
+      <div class="set-entry__fields">
+        <NumberField
+          label="Weight"
+          value={weight}
+          onChange={setWeight}
+          step={weightStep}
+          inputMode="decimal"
+        />
+        <NumberField label="Reps" value={reps} onChange={setReps} inputMode="numeric" />
+      </div>
+      <div class="set-entry__chips" role="group" aria-label="Reps in reserve">
+        {RIR_CHOICES.map((n) => (
+          <Chip key={n} label={String(n)} selected={rir === n} onClick={() => setRir(n)} />
+        ))}
+        <Chip label="–" selected={rir === null} onClick={() => setRir(null)} />
+      </div>
+      <div class="set-entry__actions">
+        <Chip label="Warm-up" selected={warmup} onClick={toggleWarmup} />
+        <Button variant="primary" onClick={log} disabled={!canLog}>
+          Log set
+        </Button>
+      </div>
+    </div>
+  );
+}
