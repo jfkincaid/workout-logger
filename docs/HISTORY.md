@@ -4,6 +4,14 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-01: Milestone 1 review (core data layer)
+
+**Built:** the data types, ids, time, unit and validation helpers (task 7); the repository interface, its reusable contract tests and the Dexie implementation on database `workout-logger` (task 8); the typed event bus (task 9); the settings service (task 10); the web platform service (task 11); about 100 built-in exercises with idempotent seeding (task 12); the exercise and workout services and `createCore` (task 13).
+**Verdict:** CHANGES NEEDED (reviewed on Opus 5.5). All checks, CI and the greps pass, the types match section 4.2 and every task's "Done when" is met on its own terms. But the review ran the workout service on the real Dexie repository (with fake-indexeddb, in a throwaway test that was not committed), and six of its write methods, including `addExercise` and `logSet`, throw Dexie's `PrematureCommitError`. The cause: awaiting an async helper that does no database work inside a transaction makes Dexie lose the transaction, so later writes run outside it. Those writes are still saved, the call reports failure, and no event fires, so a multi-step change is no longer all-or-nothing. The service tests use only the in-memory test repository, so they could not catch it. Task 14 is the first to run the services on Dexie and would hit it at once, so follow-up 13a comes first. Not yet confirmed in Safari on the phone; the same Dexie code runs there, so it is treated as real.
+**Also checked:** `editSet` never changes `createdAt`, as the CSV `logged_at` decision requires.
+**Plan changes:** task 34's file notes that looking up a workout exercise scans every finished workout, and suggests a repository lookup by id when editing old workouts. STATUS.md's two `m0` lines are now one.
+**Tag:** none. Milestone 1 is reviewed again after 13a merges.
+
 ## 2026-11-30: CSV gets logged_at and time_zone
 
 **Decision:** The sets CSV (task 26, section 6.5) adds `logged_at` (the set's `createdAt`, its original log time) after `completed_at`, and `time_zone` (the workout's IANA zone) after `workout_start`. `editSet` must never change `createdAt`. No stored data changes.
