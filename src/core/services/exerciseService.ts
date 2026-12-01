@@ -1,0 +1,117 @@
+import type { Repository } from '../../storage/repository';
+import type { EventBus } from '../events/eventBus';
+import type { CoreEvents } from '../events/types';
+import { newId } from '../model/ids';
+import { nowIso, type Clock } from '../model/time';
+import type { Equipment, Exercise, Id, Muscle } from '../model/types';
+import { normalizeName } from '../model/validation';
+import { BuiltinExerciseLocked, NotFoundError, ValidationError } from './errors';
+
+export interface NewExercise {
+  name: string;
+  equipment: Equipment;
+  primaryMuscle: Muscle;
+  secondaryMuscles?: Muscle[];
+  notes?: string;
+}
+
+export type ExerciseEdit = Partial<NewExercise>;
+
+export interface ExerciseService {
+  /** For the picker: archived exercises are hidden unless asked for. Sorted by name. */
+  list(opts?: { includeArchived?: boolean }): Promise<Exercise[]>;
+  get(id: Id): Promise<Exercise | undefined>;
+  createCustom(input: NewExercise): Promise<Exercise>;
+  /** Custom exercises only; built-ins throw `BuiltinExerciseLocked`. */
+  editCustom(id: Id, changes: ExerciseEdit): Promise<Exercise>;
+  /** Works on built-in and custom exercises. */
+  archive(id: Id): Promise<Exercise>;
+  unarchive(id: Id): Promise<Exercise>;
+}
+
+export interface ExerciseServiceDeps {
+  repository: Pick<Repository, 'getExercise' | 'listExercises' | 'putExercise'>;
+  events: EventBus<CoreEvents>;
+  clock: Clock;
+}
+
+export function createExerciseService(deps: ExerciseServiceDeps): ExerciseService {
+  const { repository, events, clock } = deps;
+
+  const require = async (id: Id): Promise<Exercise> => {
+    const found = await repository.getExercise(id);
+    if (!found) throw new NotFoundError(`Exercise ${id} not found`);
+    return found;
+  };
+
+  const cleanName = (name: string): string => {
+    const clean = normalizeName(name);
+    if (clean === null) throw new ValidationError('Name must be 1 to 80 characters');
+    return clean;
+  };
+
+  const setArchived = async (id: Id, archived: boolean): Promise<Exercise> => {
+    const current = await require(id);
+    const next: Exercise = { ...current, archived, updatedAt: nowIso(clock) };
+    await repository.putExercise(next);
+    await events.emit('exercise.changed', { exerciseId: id });
+    return next;
+  };
+
+  return {
+    async list(opts) {
+      const all = await repository.listExercises({
+        includeArchived: opts?.includeArchived ?? false,
+      });
+      const visible = opts?.includeArchived ? all : all.filter((e) => !e.archived);
+      return [...visible].sort((a, b) => a.name.localeCompare(b.name));
+    },
+
+    get: (id) => repository.getExercise(id),
+
+    async createCustom(input) {
+      const now = nowIso(clock);
+      const exercise: Exercise = {
+        id: newId(),
+        name: cleanName(input.name),
+        equipment: input.equipment,
+        primaryMuscle: input.primaryMuscle,
+        secondaryMuscles: [...(input.secondaryMuscles ?? [])],
+        source: 'custom',
+        archived: false,
+        createdAt: now,
+        updatedAt: now,
+      };
+      if (input.notes !== undefined && input.notes.trim() !== '')
+        exercise.notes = input.notes.trim();
+      await repository.putExercise(exercise);
+      await events.emit('exercise.changed', { exerciseId: exercise.id });
+      return exercise;
+    },
+
+    async editCustom(id, changes) {
+      const current = await require(id);
+      if (current.source === 'builtin') {
+        throw new BuiltinExerciseLocked(
+          'Built-in exercises cannot be edited; archive them instead',
+        );
+      }
+      const next: Exercise = { ...current, updatedAt: nowIso(clock) };
+      if (changes.name !== undefined) next.name = cleanName(changes.name);
+      if (changes.equipment !== undefined) next.equipment = changes.equipment;
+      if (changes.primaryMuscle !== undefined) next.primaryMuscle = changes.primaryMuscle;
+      if (changes.secondaryMuscles !== undefined)
+        next.secondaryMuscles = [...changes.secondaryMuscles];
+      if (changes.notes !== undefined) {
+        if (changes.notes.trim() === '') delete next.notes;
+        else next.notes = changes.notes.trim();
+      }
+      await repository.putExercise(next);
+      await events.emit('exercise.changed', { exerciseId: id });
+      return next;
+    },
+
+    archive: (id) => setArchived(id, true),
+    unarchive: (id) => setArchived(id, false),
+  };
+}
