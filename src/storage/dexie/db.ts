@@ -1,0 +1,43 @@
+import Dexie, { type EntityTable } from 'dexie';
+import type {
+  Exercise,
+  MetaRecord,
+  PluginDataRecord,
+  PluginMetaRecord,
+  Routine,
+  SettingRecord,
+  Workout,
+  WorkoutExercise,
+  WorkoutSet,
+} from '../../core/model/types';
+
+/** Database name is specific to this app: all GitHub Pages sites share one browser origin. */
+export const DB_NAME = 'workout-logger';
+
+export class WorkoutLoggerDb extends Dexie {
+  exercises!: EntityTable<Exercise, 'id'>;
+  routines!: EntityTable<Routine, 'id'>;
+  workouts!: EntityTable<Workout, 'id'>;
+  workoutExercises!: EntityTable<WorkoutExercise, 'id'>;
+  sets!: EntityTable<WorkoutSet, 'id'>;
+  settings!: EntityTable<SettingRecord, 'key'>;
+  pluginData!: Dexie.Table<PluginDataRecord, [string, string]>;
+  pluginMeta!: EntityTable<PluginMetaRecord, 'pluginId'>;
+  meta!: EntityTable<MetaRecord, 'key'>;
+
+  constructor(name: string = DB_NAME) {
+    super(name);
+    // Keep the highest version number equal to DATA_SCHEMA_VERSION (docs section 6.4).
+    this.version(1).stores({
+      exercises: 'id, &builtinKey, name, archived',
+      routines: 'id, name, archived',
+      workouts: 'id, status, localDate, startedAt',
+      workoutExercises: 'id, workoutId, exerciseId, [workoutId+order]',
+      sets: 'id, workoutId, workoutExerciseId, exerciseId, completedAt, [exerciseId+completedAt]',
+      settings: 'key',
+      pluginData: '[pluginId+key], pluginId',
+      pluginMeta: 'pluginId',
+      meta: 'key',
+    });
+  }
+}
