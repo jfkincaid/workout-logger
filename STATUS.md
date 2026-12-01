@@ -10,7 +10,7 @@ Builders: change only your task's row, inside your pull request. On `main` a row
 | 4 | [Deploy to GitHub Pages](docs/tasks/04-deploy-to-github-pages.md) | 0 | 3 | done | #4 |
 | 5 | [PWA manifest, icons and offline](docs/tasks/05-pwa-manifest-icons-and-offline.md) | 0 | 4 | done | #5 |
 | 6 | [App shell and shared UI kit](docs/tasks/06-app-shell-and-shared-ui.md) | 0 | 5 | done | #6 |
-| 7 | [Data model and helpers](docs/tasks/07-data-model-and-helpers.md) | 1 | 1 | done | |
+| 7 | [Data model and helpers](docs/tasks/07-data-model-and-helpers.md) | 1 | 1 | done | #10 |
 | 8 | [Repository interface and Dexie implementation](docs/tasks/08-repository-interface-and-dexie-implementation.md) | 1 | 7 | todo | |
 | 9 | [Core event bus](docs/tasks/09-core-event-bus.md) | 1 | 7 | todo | |
 | 10 | [Settings service](docs/tasks/10-settings-service.md) | 1 | 8 | todo | |
