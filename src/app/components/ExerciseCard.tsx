@@ -19,6 +19,28 @@ export interface ExerciseCardProps {
   onChanged?: () => void;
 }
 
+const MAX_LAST_TIME_SETS = 4;
+
+/** `Last time (Nov 26): 185×8 @2, 185×7 @1`, working sets only; "First time" if none. */
+export function lastTimeText(
+  perf: { localDate: string } | null,
+  working: readonly WorkoutSet[],
+  loaded: boolean,
+): string {
+  if (!loaded) return '';
+  if (!perf || working.length === 0) return 'First time';
+  const date = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'UTC',
+    month: 'short',
+    day: 'numeric',
+  }).format(new Date(`${perf.localDate}T12:00:00Z`));
+  const shown = working
+    .slice(0, MAX_LAST_TIME_SETS)
+    .map((s) => `${s.weight}×${s.reps}${s.rir !== null ? ` @${s.rir}` : ''}`)
+    .join(', ');
+  return `Last time (${date}): ${shown}${working.length > MAX_LAST_TIME_SETS ? ', …' : ''}`;
+}
+
 /** One exercise in the active workout: logged sets, then the entry row. */
 export function ExerciseCard({ item, exercise, onChanged }: ExerciseCardProps): JSX.Element {
   const core = useCore();
@@ -27,9 +49,12 @@ export function ExerciseCard({ item, exercise, onChanged }: ExerciseCardProps): 
       const sets = (await core.repository.listSets({ workoutExerciseId: item.id })).sort(
         (a, b) => a.order - b.order,
       );
-      return { sets, weightStep: await core.settings.get('weightStep') };
+      const lastTime = await core.history.lastPerformance(item.exerciseId, {
+        beforeWorkoutId: item.workoutId,
+      });
+      return { sets, lastTime, weightStep: await core.settings.get('weightStep') };
     },
-    [item.id],
+    [item.id, item.exerciseId, item.workoutId],
     { events: ['set.logged', 'set.edited', 'set.deleted', 'data.restored'] },
   );
 
@@ -51,6 +76,9 @@ export function ExerciseCard({ item, exercise, onChanged }: ExerciseCardProps): 
 
   const sets = data?.sets ?? [];
   const last = sets[sets.length - 1];
+  const lastWorking = (data?.lastTime?.sets ?? []).filter((s) => s.kind === 'working');
+  // With no sets yet, borrow the first working set from last time.
+  const seed = last ?? lastWorking[0];
 
   return (
     <section class="card" aria-label={exercise?.name ?? 'Exercise'} data-id={item.id}>
@@ -58,6 +86,9 @@ export function ExerciseCard({ item, exercise, onChanged }: ExerciseCardProps): 
         <h3>{exercise?.name ?? 'Unknown exercise'}</h3>
         <IconButton icon="more" label="Exercise menu" onClick={() => setMenuOpen(true)} />
       </div>
+      <p class="card__last">
+        {lastTimeText(data?.lastTime ?? null, lastWorking, data !== undefined)}
+      </p>
       <SetList sets={sets} onSelect={setEditing} />
       {data ? (
         <SetEntryRow
@@ -65,9 +96,9 @@ export function ExerciseCard({ item, exercise, onChanged }: ExerciseCardProps): 
           key={last?.id ?? 'none'}
           weightStep={data.weightStep}
           prefill={{
-            weight: last?.weight ?? null,
-            reps: last?.reps ?? null,
-            rir: last?.rir ?? null,
+            weight: seed?.weight ?? null,
+            reps: seed?.reps ?? null,
+            rir: seed?.rir ?? null,
           }}
           onLog={log}
         />
