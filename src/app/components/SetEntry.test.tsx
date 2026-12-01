@@ -1,0 +1,108 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
+import { createCore } from '../../core';
+import type { Core } from '../../core';
+import type { Exercise, WorkoutExercise } from '../../core/model/types';
+import { createMemoryRepository } from '../../core/services/testRepo';
+import { CoreContext } from '../coreContext';
+import { ExerciseCard } from './ExerciseCard';
+
+const exercise: Exercise = {
+  id: 'a',
+  name: 'Bench Press (Barbell)',
+  equipment: 'barbell',
+  primaryMuscle: 'chest',
+  secondaryMuscles: [],
+  source: 'custom',
+  archived: false,
+  createdAt: '2026-12-01T00:00:00.000Z',
+  updatedAt: '2026-12-01T00:00:00.000Z',
+};
+
+async function setup(): Promise<{ core: Core; item: WorkoutExercise }> {
+  const { repo } = createMemoryRepository();
+  await repo.putExercise(exercise);
+  const core = createCore({
+    repository: repo as never,
+    platform: {} as never,
+    clock: () => new Date('2026-12-01T10:00:00Z'),
+  });
+  const workout = await core.workouts.startWorkout();
+  const item = await core.workouts.addExercise(workout.id, exercise.id);
+  render(
+    <CoreContext.Provider value={core}>
+      <ExerciseCard item={item} exercise={exercise} />
+    </CoreContext.Provider>,
+  );
+  return { core, item };
+}
+
+const type = (label: string, value: string): void => {
+  fireEvent.input(screen.getByLabelText(label), { target: { value } });
+};
+
+describe('set entry', () => {
+  afterEach(cleanup);
+
+  it('logs a set and shows it in the list', async () => {
+    const { core, item } = await setup();
+    await screen.findByRole('button', { name: 'Log set' });
+    type('Weight', '185');
+    type('Reps', '8');
+    fireEvent.click(screen.getByRole('button', { name: '2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Log set' }));
+    const list = await screen.findByRole('list', { name: 'Logged sets' });
+    expect(within(list).getByText('185 × 8')).toBeTruthy();
+    expect(within(list).getByText('RIR 2')).toBeTruthy();
+    const saved = await core.repository.listSets({ workoutExerciseId: item.id });
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toMatchObject({ weight: 185, reps: 8, rir: 2, kind: 'working' });
+  });
+
+  it('shows W for a warm-up set and saves no RIR', async () => {
+    const { core, item } = await setup();
+    await screen.findByRole('button', { name: 'Log set' });
+    type('Weight', '95');
+    type('Reps', '10');
+    fireEvent.click(screen.getByRole('button', { name: 'Warm-up' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Log set' }));
+    const list = await screen.findByRole('list', { name: 'Logged sets' });
+    expect(within(list).getByText('W')).toBeTruthy();
+    const saved = await core.repository.listSets({ workoutExerciseId: item.id });
+    expect(saved[0]).toMatchObject({ kind: 'warmup', rir: null });
+  });
+
+  it('saves null when RIR is – ', async () => {
+    const { core, item } = await setup();
+    await screen.findByRole('button', { name: 'Log set' });
+    type('Weight', '135');
+    type('Reps', '5');
+    fireEvent.click(screen.getByRole('button', { name: '–' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Log set' }));
+    await screen.findByRole('list', { name: 'Logged sets' });
+    const saved = await core.repository.listSets({ workoutExerciseId: item.id });
+    expect(saved[0]?.rir).toBeNull();
+  });
+
+  it('prefills the next set from the last one', async () => {
+    await setup();
+    await screen.findByRole('button', { name: 'Log set' });
+    type('Weight', '185');
+    type('Reps', '8');
+    fireEvent.click(screen.getByRole('button', { name: '2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Log set' }));
+    await screen.findByRole('list', { name: 'Logged sets' });
+    await waitFor(() => {
+      expect((screen.getByLabelText('Weight') as HTMLInputElement).value).toBe('185');
+      expect((screen.getByLabelText('Reps') as HTMLInputElement).value).toBe('8');
+    });
+    expect(screen.getByRole('button', { name: '2' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('steps weight by the weight step setting', async () => {
+    await setup();
+    await screen.findByRole('button', { name: 'Log set' });
+    fireEvent.click(screen.getByRole('button', { name: 'Increase Weight' }));
+    expect((screen.getByLabelText('Weight') as HTMLInputElement).value).toBe('5');
+  });
+});
