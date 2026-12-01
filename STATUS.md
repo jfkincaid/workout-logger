@@ -14,7 +14,7 @@ Builders: change only your task's row, inside your pull request. On `main` a row
 | 8 | [Repository interface and Dexie implementation](docs/tasks/08-repository-interface-and-dexie-implementation.md) | 1 | 7 | done | #11 |
 | 9 | [Core event bus](docs/tasks/09-core-event-bus.md) | 1 | 7 | done | #13 |
 | 10 | [Settings service](docs/tasks/10-settings-service.md) | 1 | 8 | done | #14 |
-| 11 | [Platform service (web)](docs/tasks/11-platform-service-web.md) | 1 | 7 | todo | |
+| 11 | [Platform service (web)](docs/tasks/11-platform-service-web.md) | 1 | 7 | done | |
 | 12 | [Built-in exercise library and seeding](docs/tasks/12-built-in-exercise-library-and.md) | 1 | 8 | todo | |
 | 13 | [Exercise and workout services](docs/tasks/13-exercise-and-workout-services.md) | 1 | 8, 9, 10, 12 | todo | |
 | 14 | [Core context, useQuery and exercise picker](docs/tasks/14-core-context-usequery-and-exercise.md) | 2 | 6, 13 | todo | |
