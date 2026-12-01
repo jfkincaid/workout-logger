@@ -51,11 +51,18 @@ Builders: change only your task's row, inside your pull request. On `main` a row
 A passed review adds `mN` here with the date.
 
 - `m0` (2026-11-30): Milestone 0, scaffolding, CI and deploy. Review commit 063f1eb; Joel made the tag as a GitHub release ("Milestone 0") on 39cb6ff, the iPhone offline check commit that followed it.
-- `m1`: not tagged. The milestone 1 review on 2026-12-01 asked for changes (follow-up 13a).
+- `m1` (2026-12-01): Milestone 1, core data layer. Passed on the second review, after follow-up 13a. Joel makes the tag as a GitHub release ("Milestone 1") on `main` once this review merges.
 
 ## Review log
 
 Newest first. Each entry: date, review (milestone N or final gate), model used, verdict (PASS, PASS WITH FOLLOW-UPS, CHANGES NEEDED, or for the final gate PASS or FAIL), and up to 5 findings. Full detail goes in docs/HISTORY.md.
+
+- 2026-12-01, Milestone 1 (second review), Opus 5.5, PASS
+  - Follow-up 13a (PR #19) fixed the lost Dexie transaction with one line in the Dexie repository's `transaction`; `workoutService.ts` is unchanged and the core still doesn't import Dexie.
+  - `npm ci`, `npm run check` (120 tests) and `npm run build` pass; CI and deploy green on 8b3d492.
+  - New `src/integration/workoutServiceDexie.test.ts` runs a whole workout on Dexie. The reviewer's own throwaway checks also showed every repository call inside the transaction, and a write failing partway through rolling back what came before it with no event.
+  - `editSet` still keeps `createdAt` on Dexie.
+  - `src/integration/` has no lint rule of its own; architecture section 3.3 now says it holds cross-layer tests only.
 
 - 2026-12-01, Milestone 1, Opus 5.5, CHANGES NEEDED
   - `npm ci`, `npm run check` (117 tests) and `npm run build` pass; CI and deploy green on eade685; boundary, network, `any`/skip and personal-data greps are clean; only `dexie` and `fake-indexeddb` added, both allowed.

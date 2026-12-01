@@ -4,6 +4,13 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-01: Milestone 1 second review (core data layer)
+
+**Fixed:** follow-up 13a (PR #19). The Dexie repository's `transaction` now hands Dexie an `async` wrapper, so the transaction stays open across the services' own awaits, even ones that do no database work. A new test in `src/integration/` runs a whole workout on the real Dexie repository with fake-indexeddb, plus a discard and a failed write.
+**Verdict:** PASS (reviewed on Opus 5.5). All checks, CI and the deploy pass. The reviewer also ran throwaway checks (not committed): every repository call in a service write now runs inside the transaction; a write that fails partway through `addExercise` undoes the renumbering already done and fires no event; `editSet` keeps `createdAt`. Nothing is left to fix.
+**Plan changes:** architecture section 3.3 lists `src/integration/` as the place for tests that need both the core and the Dexie repository. Lint has no rule for it, so it must hold only `*.test.ts` files.
+**Tag:** `m1`, made by Joel as a GitHub release on `main` after this review merges.
+
 ## 2026-12-01: Milestone 1 review (core data layer)
 
 **Built:** the data types, ids, time, unit and validation helpers (task 7); the repository interface, its reusable contract tests and the Dexie implementation on database `workout-logger` (task 8); the typed event bus (task 9); the settings service (task 10); the web platform service (task 11); about 100 built-in exercises with idempotent seeding (task 12); the exercise and workout services and `createCore` (task 13).
