@@ -4,6 +4,11 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-11-30: CSV gets logged_at and time_zone
+
+**Decision:** The sets CSV (task 26, section 6.5) adds `logged_at` (the set's `createdAt`, its original log time) after `completed_at`, and `time_zone` (the workout's IANA zone) after `workout_start`. `editSet` must never change `createdAt`. No stored data changes.
+**Why:** Joel wants to join the CSV to a heart rate time series in R or Python to infer rest periods. `completed_at` can be edited later, so it isn't a reliable record of when a set happened. The JSON backup already keeps every field. A "start set" button for exact rest periods stays a possible later plugin, not version 1. Joel approved this on Nov 30.
+
 ## 2026-11-30: Milestone 0 review (scaffolding, CI and deploy)
 
 **Built:** Vite + Preact 11 + TypeScript (strict) project with `base: '/workout-logger/'` (task 1); ESLint import-boundary and network-ban rules, shown failing on a planted plugin import in PR #2 (task 2); CI on every pull request and push (task 3); GitHub Pages deploy from `main` only, publishing `dist` (task 4); PWA manifest, icons, Apple meta tags and a service worker with an "Update ready: Reload" notice that never reloads on its own (task 5); hash router, bottom nav and the shared UI kit with light and dark themes, 16 px inputs and safe-area padding (task 6).

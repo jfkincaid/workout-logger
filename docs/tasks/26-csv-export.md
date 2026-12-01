@@ -14,7 +14,7 @@ If one of these files does not exist yet, the task that makes it is not done: st
 
 ## Build
 
-Export format `sets-csv` per 6.5 in the backup plugin, using only `ctx.history`; a "Export sets (CSV)" button on the backup screen. A small CSV writer with RFC 4180 quoting.
+Export format `sets-csv` per 6.5 in the backup plugin, using only `ctx.history` (it already returns each set's `createdAt` and each workout's `timeZone`, for the `logged_at` and `time_zone` columns); a "Export sets (CSV)" button on the backup screen. A small CSV writer with RFC 4180 quoting.
 
 ## Files to touch
 
@@ -22,8 +22,8 @@ Export format `sets-csv` per 6.5 in the backup plugin, using only `ctx.history`;
 
 ## Done when
 
-Tests check the header, quoting of commas, quotes and newlines in names and notes, empty RIR, row order.
+Tests check the header (exactly as 6.5, including `time_zone` and `logged_at`), quoting of commas, quotes and newlines in names and notes, empty RIR, row order, `time_zone` from the workout, and that an edited set (where `completedAt` differs from `createdAt`) shows its original time in `logged_at`.
 
 ## iPhone check (Joel does this after the change is live; copy it into the pull request)
 
-Export the CSV, open it in Files or Numbers, columns line up.
+Export the CSV, open it in Files or Numbers, columns line up. `logged_at` and `time_zone` are filled on every row.
