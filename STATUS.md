@@ -71,4 +71,4 @@ Fixes a review asks for. Builders pick these up like any task; they come before 
 
 | # | Fix | From review | Status | PR |
 |---|---|---|---|---|
-| 1a | In `LICENSE`, replace the copyright TODO with the name shown on the repository owner's GitHub profile (ask the owner if none is shown). Read and touch only `LICENSE`. | Milestone 0 | todo | |
+| 1a | In `LICENSE`, replace the copyright TODO with the name shown on the repository owner's GitHub profile (ask the owner if none is shown). Read and touch only `LICENSE`. | Milestone 0 | done | |
