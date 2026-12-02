@@ -20,11 +20,13 @@ export function SetList({ sets, onSelect }: SetListProps): JSX.Element | null {
             aria-label={`Edit set ${i + 1}`}
             onClick={() => onSelect?.(s)}
           >
-            <span class="set-list__num">{i + 1}</span>
+            <span class="set-list__num">{i + 1}</span>{' '}
             {s.kind === 'warmup' ? <span class="set-list__kind">W</span> : null}
-            <span>
+            {s.kind === 'warmup' ? ' ' : null}
+            <span class="set-list__load">
               {s.weight} × {s.reps}
             </span>
+            {s.rir !== null ? ' ' : null}
             {s.rir !== null ? <span class="set-list__rir">RIR {s.rir}</span> : null}
           </button>
         </li>

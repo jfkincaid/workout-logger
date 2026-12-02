@@ -131,4 +131,35 @@ describe('set entry', () => {
     await waitFor(() => expect(button.disabled).toBe(false));
     spy.mockRestore();
   });
+
+  it('reads a working set as one row of text', async () => {
+    await setup();
+    await screen.findByRole('button', { name: 'Log set' });
+    type('Weight', '95');
+    type('Reps', '10');
+    fireEvent.click(screen.getByRole('button', { name: 'Warm-up' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Log set' }));
+    const first = await screen.findByRole('button', { name: 'Edit set 1' });
+    expect(first.textContent?.replace(/\s+/g, ' ').trim()).toBe('1 W 95 × 10');
+    // The entry row starts afresh after a set is logged: warm-up goes back off.
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Warm-up' }).getAttribute('aria-pressed')).toBe(
+        'false',
+      );
+    });
+    type('Weight', '185');
+    type('Reps', '8');
+    fireEvent.click(screen.getByRole('button', { name: '2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Log set' }));
+    const second = await screen.findByRole('button', { name: 'Edit set 2' });
+    expect(second.textContent?.replace(/\s+/g, ' ').trim()).toBe('2 185 × 8 RIR 2');
+  });
+
+  it('shows visible labels above the entry controls', async () => {
+    await setup();
+    await screen.findByRole('button', { name: 'Log set' });
+    expect(screen.getByText('Weight (lb)')).toBeTruthy();
+    expect(screen.getByText('Reps')).toBeTruthy();
+    expect(screen.getByText('RIR')).toBeTruthy();
+  });
 });
