@@ -23,6 +23,15 @@ export function RoutinesScreen() {
     }
   };
 
+  const start = async (routineId: string): Promise<void> => {
+    try {
+      await core.workouts.startWorkout({ routineId });
+      navigate('/log');
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Could not start the workout');
+    }
+  };
+
   return (
     <section>
       <h2>Routines</h2>
@@ -39,8 +48,7 @@ export function RoutinesScreen() {
                 {routine.name} ({routine.items.length}{' '}
                 {routine.items.length === 1 ? 'exercise' : 'exercises'})
               </a>
-              {/* Starting a workout from a routine is task 30. */}
-              <Button disabled>Start</Button>
+              <Button onClick={() => void start(routine.id)}>Start</Button>
             </Stack>
           </li>
         ))}

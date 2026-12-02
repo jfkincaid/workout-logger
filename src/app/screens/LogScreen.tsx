@@ -1,7 +1,13 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import type { Exercise, Workout, WorkoutExercise, WorkoutSet } from '../../core/model/types';
-import { Button, confirm, showToast } from '../../ui';
+import type {
+  Exercise,
+  Routine,
+  Workout,
+  WorkoutExercise,
+  WorkoutSet,
+} from '../../core/model/types';
+import { Button, confirm, showToast, Stack } from '../../ui';
 import { ExerciseCard } from '../components/ExerciseCard';
 import { ExercisePicker } from '../components/ExercisePicker';
 import { Slot } from '../../plugin-host/Slot';
@@ -12,8 +18,22 @@ import { useQuery } from '../hooks/useQuery';
 
 interface ActiveData {
   workout: Workout | undefined;
+  routine: Routine | undefined;
+  routines: Routine[];
   items: WorkoutExercise[];
   exercises: Map<string, Exercise>;
+}
+
+function targetOf(
+  routine: Routine | undefined,
+  item: WorkoutExercise,
+): { sets?: number; reps?: number } | undefined {
+  const ri = routine?.items.find((i) => i.id === item.routineItemId);
+  if (!ri) return undefined;
+  const t: { sets?: number; reps?: number } = {};
+  if (ri.targetSets !== undefined) t.sets = ri.targetSets;
+  if (ri.targetReps !== undefined) t.reps = ri.targetReps;
+  return t;
 }
 
 const STALE_AFTER_MS = 12 * 60 * 60 * 1000;
@@ -27,7 +47,17 @@ export function LogScreen(): JSX.Element {
   const { data, loading, error } = useQuery<ActiveData>(
     async () => {
       const workout = await core.workouts.getActive();
-      if (!workout) return { workout, items: [], exercises: new Map() };
+      if (!workout) {
+        return {
+          workout,
+          routine: undefined,
+          routines: await core.routines.list(),
+          items: [],
+          exercises: new Map(),
+        };
+      }
+      const routine =
+        workout.routineId !== null ? await core.routines.get(workout.routineId) : undefined;
       const items = (await core.repository.listWorkoutExercises(workout.id)).sort(
         (a, b) => a.order - b.order,
       );
@@ -36,7 +66,7 @@ export function LogScreen(): JSX.Element {
         const found = await core.repository.getExercise(item.exerciseId);
         if (found) exercises.set(item.exerciseId, found);
       }
-      return { workout, items, exercises };
+      return { workout, routine, routines: [], items, exercises };
     },
     [version],
     {
@@ -47,6 +77,7 @@ export function LogScreen(): JSX.Element {
         'workoutExercise.added',
         'workoutExercise.removed',
         'workoutExercise.swapped',
+        'routine.changed',
         'data.restored',
       ],
     },
@@ -135,6 +166,22 @@ export function LogScreen(): JSX.Element {
         <Button variant="primary" onClick={() => run(() => core.workouts.startWorkout())}>
           Start empty workout
         </Button>
+        {data.routines.length > 0 ? (
+          <ul aria-label="Routines">
+            {data.routines.map((r) => (
+              <li key={r.id}>
+                <Stack row>
+                  <span>{r.name}</span>
+                  <Button
+                    onClick={() => run(() => core.workouts.startWorkout({ routineId: r.id }))}
+                  >
+                    Start
+                  </Button>
+                </Stack>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <Slot name="home.banner" />
       </section>
     );
@@ -158,6 +205,7 @@ export function LogScreen(): JSX.Element {
           key={item.id}
           item={item}
           exercise={data.exercises.get(item.exerciseId)}
+          target={targetOf(data.routine, item)}
           onChanged={() => setVersion((v) => v + 1)}
         />
       ))}
