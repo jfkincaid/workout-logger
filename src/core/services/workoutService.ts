@@ -60,7 +60,11 @@ export interface WorkoutService {
   deleteSet(workoutExerciseId: Id, setId: Id): Promise<void>;
 
   renameWorkout(workoutId: Id, name: string): Promise<void>;
-  finishWorkout(workoutId: Id): Promise<Workout>;
+  /**
+   * `finishedAt` defaults to now. It may not be before the workout started or after now
+   * (`ValidationError`).
+   */
+  finishWorkout(workoutId: Id, opts?: { finishedAt?: IsoDateTime }): Promise<Workout>;
   discardWorkout(workoutId: Id): Promise<void>;
 
   /** Workout exercise override, then routine item override, then `core.defaultRestSeconds`. */
@@ -388,14 +392,25 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
       });
     },
 
-    finishWorkout(workoutId) {
+    finishWorkout(workoutId, opts) {
       return commit(async (emit) => {
         const workout = await requireWorkout(workoutId);
         if (workout.status !== 'in_progress') {
           throw new WorkoutNotInProgress('This workout is already finished');
         }
-        const at = nowIso(clock);
-        const next: Workout = { ...workout, status: 'finished', finishedAt: at, updatedAt: at };
+        const now = nowIso(clock);
+        const at = opts?.finishedAt ?? now;
+        if (opts?.finishedAt !== undefined) {
+          const t = Date.parse(at);
+          if (Number.isNaN(t)) throw new ValidationError('That finish time is not a valid time');
+          if (t < Date.parse(workout.startedAt)) {
+            throw new ValidationError('A workout cannot finish before it started');
+          }
+          if (t > Date.parse(now)) {
+            throw new ValidationError('A workout cannot finish in the future');
+          }
+        }
+        const next: Workout = { ...workout, status: 'finished', finishedAt: at, updatedAt: now };
         await repo.putWorkout(next);
         emit('workout.finished', { workoutId, at });
         return next;

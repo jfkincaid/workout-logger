@@ -119,13 +119,9 @@ export function LogScreen(): JSX.Element {
         .map((s) => s.completedAt)
         .sort()
         .at(-1) ?? w.startedAt;
-    await core.repository.putWorkout({
-      ...w,
-      status: 'finished',
-      finishedAt: last,
-      updatedAt: last,
+    await core.workouts.finishWorkout(w.id, {
+      finishedAt: last < w.startedAt ? w.startedAt : last,
     });
-    await core.events.emit('workout.finished', { workoutId: w.id, at: last });
   };
 
   const stale =
