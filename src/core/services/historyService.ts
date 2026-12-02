@@ -1,5 +1,19 @@
 import type { Repository } from '../../storage/repository';
-import type { Id, LocalDate, WorkoutSet } from '../model/types';
+import { convertWeight } from '../model/units';
+import type {
+  Exercise,
+  Id,
+  LocalDate,
+  SetKind,
+  Workout,
+  WorkoutExercise,
+  WorkoutSet,
+  WeightUnit,
+} from '../model/types';
+
+// These shapes match `HistoryQuery` in src/plugin-api (docs section 5.1). The core may not import
+// the plugin API, so they are written out here; TypeScript checks that the two stay compatible
+// wherever the plugin host hands this service to a plugin.
 
 /** All sets of one exercise in one finished workout (docs section 5.1). */
 export interface ExercisePerformance {
@@ -8,7 +22,55 @@ export interface ExercisePerformance {
   sets: ReadonlyArray<Readonly<WorkoutSet>>;
 }
 
+export interface WorkoutSummary {
+  workout: Readonly<Workout>;
+  exerciseCount: number;
+  workingSetCount: number;
+  warmupSetCount: number;
+  /** Null while in progress. */
+  durationSeconds: number | null;
+}
+
+export interface WorkoutDetail {
+  workout: Readonly<Workout>;
+  exercises: ReadonlyArray<{
+    workoutExercise: Readonly<WorkoutExercise>;
+    /** Archived exercises are still returned. */
+    exercise: Readonly<Exercise>;
+    sets: ReadonlyArray<Readonly<WorkoutSet>>;
+  }>;
+}
+
+export interface SetWithContext {
+  set: Readonly<WorkoutSet>;
+  workout: Readonly<Workout>;
+}
+
+export interface DaySummary {
+  localDate: LocalDate;
+  workoutIds: Id[];
+  workingSetCount: number;
+}
+
 export interface HistoryService {
+  /** Newest first by default. In-progress workouts are left out unless `includeInProgress`. */
+  listWorkouts(opts?: {
+    from?: LocalDate;
+    to?: LocalDate;
+    includeInProgress?: boolean;
+    limit?: number;
+    offset?: number;
+    order?: 'newest' | 'oldest';
+  }): Promise<WorkoutSummary[]>;
+  getWorkout(workoutId: Id): Promise<WorkoutDetail | null>;
+  /**
+   * Sets of one exercise from finished workouts, newest first. `from` and `to` are inclusive
+   * and compare the workout's local date.
+   */
+  setsForExercise(
+    exerciseId: Id,
+    opts?: { from?: LocalDate; to?: LocalDate; kind?: SetKind | 'all'; limit?: number },
+  ): Promise<SetWithContext[]>;
   /**
    * The most recent finished workout, other than `beforeWorkoutId` and anything that started
    * after it, that has sets of this exercise. Null when there is none.
@@ -17,16 +79,133 @@ export interface HistoryService {
     exerciseId: Id,
     opts?: { beforeWorkoutId?: Id },
   ): Promise<ExercisePerformance | null>;
+  /** Finished workouts grouped by local date, oldest day first. `from` and `to` are inclusive. */
+  workoutDays(from: LocalDate, to: LocalDate): Promise<DaySummary[]>;
+  listExercises(opts?: { includeArchived?: boolean }): Promise<ReadonlyArray<Readonly<Exercise>>>;
+  getExercise(exerciseId: Id): Promise<Readonly<Exercise> | null>;
+  /** Converts for display; never changes stored data. */
+  convertWeight(value: number, from: WeightUnit, to: WeightUnit): number;
 }
 
 export interface HistoryServiceDeps {
-  repository: Pick<Repository, 'getWorkout' | 'listWorkouts' | 'listSets'>;
+  repository: Pick<
+    Repository,
+    | 'getWorkout'
+    | 'listWorkouts'
+    | 'listSets'
+    | 'listWorkoutExercises'
+    | 'getExercise'
+    | 'listExercises'
+  >;
 }
+
+function deepFreeze<T>(value: T): T {
+  if (value !== null && typeof value === 'object' && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const inner of Object.values(value)) deepFreeze(inner);
+  }
+  return value;
+}
+
+/** Every result is a copy, so a caller can never change stored data; frozen in development. */
+function handOut<T>(value: T): T {
+  const copy = structuredClone(value);
+  return import.meta.env.DEV ? deepFreeze(copy) : copy;
+}
+
+const inRange = (date: LocalDate, from?: LocalDate, to?: LocalDate): boolean =>
+  (from === undefined || date >= from) && (to === undefined || date <= to);
 
 export function createHistoryService(deps: HistoryServiceDeps): HistoryService {
   const { repository } = deps;
 
+  /** The repository's own filters are not relied on: results are filtered here as well. */
+  async function setsOf(workoutId: Id, exerciseId?: Id): Promise<WorkoutSet[]> {
+    const query = exerciseId === undefined ? { workoutId } : { workoutId, exerciseId };
+    return (await repository.listSets(query))
+      .filter(
+        (s) =>
+          s.workoutId === workoutId && (exerciseId === undefined || s.exerciseId === exerciseId),
+      )
+      .sort((a, b) => a.order - b.order);
+  }
+
+  async function workoutsInRange(
+    from: LocalDate | undefined,
+    to: LocalDate | undefined,
+    includeInProgress: boolean,
+  ): Promise<Workout[]> {
+    return (await repository.listWorkouts())
+      .filter((w) => includeInProgress || w.status === 'finished')
+      .filter((w) => inRange(w.localDate, from, to));
+  }
+
   return {
+    async listWorkouts(opts) {
+      const newest = (opts?.order ?? 'newest') === 'newest';
+      const workouts = (
+        await workoutsInRange(opts?.from, opts?.to, opts?.includeInProgress ?? false)
+      ).sort((a, b) => (newest ? 1 : -1) * b.startedAt.localeCompare(a.startedAt));
+      const offset = opts?.offset ?? 0;
+      const page = workouts.slice(
+        offset,
+        opts?.limit === undefined ? undefined : offset + opts.limit,
+      );
+      const summaries: WorkoutSummary[] = [];
+      for (const workout of page) {
+        const sets = await setsOf(workout.id);
+        const exercises = await repository.listWorkoutExercises(workout.id);
+        summaries.push({
+          workout,
+          exerciseCount: exercises.filter((we) => we.workoutId === workout.id).length,
+          workingSetCount: sets.filter((s) => s.kind === 'working').length,
+          warmupSetCount: sets.filter((s) => s.kind === 'warmup').length,
+          durationSeconds:
+            workout.status === 'finished' && workout.finishedAt
+              ? Math.max(
+                  0,
+                  Math.round(
+                    (Date.parse(workout.finishedAt) - Date.parse(workout.startedAt)) / 1000,
+                  ),
+                )
+              : null,
+        });
+      }
+      return handOut(summaries);
+    },
+
+    async getWorkout(workoutId) {
+      const workout = await repository.getWorkout(workoutId);
+      if (!workout) return null;
+      const sets = await setsOf(workoutId);
+      const exercises: WorkoutDetail['exercises'][number][] = [];
+      for (const workoutExercise of await repository.listWorkoutExercises(workoutId)) {
+        if (workoutExercise.workoutId !== workoutId) continue;
+        const exercise = await repository.getExercise(workoutExercise.exerciseId);
+        if (!exercise) continue;
+        exercises.push({
+          workoutExercise,
+          exercise,
+          sets: sets.filter((s) => s.workoutExerciseId === workoutExercise.id),
+        });
+      }
+      return handOut({ workout, exercises });
+    },
+
+    async setsForExercise(exerciseId, opts) {
+      const kind = opts?.kind ?? 'all';
+      const found: SetWithContext[] = [];
+      for (const workout of await workoutsInRange(opts?.from, opts?.to, false)) {
+        for (const set of await setsOf(workout.id, exerciseId)) {
+          if (kind === 'all' || set.kind === kind) found.push({ set, workout });
+        }
+      }
+      found.sort(
+        (a, b) => b.set.completedAt.localeCompare(a.set.completedAt) || b.set.order - a.set.order,
+      );
+      return handOut(opts?.limit === undefined ? found : found.slice(0, opts.limit));
+    },
+
     async lastPerformance(exerciseId, opts) {
       const current = opts?.beforeWorkoutId
         ? await repository.getWorkout(opts.beforeWorkoutId)
@@ -41,10 +220,41 @@ export function createHistoryService(deps: HistoryServiceDeps): HistoryService {
           .filter((s) => s.workoutId === workout.id && s.exerciseId === exerciseId)
           .sort((a, b) => a.order - b.order);
         if (sets.length > 0) {
-          return { workoutId: workout.id, localDate: workout.localDate, sets };
+          return handOut({ workoutId: workout.id, localDate: workout.localDate, sets });
         }
       }
       return null;
     },
+
+    async workoutDays(from, to) {
+      const days = new Map<LocalDate, DaySummary>();
+      const workouts = (await workoutsInRange(from, to, false)).sort((a, b) =>
+        a.startedAt.localeCompare(b.startedAt),
+      );
+      for (const workout of workouts) {
+        const day = days.get(workout.localDate) ?? {
+          localDate: workout.localDate,
+          workoutIds: [],
+          workingSetCount: 0,
+        };
+        day.workoutIds.push(workout.id);
+        day.workingSetCount += (await setsOf(workout.id)).filter(
+          (s) => s.kind === 'working',
+        ).length;
+        days.set(workout.localDate, day);
+      }
+      return handOut([...days.values()].sort((a, b) => a.localDate.localeCompare(b.localDate)));
+    },
+
+    async listExercises(opts) {
+      return handOut(await repository.listExercises(opts));
+    },
+
+    async getExercise(exerciseId) {
+      const exercise = await repository.getExercise(exerciseId);
+      return exercise ? handOut(exercise) : null;
+    },
+
+    convertWeight,
   };
 }
