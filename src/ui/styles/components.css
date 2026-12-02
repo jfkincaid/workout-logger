@@ -206,6 +206,7 @@
   min-width: 0;
 }
 .set-entry__label {
+  text-align: center;
   font-size: var(--font-size-small);
   color: var(--color-muted);
 }
