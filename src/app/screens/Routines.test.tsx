@@ -1,0 +1,112 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
+import { createCore } from '../../core';
+import type { Exercise } from '../../core/model/types';
+import { createMemoryRepository } from '../../core/services/testRepo';
+import { ConfirmHost } from '../../ui';
+import { CoreContext } from '../coreContext';
+import { RoutineEditScreen } from './RoutineEditScreen';
+import { RoutinesScreen } from './RoutinesScreen';
+
+const make = (id: string, name: string): Exercise => ({
+  id,
+  name,
+  equipment: 'other',
+  primaryMuscle: 'chest',
+  secondaryMuscles: [],
+  source: 'custom',
+  archived: false,
+  createdAt: '2026-12-01T00:00:00.000Z',
+  updatedAt: '2026-12-01T00:00:00.000Z',
+});
+
+async function setup() {
+  const { repo } = createMemoryRepository();
+  await repo.putExercise(make('a', 'Bench Press (Barbell)'));
+  await repo.putExercise(make('b', 'Shoulder Press (Dumbbell)'));
+  await repo.putExercise(make('c', 'Triceps Pushdown (Cable)'));
+  const core = createCore({
+    repository: repo as never,
+    platform: {} as never,
+    clock: () => new Date('2026-12-01T10:00:00Z'),
+  });
+  const view = (ui: preact.ComponentChild) =>
+    render(
+      <CoreContext.Provider value={core}>
+        {ui}
+        <ConfirmHost />
+      </CoreContext.Provider>,
+    );
+  return { core, view };
+}
+
+const names = (): string[] =>
+  within(screen.getByLabelText('Exercises in this routine'))
+    .getAllByRole('listitem')
+    .map((li) => li.querySelector('strong')?.textContent ?? '');
+
+describe('Routines screens', () => {
+  afterEach(() => {
+    cleanup();
+    window.location.hash = '';
+  });
+
+  it('builds Push Day with three exercises and reorders one', async () => {
+    const { core, view } = await setup();
+    const routine = await core.routines.create('Push Day');
+    window.location.hash = `#/routines/${routine.id}`;
+    view(<RoutineEditScreen />);
+    await screen.findByText('No exercises yet.');
+
+    for (const name of [
+      'Bench Press (Barbell)',
+      'Shoulder Press (Dumbbell)',
+      'Triceps Pushdown (Cable)',
+    ]) {
+      fireEvent.click(screen.getByRole('button', { name: 'Add exercise' }));
+      fireEvent.click(await screen.findByRole('button', { name }));
+      await waitFor(() => expect(names()).toContain(name));
+    }
+    expect(names()).toEqual([
+      'Bench Press (Barbell)',
+      'Shoulder Press (Dumbbell)',
+      'Triceps Pushdown (Cable)',
+    ]);
+
+    // Move the last exercise to the top.
+    const last = screen.getByText('Triceps Pushdown (Cable)').closest('li')!;
+    fireEvent.click(within(last).getByRole('button', { name: 'Move up' }));
+    await waitFor(() => expect(names()[1]).toBe('Triceps Pushdown (Cable)'));
+    fireEvent.click(
+      within(screen.getByText('Triceps Pushdown (Cable)').closest('li')!).getByRole('button', {
+        name: 'Move up',
+      }),
+    );
+    await waitFor(() => expect(names()[0]).toBe('Triceps Pushdown (Cable)'));
+
+    // Set targets on the first item.
+    fireEvent.change(screen.getByLabelText('Sets for Triceps Pushdown (Cable)'), {
+      target: { value: '3' },
+    });
+    await waitFor(async () => {
+      const saved = await core.routines.get(routine.id);
+      expect(saved?.items.map((i) => i.targetSets)).toEqual([3, undefined, undefined]);
+    });
+  });
+
+  it('lists routines with counts, and archives after confirming', async () => {
+    const { core, view } = await setup();
+    const routine = await core.routines.create('Pull Day');
+    await core.routines.addItem(routine.id, 'a');
+    view(<RoutinesScreen />);
+    await screen.findByText(/Pull Day \(1 exercise\)/);
+    expect(screen.getByRole('button', { name: 'Start' })).toBeTruthy();
+    cleanup();
+
+    window.location.hash = `#/routines/${routine.id}`;
+    view(<RoutineEditScreen />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Archive routine' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Archive' }));
+    await waitFor(async () => expect((await core.routines.list()).length).toBe(0));
+  });
+});
