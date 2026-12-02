@@ -7,10 +7,12 @@ import type {
   WorkoutExercise,
   WorkoutSet,
 } from '../../core/model/types';
+import { isRoutineDiffEmpty, type RoutineDiff } from '../../core/services/routineService';
 import { Button, confirm, showToast, Stack } from '../../ui';
 import { ExerciseCard } from '../components/ExerciseCard';
 import { ExercisePicker } from '../components/ExercisePicker';
 import { Slot } from '../../plugin-host/Slot';
+import { SaveRoutineChangesDialog } from '../components/SaveRoutineChangesDialog';
 import { StaleWorkoutDialog } from '../components/StaleWorkoutDialog';
 import { WorkoutHeader } from '../components/WorkoutHeader';
 import { useCore } from '../coreContext';
@@ -86,6 +88,11 @@ export function LogScreen(): JSX.Element {
   // Set once the owner answers the 12-hour question, so it isn't asked again.
   const [staleAnswered, setStaleAnswered] = useState(false);
 
+  // Asked after finishing a routine workout whose exercise list changed.
+  const [routineChanges, setRoutineChanges] = useState<
+    { routineId: string; workoutId: string; routineName: string; diff: RoutineDiff } | undefined
+  >(undefined);
+
   const run = (action: () => Promise<unknown>): void => {
     action().catch((e: unknown) =>
       showToast(e instanceof Error ? e.message : 'Something went wrong'),
@@ -118,7 +125,17 @@ export function LogScreen(): JSX.Element {
       confirmLabel: 'Finish',
     });
     if (!ok) return;
+    // Look at the routine before finishing, while the workout is still the one on screen.
+    let changes: typeof routineChanges;
+    if (w.routineId !== null) {
+      const routine = await core.routines.get(w.routineId);
+      const diff = await core.routines.diffWithWorkout(w.routineId, w.id);
+      if (routine && !isRoutineDiffEmpty(diff)) {
+        changes = { routineId: routine.id, workoutId: w.id, routineName: routine.name, diff };
+      }
+    }
     await core.workouts.finishWorkout(w.id);
+    if (changes) setRoutineChanges(changes);
     const working = sets.filter((s) => s.kind === 'working').length;
     const exercises = new Set(sets.map((s) => s.workoutExerciseId)).size;
     showToast(
@@ -155,6 +172,23 @@ export function LogScreen(): JSX.Element {
     });
   };
 
+  const routineDialog = routineChanges ? (
+    <SaveRoutineChangesDialog
+      open
+      routineName={routineChanges.routineName}
+      diff={routineChanges.diff}
+      onSave={() => {
+        const { routineId, workoutId } = routineChanges;
+        setRoutineChanges(undefined);
+        run(async () => {
+          await core.routines.applyWorkoutToRoutine(routineId, workoutId);
+          showToast('Routine updated');
+        });
+      }}
+      onKeep={() => setRoutineChanges(undefined)}
+    />
+  ) : null;
+
   const stale =
     workout !== undefined &&
     !staleAnswered &&
@@ -183,6 +217,7 @@ export function LogScreen(): JSX.Element {
           </ul>
         ) : null}
         <Slot name="home.banner" />
+        {routineDialog}
       </section>
     );
   }
@@ -222,6 +257,7 @@ export function LogScreen(): JSX.Element {
           run(() => discard(workout));
         }}
       />
+      {routineDialog}
       <ExercisePicker
         open={picking}
         onClose={() => setPicking(false)}
