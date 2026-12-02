@@ -63,7 +63,7 @@ Newest first. Each entry: date, review (milestone N or final gate), model used, 
   - Every "Done when" is met: "Log set" calls `logSet` at once (one `putSet`); prefill and "Last time" follow section 10 with warm-ups left out; swap is blocked in the menu and in the service; remove, discard and set delete confirm; the 12-hour prompt finishes at the last set's time; the update notice hides during a workout.
   - All 34 new tests run on the in-memory test repository. The reviewer's own throwaway test ran the whole screen on Dexie with fake-indexeddb (start, add, Last time, prefill, log, edit, delete, move, swap, remove, finish, 12-hour finish) and it passed. Follow-up 18a keeps such a test.
   - The 12-hour "Finish" writes the workout straight from `LogScreen.tsx` (`putWorkout` plus its own `workout.finished` emit) instead of through the workout service. It works, but skips the service's checks. Follow-up 18a.
-  - "Log set" stays enabled while saving, so a quick double tap can log the same set twice. Follow-up 16a. iPhone checks: pending, asked of Joel on 2026-12-01.
+  - "Log set" stays enabled while saving, so a quick double tap can log the same set twice. Follow-up 16a. iPhone checks pass (Joel, 2026-12-01): exercises survive a force-close, three sets survive a force-close between sets, decimal and number keypads, no zoom.
 
 - 2026-12-01, Milestone 1 (second review), Opus 5.5, PASS
   - Follow-up 13a (PR #19) fixed the lost Dexie transaction with one line in the Dexie repository's `transaction`; `workoutService.ts` is unchanged and the core still doesn't import Dexie.
