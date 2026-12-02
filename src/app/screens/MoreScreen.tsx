@@ -19,14 +19,21 @@ export function MoreScreen(): JSX.Element {
       <h2>More</h2>
       <ul class="more-list">
         <li>
-          <a href="#/library">Library</a>
+          <a class="more-list__row" href="#/library">
+            Library<span aria-hidden="true">›</span>
+          </a>
         </li>
         <li>
-          <a href="#/settings">Settings</a>
+          <a class="more-list__row" href="#/settings">
+            Settings<span aria-hidden="true">›</span>
+          </a>
         </li>
         {extra.map((s) => (
           <li key={`${s.pluginId}:${s.def.id}`}>
-            <a href={`#${pluginScreenPath(s.pluginId, s.def.id)}`}>{s.def.title}</a>
+            <a class="more-list__row" href={`#${pluginScreenPath(s.pluginId, s.def.id)}`}>
+              {s.def.title}
+              <span aria-hidden="true">›</span>
+            </a>
           </li>
         ))}
       </ul>

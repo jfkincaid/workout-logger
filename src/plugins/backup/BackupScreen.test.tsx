@@ -58,6 +58,15 @@ async function pickFile(): Promise<void> {
 describe('BackupScreen', () => {
   afterEach(cleanup);
 
+  it('opens the file picker from the "Choose a backup file" button', () => {
+    setup();
+    const input = screen.getByLabelText('Choose a backup file') as HTMLInputElement;
+    const opened = vi.fn();
+    input.addEventListener('click', opened);
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a backup file' }));
+    expect(opened).toHaveBeenCalledTimes(1);
+  });
+
   it('restores from a file after the preview and a confirm', async () => {
     const { backup, confirm, reload } = setup();
     await pickFile();

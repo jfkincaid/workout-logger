@@ -70,12 +70,26 @@ export function SettingControl(props: {
       );
       break;
   }
+  const label = (
+    <label for={id} class="setting-row__label">
+      {def.label}
+      {def.type === 'number' && def.unit ? <span> ({def.unit})</span> : null}
+    </label>
+  );
+  if (def.type === 'boolean') {
+    return (
+      <div class="setting-row setting-row--inline">
+        {label}
+        {control}
+        {def.help ? <small class="setting-row__help">{def.help}</small> : null}
+      </div>
+    );
+  }
   return (
     <div class="setting-row">
-      <label for={id}>{def.label}</label>
-      {def.type === 'number' && def.unit ? <span> ({def.unit})</span> : null}
+      {label}
       {control}
-      {def.help ? <small>{def.help}</small> : null}
+      {def.help ? <small class="setting-row__help">{def.help}</small> : null}
     </div>
   );
 }
@@ -278,11 +292,12 @@ function PluginsSection(): JSX.Element {
       <ul class="plugin-list">
         {statuses.map((s, i) => (
           <li key={`${s.id}:${i}`}>
-            <strong>{s.name}</strong> <span>{s.status}</span>
-            {s.detail ? <small> {s.detail}</small> : null}
+            <strong>{s.name}</strong>
+            <span class="plugin-list__status">{s.status}</span>
+            {s.detail ? <small class="plugin-list__status">{s.detail}</small> : null}
             {s.id !== '' && s.status !== 'broken' ? (
               s.required ? (
-                <small> Required</small>
+                <small class="plugin-list__tag">Required</small>
               ) : (
                 <label>
                   <input
