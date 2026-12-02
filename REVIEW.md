@@ -78,7 +78,7 @@ What `/review-milestone N` and `/final-gate` check, and how they record it. Revi
 - The routine diff counts only added, removed, swapped and reordered exercises.
 - "Save changes to this routine?" changes the routine only on yes; targets survive for kept items.
 - iPhone: the No and Yes paths from task 31.
-- iPhone: routine editor screenshots in light and dark mode; Sets, Reps and Rest boxes and the move and remove buttons fit the width with no sideways scroll (also check 320 px wide in a desktop browser), as fix 29a set out.
+- iPhone: routine editor screenshots in light and dark mode; Sets, Reps and Rest boxes and the move and remove buttons fit the width with no sideways scroll (also check 320 px wide in a desktop browser), as fix 29a set out; on the active workout card, the RIR chip row fits inside the card and "Last time" reads `RIR n`, not `@n`.
 
 **M5 Rest timer**
 - Timer state is a timestamp in plugin storage; remaining time is computed, not counted down.

@@ -7,7 +7,7 @@ Dated decisions and review results, newest first. Each entry says what was decid
 ## 2026-12-02: Routine editor layout fix (29a)
 
 **Decision:** Add follow-up 29a, a styling fix for the routine editor, as the next task to build (follow-ups come before task 31).
-**Why:** On Joel's iPhone the editor had no styles of its own: each exercise's Sets, Reps and Rest (sec) boxes ran past the right edge so the page scrolled sideways, Move up and Move down wrapped onto two lines, and the list kept its bullets. Saved routines were fine. The milestone 4 review now checks that this screen fits a 320 px wide screen in light and dark mode.
+**Why:** On Joel's iPhone the editor had no styles of its own: each exercise's Sets, Reps and Rest (sec) boxes ran past the right edge so the page scrolled sideways, Move up and Move down wrapped onto two lines, and the list kept its bullets. Saved routines were fine. Joel also asked to add two logging screen items to the same fix: the RIR chip row was wider than the exercise card (the `–` chip stuck out), and the "Last time" line now writes `RIR 2` instead of `@2`, because most lifting apps use `@` for RPE and our logged sets already say `RIR`. The milestone 4 review now checks that this screen fits a 320 px wide screen in light and dark mode.
 
 ## 2026-12-02: Milestone 3 review (plugin host and backup)
 
