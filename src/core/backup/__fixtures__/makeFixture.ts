@@ -1,0 +1,116 @@
+import type { DataSnapshot } from '../../../storage/repository';
+import type { Exercise, Routine, Workout, WorkoutExercise, WorkoutSet } from '../../model/types';
+
+const T0 = Date.parse('2026-03-02T17:00:00.000Z');
+const iso = (ms: number): string => new Date(ms).toISOString();
+
+/** Made-up data only: 4 exercises (one archived, one custom), 2 routines, 10 workouts, a kg set, plugin data. */
+export function makeFixture(): DataSnapshot {
+  const exercises: Exercise[] = [
+    ['ex-bench', 'Bench Press (Barbell)', 'barbell', 'chest', 'builtin', false],
+    ['ex-squat', 'Squat (Barbell)', 'barbell', 'quads', 'builtin', false],
+    ['ex-old', 'Old Machine Press', 'machine', 'chest', 'builtin', true],
+    ['ex-custom', 'Garage Curl', 'dumbbell', 'biceps', 'custom', false],
+  ].map(([id, name, equipment, primaryMuscle, source, archived]) => ({
+    id: id as string,
+    name: name as string,
+    equipment: equipment as Exercise['equipment'],
+    primaryMuscle: primaryMuscle as Exercise['primaryMuscle'],
+    secondaryMuscles: source === 'custom' ? ['forearms'] : [],
+    source: source as Exercise['source'],
+    ...(source === 'builtin' ? { builtinKey: (id as string).replace('ex-', 'key-') } : {}),
+    archived: archived as boolean,
+    createdAt: iso(T0),
+    updatedAt: iso(T0),
+  }));
+
+  const routines: Routine[] = [
+    {
+      id: 'rt-push',
+      name: 'Push Day',
+      items: [
+        { id: 'ri-1', exerciseId: 'ex-bench', order: 0, targetSets: 3, targetReps: 8 },
+        { id: 'ri-2', exerciseId: 'ex-custom', order: 1, restSeconds: 60, notes: 'slow' },
+      ],
+      archived: false,
+      createdAt: iso(T0),
+      updatedAt: iso(T0),
+    },
+    {
+      id: 'rt-legs',
+      name: 'Leg Day',
+      items: [{ id: 'ri-3', exerciseId: 'ex-squat', order: 0 }],
+      archived: true,
+      notes: 'old plan',
+      createdAt: iso(T0),
+      updatedAt: iso(T0),
+    },
+  ];
+
+  const workouts: Workout[] = [];
+  const workoutExercises: WorkoutExercise[] = [];
+  const sets: WorkoutSet[] = [];
+  for (let i = 0; i < 10; i++) {
+    const start = T0 + i * 86_400_000;
+    const id = `w-${i}`;
+    const weId = `we-${i}`;
+    workouts.push({
+      id,
+      status: 'finished',
+      ...(i % 2 === 0 ? { name: 'Push Day' } : {}),
+      routineId: i % 2 === 0 ? 'rt-push' : null,
+      startedAt: iso(start),
+      finishedAt: iso(start + 3_600_000),
+      localDate: iso(start).slice(0, 10),
+      timeZone: 'America/New_York',
+      updatedAt: iso(start + 3_600_000),
+    });
+    workoutExercises.push({
+      id: weId,
+      workoutId: id,
+      exerciseId: i % 3 === 0 ? 'ex-squat' : 'ex-bench',
+      order: 0,
+      routineItemId: i % 2 === 0 ? 'ri-1' : null,
+    });
+    for (let n = 0; n < 3; n++) {
+      const at = iso(start + (n + 1) * 300_000);
+      const kg = i === 4 && n === 2;
+      sets.push({
+        id: `s-${i}-${n}`,
+        workoutId: id,
+        workoutExerciseId: weId,
+        exerciseId: i % 3 === 0 ? 'ex-squat' : 'ex-bench',
+        order: n,
+        kind: n === 0 ? 'warmup' : 'working',
+        weight: kg ? 60 : 45 + n * 20,
+        weightUnit: kg ? 'kg' : 'lb',
+        reps: 8 - n,
+        rir: n === 0 ? null : 2,
+        completedAt: at,
+        createdAt: at,
+        updatedAt: at,
+      });
+    }
+  }
+
+  return {
+    exercises,
+    routines,
+    workouts,
+    workoutExercises,
+    sets,
+    settings: [
+      { key: 'core.weightUnit', value: 'lb' },
+      { key: 'core.lastBackupAt', value: null },
+      { key: 'plugin.rest-timer.autoStart', value: true },
+    ],
+    pluginData: [
+      { pluginId: 'rest-timer', key: 'last', value: { seconds: 90 }, updatedAt: iso(T0) },
+      { pluginId: 'notes-demo', key: 'list', value: ['a', 'b'], updatedAt: iso(T0) },
+    ],
+    pluginMeta: [
+      { pluginId: 'rest-timer', dataVersion: 1 },
+      { pluginId: 'notes-demo', dataVersion: 0 },
+    ],
+  };
+}

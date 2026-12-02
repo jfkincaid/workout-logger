@@ -1,0 +1,229 @@
+import { describe, expect, it } from 'vitest';
+import { EventBus } from '../events/eventBus';
+import type { CoreEvents } from '../events/types';
+import { createSettingsService } from '../services/settingsService';
+import { createMemoryBackupRepo } from './__fixtures__/memoryBackupRepo';
+import { makeFixture } from './__fixtures__/makeFixture';
+import { createBackupService } from './backupService';
+import { RestoreError } from './errors';
+import { migrateBackup } from './migrate';
+import { parseBackup } from './restore';
+
+const clock = () => new Date('2026-06-15T12:00:00.000Z');
+
+function setup(initial = makeFixture()) {
+  const mem = createMemoryBackupRepo(initial);
+  const events = new EventBus<CoreEvents>();
+  const restored: string[] = [];
+  events.on('data.restored', ({ at }) => void restored.push(at));
+  const service = createBackupService({
+    repository: mem.repo,
+    settings: createSettingsService(mem.repo),
+    events,
+    clock,
+    appVersion: '0.0.0',
+  });
+  return { mem, service, restored };
+}
+
+const fileOf = (text: string) => new File([text], 'backup.json');
+const textOf = async (blob: Blob) => blob.text();
+
+describe('export and round trip', () => {
+  it('names the file by local date and pretty-prints with 2 spaces', async () => {
+    const { service } = setup();
+    const { name, blob } = await service.createBackupBlob();
+    expect(name).toBe('workout-logger-backup-2026-06-15.json');
+    expect(await textOf(blob)).toContain('\n  "format": "workout-logger-backup"');
+  });
+
+  it('sets lastBackupAt on export', async () => {
+    const { service, mem } = setup();
+    await service.createBackupBlob();
+    expect(await mem.repo.getSetting('core.lastBackupAt')).toBe('2026-06-15T12:00:00.000Z');
+  });
+
+  it('export, restore into an empty database, export again: data is deep-equal', async () => {
+    const first = setup();
+    const { blob } = await first.service.createBackupBlob();
+    const text = await textOf(blob);
+
+    const second = setup(createEmpty());
+    await second.service.restore(fileOf(text));
+    const again = await second.service.createBackupBlob();
+    const a = JSON.parse(text) as { data: unknown };
+    const b = JSON.parse(await textOf(again.blob)) as { data: unknown };
+    expect(b.data).toEqual(a.data);
+    const fixture = makeFixture();
+    expect(fixture.sets.some((s) => s.weightUnit === 'kg')).toBe(true);
+    expect(fixture.pluginData).toHaveLength(2);
+    expect(second.restored).toHaveLength(1);
+  });
+});
+
+function createEmpty() {
+  return {
+    exercises: [],
+    routines: [],
+    workouts: [],
+    workoutExercises: [],
+    sets: [],
+    settings: [],
+    pluginData: [],
+    pluginMeta: [],
+  };
+}
+
+async function backupText(mutate?: (file: Record<string, unknown>) => void): Promise<string> {
+  const { service } = setup();
+  const file = JSON.parse(await textOf((await service.createBackupBlob()).blob)) as Record<
+    string,
+    unknown
+  >;
+  mutate?.(file);
+  return JSON.stringify(file);
+}
+
+async function refusal(text: string): Promise<string> {
+  try {
+    parseBackup(text);
+  } catch (error) {
+    expect(error).toBeInstanceOf(RestoreError);
+    return (error as Error).message;
+  }
+  throw new Error('should have been refused');
+}
+
+describe('refusing bad files', () => {
+  it('bad JSON', async () => {
+    expect(await refusal('{ nope')).toBe("This file isn't a Workout Logger backup.");
+  });
+
+  it('wrong or missing format', async () => {
+    expect(await refusal(JSON.stringify({ format: 'other', schemaVersion: 1 }))).toBe(
+      "This file isn't a Workout Logger backup.",
+    );
+    expect(await refusal('[]')).toBe("This file isn't a Workout Logger backup.");
+  });
+
+  it('a newer version is refused', async () => {
+    const text = await backupText((f) => (f.schemaVersion = 99));
+    expect(await refusal(text)).toBe(
+      'This backup came from a newer version of the app. Update the app first.',
+    );
+  });
+
+  it('data that fails the schema is refused', async () => {
+    const text = await backupText((f) => {
+      (f.data as { sets: { reps: number }[] }).sets[0]!.reps = -3;
+    });
+    expect(await refusal(text)).toContain('damaged');
+  });
+
+  it('broken references are refused and nothing is changed', async () => {
+    const text = await backupText((f) => {
+      (f.data as { sets: { exerciseId: string }[] }).sets[0]!.exerciseId = 'ghost';
+    });
+    expect(await refusal(text)).toContain('point at things that are missing');
+    const { service, mem } = setup();
+    const before = await mem.repo.exportAll();
+    await expect(service.restore(fileOf(text))).rejects.toBeInstanceOf(RestoreError);
+    expect(await mem.repo.exportAll()).toEqual(before);
+    expect(await service.canUndoRestore()).toBe(false);
+  });
+
+  it('a routine item pointing at a missing exercise is refused', async () => {
+    const text = await backupText((f) => {
+      (
+        f.data as { routines: { items: { exerciseId: string }[] }[] }
+      ).routines[0]!.items[0]!.exerciseId = 'ghost';
+    });
+    expect(await refusal(text)).toContain('missing');
+  });
+});
+
+describe('preview, restore and undo', () => {
+  it('preview shows file counts, current counts and an unfinished workout', async () => {
+    const current = makeFixture();
+    current.workouts = [
+      { ...current.workouts[0]!, id: 'live', status: 'in_progress', finishedAt: null },
+    ];
+    current.workoutExercises = [];
+    current.sets = [];
+    const { service } = setup(current);
+    const other = await backupText();
+    const preview = await service.previewRestore(fileOf(other));
+    expect(preview.counts).toEqual({ exercises: 4, routines: 2, workouts: 10, sets: 30 });
+    expect(preview.currentCounts).toEqual({ exercises: 4, routines: 2, workouts: 1, sets: 0 });
+    expect(preview.hasInProgressWorkout).toBe(true);
+    expect(preview.schemaVersion).toBe(1);
+  });
+
+  it('preview changes nothing', async () => {
+    const { service, mem } = setup(createEmpty());
+    await service.previewRestore(fileOf(await backupText()));
+    expect((await mem.repo.counts()).workouts).toBe(0);
+    expect(await service.canUndoRestore()).toBe(false);
+  });
+
+  it('restore keeps an undo copy, and undo brings the old data back and deletes the copy', async () => {
+    const old = createEmpty();
+    const { service, mem, restored } = setup(old);
+    await service.restore(fileOf(await backupText()));
+    expect((await mem.repo.counts()).workouts).toBe(10);
+    expect(await service.canUndoRestore()).toBe(true);
+
+    await service.undoRestore();
+    expect(await mem.repo.exportAll()).toEqual(old);
+    expect(await service.canUndoRestore()).toBe(false);
+    expect(restored).toHaveLength(2);
+  });
+
+  it('a second restore replaces the earlier undo copy', async () => {
+    const { service, mem } = setup(createEmpty());
+    const text = await backupText();
+    await service.restore(fileOf(text));
+    await service.restore(fileOf(text));
+    await service.undoRestore();
+    expect((await mem.repo.counts()).workouts).toBe(10);
+  });
+
+  it('a failed replace keeps the old data, saves no undo copy and emits nothing', async () => {
+    const { service, mem, restored } = setup();
+    const before = await mem.repo.exportAll();
+    mem.hooks.failReplace = true;
+    await expect(service.restore(fileOf(await backupText()))).rejects.toThrow('disk full');
+    expect(await mem.repo.exportAll()).toEqual(before);
+    expect(await service.canUndoRestore()).toBe(false);
+    expect(restored).toHaveLength(0);
+  });
+
+  it('undo with nothing saved says so', async () => {
+    const { service } = setup();
+    await expect(service.undoRestore()).rejects.toBeInstanceOf(RestoreError);
+  });
+});
+
+describe('migration chain', () => {
+  const bump = (n: number) => (f: { schemaVersion: number }) => ({
+    ...f,
+    schemaVersion: n + 1,
+    [`v${n}`]: true,
+  });
+
+  it('runs one step at a time up to the target', () => {
+    const out = migrateBackup({ schemaVersion: 1 }, 3, { 1: bump(1), 2: bump(2) });
+    expect(out).toMatchObject({ schemaVersion: 3, v1: true, v2: true });
+  });
+
+  it('does nothing when already current', () => {
+    expect(migrateBackup({ schemaVersion: 1 }, 1, {})).toEqual({ schemaVersion: 1 });
+  });
+
+  it('fails on a missing or wrong step', () => {
+    expect(() => migrateBackup({ schemaVersion: 1 }, 2, {})).toThrow();
+    expect(() =>
+      migrateBackup({ schemaVersion: 1 }, 2, { 1: (f) => ({ ...f, schemaVersion: 5 }) }),
+    ).toThrow();
+  });
+});

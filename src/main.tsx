@@ -1,7 +1,9 @@
 import { render } from 'preact';
 import { App } from './app/App';
 import { CoreContext } from './app/coreContext';
+import { version as appVersion } from '../package.json';
 import { createCore } from './core';
+import { createBackupService } from './core/backup/backupService';
 import { seedExercises } from './core/data/seed';
 import { systemClock } from './core/model/time';
 import { createWebPlatform } from './platform/web/webPlatform';
@@ -22,6 +24,13 @@ async function boot(): Promise<void> {
     clock: systemClock,
     onHandlerError: (error, eventName) => console.error(`Handler for ${eventName} failed`, error),
   });
+  const backup = createBackupService({
+    repository,
+    settings: core.settings,
+    events: core.events,
+    clock: systemClock,
+    appVersion,
+  });
   const extensions = createExtensionPoints();
   const statuses = await startPlugins(
     {
@@ -31,6 +40,7 @@ async function boot(): Promise<void> {
       history: core.history,
       platform: core.platform,
       extensions,
+      backup,
       toast: (message, opts) => showToast(message, opts?.durationMs),
       confirm: (opts) =>
         confirm({
