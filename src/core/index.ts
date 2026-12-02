@@ -34,7 +34,7 @@ export function createCore(deps: CoreDeps): Core {
   );
   const settings = createSettingsService(repository);
   const exercises = createExerciseService({ repository, events, clock });
-  const workouts = createWorkoutService({ repository, settings, events, clock });
+  const workouts = createWorkoutService({ repository, settings, platform, events, clock });
   const history = createHistoryService({ repository });
   return { repository, platform, events, settings, exercises, workouts, history };
 }

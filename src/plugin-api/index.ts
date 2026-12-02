@@ -244,7 +244,12 @@ export interface SettingsApi {
   set(key: string, value: unknown): Promise<void>;
   onChange(key: string, handler: (value: unknown) => void): Disposer;
   /** Read-only view of core settings a plugin may need. */
-  core(): Promise<{ weightUnit: WeightUnit; defaultRestSeconds: number; weekStartsOn: 0 | 1 }>;
+  core(): Promise<{
+    weightUnit: WeightUnit;
+    defaultRestSeconds: number;
+    weekStartsOn: 0 | 1;
+    backupNudgeDays: number;
+  }>;
 }
 
 // ---------- Plugin storage ----------
@@ -261,6 +266,8 @@ export interface PluginPlatform {
   playChime(): Promise<void>; // plays only while the app is visible
   haptic(kind: 'light' | 'success'): void; // no-op on the web today
   isVisible(): boolean;
+  /** True when the browser has promised to keep our data. False if unknown. */
+  isPersisted(): Promise<boolean>;
   shareOrDownload(file: {
     name: string;
     blob: Blob;

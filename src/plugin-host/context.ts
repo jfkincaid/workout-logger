@@ -179,6 +179,7 @@ export function createPluginContext(
       weightUnit: await deps.settings.get('weightUnit'),
       defaultRestSeconds: await deps.settings.get('defaultRestSeconds'),
       weekStartsOn: await deps.settings.get('weekStartsOn'),
+      backupNudgeDays: await deps.settings.get('backupNudgeDays'),
     }),
   };
 
@@ -187,6 +188,7 @@ export function createPluginContext(
     playChime: () => deps.platform.playChime(),
     haptic: (kind) => deps.platform.haptic(kind),
     isVisible: () => deps.platform.isVisible(),
+    isPersisted: () => deps.platform.isPersisted(),
     shareOrDownload: (file) => deps.platform.shareOrDownload(file),
   };
 

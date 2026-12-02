@@ -42,6 +42,7 @@ function setup(disabledPlugins: string[] = []) {
     playChime: async () => undefined,
     haptic: () => undefined,
     isVisible: () => true,
+    isPersisted: async () => false,
     shareOrDownload: async () => 'downloaded',
   };
   const history = {} as HistoryQuery;

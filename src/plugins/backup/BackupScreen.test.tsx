@@ -135,10 +135,11 @@ describe('backup plugin', () => {
   it('registers its screen and the backup-json format', async () => {
     const registerScreen = vi.fn(() => () => undefined);
     const registerFormat = vi.fn(() => () => undefined);
+    const registerSlot = vi.fn(() => () => undefined);
     const blob = new Blob(['{}']);
     const createBackupBlob = vi.fn(async () => ({ name: 'x.json', blob }));
     await backupPlugin.activate({
-      ui: { registerScreen },
+      ui: { registerScreen, registerSlot },
       exports: { registerFormat },
       backup: { createBackupBlob },
     } as unknown as PluginContext);
@@ -150,5 +151,9 @@ describe('backup plugin', () => {
     )[0];
     expect(def.id).toBe('backup-json');
     expect(await def.build()).toBe(blob);
+    expect(registerSlot.mock.calls.map((c) => (c as unknown[])[0])).toEqual([
+      'home.banner',
+      'settings.section',
+    ]);
   });
 });
