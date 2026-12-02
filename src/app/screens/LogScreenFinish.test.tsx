@@ -127,3 +127,81 @@ describe('finish, discard and resume', () => {
     expect(await core.workouts.getActive()).toBeDefined();
   });
 });
+
+describe('save changes to this routine', () => {
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  async function startRoutine(core: Core): Promise<{ routineId: string; workoutId: string }> {
+    const routine = await core.routines.create('Push Day');
+    await core.routines.addItem(routine.id, 'a');
+    const w = await core.workouts.startWorkout({ routineId: routine.id });
+    const [we] = await core.repository.listWorkoutExercises(w.id);
+    await core.workouts.logSet(we!.id, { kind: 'working', weight: 185, reps: 8, rir: 2 });
+    await core.workouts.addExercise(w.id, 'b');
+    return { routineId: routine.id, workoutId: w.id };
+  }
+
+  async function finishThroughUi(): Promise<void> {
+    fireEvent.click(await screen.findByRole('button', { name: 'Finish' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Finish workout?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Finish' }));
+  }
+
+  it('asks, and keeps the routine when answered No', async () => {
+    const core = await setup('2026-12-01T10:00:00Z');
+    await core.repository.putExercise({ ...exercise, id: 'b', name: 'Row (Cable)' });
+    const { routineId } = await startRoutine(core);
+    mount(core);
+    await finishThroughUi();
+    const ask = await screen.findByRole('dialog', { name: 'Save changes to this routine?' });
+    expect(within(ask).getByText('Added Row (Cable)')).toBeTruthy();
+    fireEvent.click(within(ask).getByRole('button', { name: 'Keep routine as is' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Save changes to this routine?' })).toBeNull(),
+    );
+    expect((await core.routines.get(routineId))!.items).toHaveLength(1);
+  });
+
+  it('updates the routine when answered Yes', async () => {
+    const core = await setup('2026-12-01T10:00:00Z');
+    await core.repository.putExercise({ ...exercise, id: 'b', name: 'Row (Cable)' });
+    const { routineId } = await startRoutine(core);
+    mount(core);
+    await finishThroughUi();
+    const ask = await screen.findByRole('dialog', { name: 'Save changes to this routine?' });
+    fireEvent.click(within(ask).getByRole('button', { name: 'Save to routine' }));
+    await waitFor(async () =>
+      expect((await core.routines.get(routineId))!.items.map((i) => i.exerciseId)).toEqual([
+        'a',
+        'b',
+      ]),
+    );
+  });
+
+  it('does not ask when the exercise list is unchanged', async () => {
+    const core = await setup('2026-12-01T10:00:00Z');
+    const routine = await core.routines.create('Push Day');
+    await core.routines.addItem(routine.id, 'a');
+    const w = await core.workouts.startWorkout({ routineId: routine.id });
+    const [we] = await core.repository.listWorkoutExercises(w.id);
+    await core.workouts.logSet(we!.id, { kind: 'working', weight: 185, reps: 8, rir: 2 });
+    mount(core);
+    await finishThroughUi();
+    await screen.findAllByText('Workout finished: 1 exercise, 1 working set');
+    expect(screen.queryByRole('dialog', { name: 'Save changes to this routine?' })).toBeNull();
+  });
+
+  it('does not ask when the routine was archived meanwhile', async () => {
+    const core = await setup('2026-12-01T10:00:00Z');
+    await core.repository.putExercise({ ...exercise, id: 'b', name: 'Row (Cable)' });
+    const { routineId } = await startRoutine(core);
+    await core.routines.archive(routineId);
+    mount(core);
+    await finishThroughUi();
+    await screen.findAllByText(/Workout finished/);
+    expect(screen.queryByRole('dialog', { name: 'Save changes to this routine?' })).toBeNull();
+  });
+});

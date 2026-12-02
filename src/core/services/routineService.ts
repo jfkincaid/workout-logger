@@ -3,7 +3,7 @@ import type { EventBus } from '../events/eventBus';
 import type { CoreEvents } from '../events/types';
 import { newId } from '../model/ids';
 import { nowIso, type Clock } from '../model/time';
-import type { Id, Routine, RoutineItem } from '../model/types';
+import type { Id, Routine, RoutineItem, WorkoutExercise } from '../model/types';
 import { isValidReps, normalizeName } from '../model/validation';
 import { NotFoundError, ValidationError } from './errors';
 
@@ -12,6 +12,33 @@ export interface RoutineItemTargets {
   targetSets?: number | null;
   targetReps?: number | null;
   restSeconds?: number | null;
+}
+
+/** One exercise named in a routine diff. */
+export interface DiffExercise {
+  exerciseId: Id;
+  name: string;
+}
+
+/** What a finished workout changed in the exercise list of its routine. Sets and weights don't count. */
+export interface RoutineDiff {
+  /** In the workout, not in the routine. */
+  added: DiffExercise[];
+  /** In the routine, not in the workout. */
+  removed: DiffExercise[];
+  /** A routine slot that now holds a different exercise. */
+  swapped: Array<{ from: DiffExercise; to: DiffExercise }>;
+  /** The exercises that stayed are in a different order. */
+  reordered: boolean;
+}
+
+export function isRoutineDiffEmpty(diff: RoutineDiff): boolean {
+  return (
+    diff.added.length === 0 &&
+    diff.removed.length === 0 &&
+    diff.swapped.length === 0 &&
+    !diff.reordered
+  );
 }
 
 export interface RoutineService {
@@ -29,10 +56,28 @@ export interface RoutineService {
   unarchive(id: Id): Promise<Routine>;
   /** A copy named "<name> copy" (cut to 80 characters), with new ids, not archived. */
   duplicate(id: Id): Promise<Routine>;
+  /**
+   * Compares the workout's exercise list with its routine's items, matching by `routineItemId`.
+   * Returns an empty diff when the routine was deleted or archived, or the workout has none.
+   */
+  diffWithWorkout(routineId: Id, workoutId: Id): Promise<RoutineDiff>;
+  /**
+   * Rebuilds the routine's items from the workout's exercise list. Items that stayed (matched by
+   * `routineItemId`) keep their id, targets and rest; new exercises get no targets.
+   */
+  applyWorkoutToRoutine(routineId: Id, workoutId: Id): Promise<Routine>;
 }
 
 export interface RoutineServiceDeps {
-  repository: Pick<Repository, 'getRoutine' | 'listRoutines' | 'putRoutine' | 'getExercise'>;
+  repository: Pick<
+    Repository,
+    | 'getRoutine'
+    | 'listRoutines'
+    | 'putRoutine'
+    | 'getExercise'
+    | 'getWorkout'
+    | 'listWorkoutExercises'
+  >;
   events: EventBus<CoreEvents>;
   clock: Clock;
 }
@@ -71,6 +116,18 @@ export function createRoutineService(deps: RoutineServiceDeps): RoutineService {
     const current = await require(id);
     return save({ ...current, archived });
   };
+
+  const workoutRows = async (workoutId: Id): Promise<WorkoutExercise[]> => {
+    if (!(await repository.getWorkout(workoutId))) {
+      throw new NotFoundError(`Workout ${workoutId} not found`);
+    }
+    return (await repository.listWorkoutExercises(workoutId)).sort((a, b) => a.order - b.order);
+  };
+
+  const describe = async (exerciseId: Id): Promise<DiffExercise> => ({
+    exerciseId,
+    name: (await repository.getExercise(exerciseId))?.name ?? 'Unknown exercise',
+  });
 
   return {
     async list(opts) {
@@ -194,6 +251,49 @@ export function createRoutineService(deps: RoutineServiceDeps): RoutineService {
       await repository.putRoutine(copy);
       await events.emit('routine.changed', { routineId: copy.id });
       return copy;
+    },
+
+    async diffWithWorkout(routineId, workoutId) {
+      const rows = await workoutRows(workoutId);
+      const routine = await repository.getRoutine(routineId);
+      const diff: RoutineDiff = { added: [], removed: [], swapped: [], reordered: false };
+      if (!routine || routine.archived) return diff;
+      const items = sortedItems(routine);
+      const itemById = new Map(items.map((i) => [i.id, i]));
+      const keptIds: string[] = [];
+      for (const row of rows) {
+        const item = row.routineItemId === null ? undefined : itemById.get(row.routineItemId);
+        if (!item) {
+          diff.added.push(await describe(row.exerciseId));
+        } else {
+          keptIds.push(item.id);
+          if (item.exerciseId !== row.exerciseId) {
+            diff.swapped.push({
+              from: await describe(item.exerciseId),
+              to: await describe(row.exerciseId),
+            });
+          }
+        }
+      }
+      const kept = new Set(keptIds);
+      for (const item of items) {
+        if (!kept.has(item.id)) diff.removed.push(await describe(item.exerciseId));
+      }
+      const routineOrder = items.filter((i) => kept.has(i.id)).map((i) => i.id);
+      diff.reordered = routineOrder.some((id, i) => id !== keptIds[i]);
+      return diff;
+    },
+
+    async applyWorkoutToRoutine(routineId, workoutId) {
+      const current = await require(routineId);
+      const rows = await workoutRows(workoutId);
+      const itemById = new Map(current.items.map((i) => [i.id, i]));
+      const items: RoutineItem[] = rows.map((row, order) => {
+        const old = row.routineItemId === null ? undefined : itemById.get(row.routineItemId);
+        if (old) return { ...old, exerciseId: row.exerciseId, order };
+        return { id: newId(), exerciseId: row.exerciseId, order };
+      });
+      return save({ ...current, items });
     },
   };
 }
