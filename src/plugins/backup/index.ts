@@ -1,6 +1,7 @@
 import type { Plugin } from '../../plugin-api';
 import { PLUGIN_API_VERSION } from '../../plugin-api';
 import { BackupScreen } from './BackupScreen';
+import { buildSetsCsv } from './csv';
 
 const backupPlugin: Plugin = {
   manifest: {
@@ -23,6 +24,13 @@ const backupPlugin: Plugin = {
         if (!ctx.backup) throw new Error("Backup isn't available.");
         return (await ctx.backup.createBackupBlob()).blob;
       },
+    });
+    ctx.exports.registerFormat({
+      id: 'sets-csv',
+      label: 'Sets (CSV)',
+      fileExtension: 'csv',
+      mimeType: 'text/csv',
+      build: buildSetsCsv,
     });
   },
 };

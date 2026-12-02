@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import type { RestorePreview, ScreenProps } from '../../plugin-api';
 import { Button, Stack } from '../../ui';
+import { buildSetsCsv, setsCsvFileName } from './csv';
 
 export const LAST_BACKUP_KEY = 'lastBackupAt';
 
@@ -55,6 +56,23 @@ export function BackupScreen({
         await ctx.storage.set(LAST_BACKUP_KEY, at);
         setLastBackup(at);
         ctx.ui.toast(result === 'shared' ? 'Backup shared.' : 'Backup downloaded.');
+      }
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function exportCsv(): Promise<void> {
+    setBusy(true);
+    setError(null);
+    try {
+      const blob = await buildSetsCsv({ history: ctx.history });
+      const name = setsCsvFileName(ctx.platform.now());
+      const result = await ctx.platform.shareOrDownload({ name, blob });
+      if (result !== 'cancelled') {
+        ctx.ui.toast(result === 'shared' ? 'CSV shared.' : 'CSV downloaded.');
       }
     } catch (err) {
       setError(message(err));
@@ -131,6 +149,10 @@ export function BackupScreen({
         <p>{lastBackup ? `Last backup: ${formatDate(lastBackup)}` : 'No backup yet.'}</p>
         <Button variant="primary" disabled={busy} onClick={() => void backUpNow()}>
           Back up now (JSON)
+        </Button>
+
+        <Button disabled={busy} onClick={() => void exportCsv()}>
+          Export sets (CSV)
         </Button>
 
         <h3>Restore from backup</h3>
