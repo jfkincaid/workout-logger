@@ -162,4 +162,14 @@ describe('set entry', () => {
     expect(screen.getByText('Reps')).toBeTruthy();
     expect(screen.getByText('RIR')).toBeTruthy();
   });
+
+  it('keeps seven RIR chips, 0 to 5 and –, in one chips row', async () => {
+    await setup();
+    const group = await screen.findByRole('group', { name: 'Reps in reserve' });
+    expect(group.classList.contains('set-entry__chips')).toBe(true);
+    const labels = within(group)
+      .getAllByRole('button')
+      .map((b) => b.textContent);
+    expect(labels).toEqual(['0', '1', '2', '3', '4', '5', '–']);
+  });
 });

@@ -48,7 +48,10 @@ describe('lastTimeText', () => {
   it('lists working sets with RIR', () => {
     expect(
       lastTimeText(perf, [mk(0, 185, 8, 2), mk(1, 185, 7, 1), mk(2, 175, 10, null)], true),
-    ).toBe('Last time (Nov 26): 185×8 @2, 185×7 @1, 175×10');
+    ).toBe('Last time (Nov 26): 185×8 RIR 2, 185×7 RIR 1, 175×10');
+    expect(
+      lastTimeText(perf, [mk(0, 185, 8, 2), mk(1, 185, 7, 1), mk(2, 175, 10, null)], true),
+    ).not.toContain('@');
   });
   it('shows at most 4 sets, then an ellipsis', () => {
     const sets = [0, 1, 2, 3, 4].map((i) => mk(i, 100, 5, null));
@@ -88,7 +91,7 @@ describe('Last time on the card', () => {
         <ExerciseCard item={item} exercise={exercise} />
       </CoreContext.Provider>,
     );
-    expect(await screen.findByText('Last time (Nov 26): 185×8 @2')).toBeTruthy();
+    expect(await screen.findByText('Last time (Nov 26): 185×8 RIR 2')).toBeTruthy();
     expect((screen.getByLabelText('Weight') as HTMLInputElement).value).toBe('185');
     expect((screen.getByLabelText('Reps') as HTMLInputElement).value).toBe('8');
   });
