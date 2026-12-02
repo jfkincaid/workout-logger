@@ -16,6 +16,8 @@ If one of these files does not exist yet, the task that makes it is not done: st
 
 "Set rest time" in the card menu and the routine item row (picker with 0:30 steps from 0:30 to 5:00, plus "Default"). `set.logged` already carries `restSeconds` from `effectiveRestSeconds`.
 
+In the routine item row, fix 29a's layout stays: the rest control replaces the `Rest (sec)` box in the same third column of `.routine-item__fields`, keeps the small `Rest` label above it, shows the chosen time (for example `1:30`) or `Default`, and must not make the row wider than a 320 px screen.
+
 ## Files to touch
 
 `src/app/components/RestTimePicker.tsx`, `src/app/components/ExerciseCardMenu.tsx`, `src/app/components/RoutineItemRow.tsx`, tests.
