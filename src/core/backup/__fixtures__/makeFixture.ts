@@ -4,7 +4,10 @@ import type { Exercise, Routine, Workout, WorkoutExercise, WorkoutSet } from '..
 const T0 = Date.parse('2026-03-02T17:00:00.000Z');
 const iso = (ms: number): string => new Date(ms).toISOString();
 
-/** Made-up data only: 4 exercises (one archived, one custom), 2 routines, 10 workouts, a kg set, plugin data. */
+/**
+ * Made-up data only: 4 exercises (one archived, one custom), 2 routines, 10 finished workouts and one
+ * in-progress workout, a kg set, every optional field (notes, restSeconds) used once, plugin data.
+ */
 export function makeFixture(): DataSnapshot {
   const exercises: Exercise[] = [
     ['ex-bench', 'Bench Press (Barbell)', 'barbell', 'chest', 'builtin', false],
@@ -17,6 +20,7 @@ export function makeFixture(): DataSnapshot {
     equipment: equipment as Exercise['equipment'],
     primaryMuscle: primaryMuscle as Exercise['primaryMuscle'],
     secondaryMuscles: source === 'custom' ? ['forearms'] : [],
+    ...(id === 'ex-custom' ? { notes: 'Use the 15 lb bar' } : {}),
     source: source as Exercise['source'],
     ...(source === 'builtin' ? { builtinKey: (id as string).replace('ex-', 'key-') } : {}),
     archived: archived as boolean,
@@ -58,6 +62,7 @@ export function makeFixture(): DataSnapshot {
       id,
       status: 'finished',
       ...(i % 2 === 0 ? { name: 'Push Day' } : {}),
+      ...(i === 1 ? { notes: 'Felt strong, "easy" warm-up,\nsecond line' } : {}),
       routineId: i % 2 === 0 ? 'rt-push' : null,
       startedAt: iso(start),
       finishedAt: iso(start + 3_600_000),
@@ -71,6 +76,7 @@ export function makeFixture(): DataSnapshot {
       exerciseId: i % 3 === 0 ? 'ex-squat' : 'ex-bench',
       order: 0,
       routineItemId: i % 2 === 0 ? 'ri-1' : null,
+      ...(i === 2 ? { restSeconds: 120, notes: 'Pause each rep' } : {}),
     });
     for (let n = 0; n < 3; n++) {
       const at = iso(start + (n + 1) * 300_000);
@@ -86,12 +92,48 @@ export function makeFixture(): DataSnapshot {
         weightUnit: kg ? 'kg' : 'lb',
         reps: 8 - n,
         rir: n === 0 ? null : 2,
+        ...(i === 3 && n === 1 ? { notes: 'grip slipped, a "bad" one' } : {}),
         completedAt: at,
         createdAt: at,
         updatedAt: at,
       });
     }
   }
+
+  // One workout still in progress (no finish time) with one logged set.
+  const liveStart = T0 + 10 * 86_400_000;
+  workouts.push({
+    id: 'w-live',
+    status: 'in_progress',
+    routineId: null,
+    startedAt: iso(liveStart),
+    finishedAt: null,
+    localDate: iso(liveStart).slice(0, 10),
+    timeZone: 'America/New_York',
+    updatedAt: iso(liveStart + 300_000),
+  });
+  workoutExercises.push({
+    id: 'we-live',
+    workoutId: 'w-live',
+    exerciseId: 'ex-custom',
+    order: 0,
+    routineItemId: null,
+  });
+  sets.push({
+    id: 's-live-0',
+    workoutId: 'w-live',
+    workoutExerciseId: 'we-live',
+    exerciseId: 'ex-custom',
+    order: 0,
+    kind: 'working',
+    weight: 25,
+    weightUnit: 'lb',
+    reps: 12,
+    rir: 1,
+    completedAt: iso(liveStart + 300_000),
+    createdAt: iso(liveStart + 300_000),
+    updatedAt: iso(liveStart + 300_000),
+  });
 
   return {
     exercises,
