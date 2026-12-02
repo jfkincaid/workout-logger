@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import type { RoutineItem } from '../../core/model/types';
 import type { RoutineItemTargets } from '../../core/services/routineService';
-import { Button, Stack } from '../../ui';
+import { Button, IconButton } from '../../ui';
 
 export interface RoutineItemRowProps {
   item: RoutineItem;
@@ -37,8 +37,8 @@ export function RoutineItemRow({
     value: number | undefined,
     key: keyof RoutineItemTargets,
   ): JSX.Element => (
-    <label>
-      {label}
+    <label class="routine-item__field">
+      <span class="routine-item__label">{label}</span>
       <input
         type="text"
         inputMode="numeric"
@@ -50,26 +50,20 @@ export function RoutineItemRow({
     </label>
   );
   return (
-    <li>
-      <Stack>
-        <strong>{exerciseName}</strong>
-        <Stack row>
-          {field('Sets', item.targetSets, 'targetSets')}
-          {field('Reps', item.targetReps, 'targetReps')}
-          {field('Rest (sec)', item.restSeconds, 'restSeconds')}
-        </Stack>
-        <Stack row>
-          <Button disabled={isFirst} onClick={onMoveUp}>
-            Move up
-          </Button>
-          <Button disabled={isLast} onClick={onMoveDown}>
-            Move down
-          </Button>
-          <Button variant="danger" onClick={onRemove}>
-            Remove
-          </Button>
-        </Stack>
-      </Stack>
+    <li class="routine-item">
+      <strong class="routine-item__name">{exerciseName}</strong>
+      <div class="routine-item__fields">
+        {field('Sets', item.targetSets, 'targetSets')}
+        {field('Reps', item.targetReps, 'targetReps')}
+        {field('Rest (sec)', item.restSeconds, 'restSeconds')}
+      </div>
+      <div class="routine-item__actions">
+        <IconButton icon="up" label="Move up" disabled={isFirst} onClick={onMoveUp} />
+        <IconButton icon="down" label="Move down" disabled={isLast} onClick={onMoveDown} />
+        <Button variant="danger" onClick={onRemove}>
+          Remove
+        </Button>
+      </div>
     </li>
   );
 }

@@ -91,7 +91,7 @@ describe('the log screen on the real Dexie repository', () => {
 
     await addExercise('Bench Press', 'Add exercise');
     const bench = await screen.findByRole('region', { name: 'Bench Press' });
-    expect(await within(bench).findByText('Last time (Nov 26): 185×8 @2')).toBeTruthy();
+    expect(await within(bench).findByText('Last time (Nov 26): 185×8 RIR 2')).toBeTruthy();
     await waitFor(() =>
       expect((within(bench).getByLabelText('Weight') as HTMLInputElement).value).toBe('185'),
     );

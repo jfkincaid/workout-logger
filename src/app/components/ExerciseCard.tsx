@@ -23,7 +23,7 @@ export interface ExerciseCardProps {
 
 const MAX_LAST_TIME_SETS = 4;
 
-/** `Last time (Nov 26): 185×8 @2, 185×7 @1`, working sets only; "First time" if none. */
+/** `Last time (Nov 26): 185×8 RIR 2, 185×7 RIR 1`, working sets only; "First time" if none. */
 export function lastTimeText(
   perf: { localDate: string } | null,
   working: readonly WorkoutSet[],
@@ -38,7 +38,7 @@ export function lastTimeText(
   }).format(new Date(`${perf.localDate}T12:00:00Z`));
   const shown = working
     .slice(0, MAX_LAST_TIME_SETS)
-    .map((s) => `${s.weight}×${s.reps}${s.rir !== null ? ` @${s.rir}` : ''}`)
+    .map((s) => `${s.weight}×${s.reps}${s.rir !== null ? ` RIR ${s.rir}` : ''}`)
     .join(', ');
   return `Last time (${date}): ${shown}${working.length > MAX_LAST_TIME_SETS ? ', …' : ''}`;
 }

@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
 
-export type IconName = 'log' | 'routines' | 'more' | 'plus' | 'minus' | 'close' | 'check';
+export type IconName =
+  'log' | 'routines' | 'more' | 'plus' | 'minus' | 'close' | 'check' | 'up' | 'down';
 
 const PATHS: Record<IconName, string> = {
   log: 'M4 12h3l2-6 4 12 2-6h5',
@@ -10,6 +11,8 @@ const PATHS: Record<IconName, string> = {
   minus: 'M5 12h14',
   close: 'M6 6l12 12M18 6L6 18',
   check: 'M5 12l5 5L20 7',
+  up: 'M6 15l6-6 6 6',
+  down: 'M6 9l6 6 6-6',
 };
 
 export interface IconProps {

@@ -221,7 +221,8 @@
   font-size: var(--font-size-body);
 }
 .set-entry__chips {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: var(--space-1);
 }
 .set-entry .chip {
@@ -229,6 +230,10 @@
   min-width: var(--tap);
   justify-content: center;
   padding: 0 var(--space-2);
+}
+.set-entry__chips .chip {
+  min-width: 0;
+  width: 100%;
 }
 .set-entry__actions {
   display: flex;
@@ -318,4 +323,76 @@
 }
 .more-list__row span {
   color: var(--color-muted);
+}
+
+/* Routine editor */
+.routine-edit__back {
+  display: inline-block;
+  margin-bottom: var(--space-3);
+}
+.routine-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.routine-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.routine-item__name {
+  overflow-wrap: anywhere;
+}
+.routine-item__fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.routine-item__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.routine-item__label {
+  text-align: center;
+  font-size: var(--font-size-small);
+  color: var(--color-muted);
+}
+.routine-item__field input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: var(--tap);
+  padding: 0 var(--space-2);
+  text-align: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  font-size: max(var(--font-size-body), 16px);
+}
+.routine-item__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.routine-item__actions .icon-btn {
+  border: 1px solid var(--color-border);
+}
+.routine-item__actions .icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.routine-item__actions .btn--danger {
+  margin-left: auto;
+  padding: 0 var(--space-3);
 }

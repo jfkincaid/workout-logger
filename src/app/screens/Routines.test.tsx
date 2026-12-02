@@ -109,4 +109,32 @@ describe('Routines screens', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Archive' }));
     await waitFor(async () => expect((await core.routines.list()).length).toBe(0));
   });
+
+  it('lays out each exercise with labelled numeric boxes and compact buttons', async () => {
+    const { core, view } = await setup();
+    const routine = await core.routines.create('Push Day');
+    await core.routines.addItem(routine.id, 'a');
+    await core.routines.addItem(routine.id, 'b');
+    await core.routines.addItem(routine.id, 'c');
+    window.location.hash = `#/routines/${routine.id}`;
+    view(<RoutineEditScreen />);
+    const list = await screen.findByLabelText('Exercises in this routine');
+    expect(list.classList.contains('routine-items')).toBe(true);
+    const items = within(list).getAllByRole('listitem');
+    expect(items).toHaveLength(3);
+    for (const li of items) {
+      expect(li.classList.contains('routine-item')).toBe(true);
+      expect(within(li).getByText('Sets')).toBeTruthy();
+      expect(within(li).getByText('Reps')).toBeTruthy();
+      expect(within(li).getByText('Rest (sec)')).toBeTruthy();
+      const boxes = within(li).getAllByRole('textbox');
+      expect(boxes).toHaveLength(3);
+      for (const box of boxes) expect(box.getAttribute('inputmode')).toBe('numeric');
+      expect(within(li).getByRole('button', { name: 'Remove' })).toBeTruthy();
+    }
+    const up = within(items[0]!).getByRole('button', { name: 'Move up' }) as HTMLButtonElement;
+    const down = within(items[2]!).getByRole('button', { name: 'Move down' }) as HTMLButtonElement;
+    expect(up.disabled).toBe(true);
+    expect(down.disabled).toBe(true);
+  });
 });

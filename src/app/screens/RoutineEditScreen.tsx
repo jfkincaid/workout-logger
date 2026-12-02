@@ -70,10 +70,12 @@ export function RoutineEditScreen() {
   return (
     <section>
       <h2>Routine</h2>
-      <a href="#/routines">Back to routines</a>
+      <a class="routine-edit__back" href="#/routines">
+        Back to routines
+      </a>
       <Stack>
-        <label>
-          Name
+        <label class="setting-row">
+          <span>Name</span>
           <input
             type="text"
             aria-label="Routine name"
@@ -85,7 +87,7 @@ export function RoutineEditScreen() {
           />
         </label>
         {items.length === 0 && <p>No exercises yet.</p>}
-        <ul aria-label="Exercises in this routine">
+        <ul class="routine-items" aria-label="Exercises in this routine">
           {items.map((item, index) => (
             <RoutineItemRow
               key={item.id}
