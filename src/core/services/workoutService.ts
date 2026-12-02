@@ -39,8 +39,12 @@ export interface SetEdit {
 }
 
 export interface WorkoutService {
-  /** Refuses (`ActiveWorkoutExists`) if one is already in progress. */
-  startWorkout(opts?: { routineId?: null }): Promise<Workout>;
+  /**
+   * Refuses (`ActiveWorkoutExists`) if one is already in progress. With `routineId`, the routine's
+   * items are copied into workout exercises (with `routineItemId` and rest seconds) and the
+   * workout is named after the routine. The routine itself is never changed.
+   */
+  startWorkout(opts?: { routineId?: Id | null }): Promise<Workout>;
   getActive(): Promise<Workout | undefined>;
 
   addExercise(
@@ -206,23 +210,44 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
   };
 
   return {
-    async startWorkout() {
+    async startWorkout(opts) {
       return commit(async (emit) => {
         if (await repo.getActiveWorkout()) throw new ActiveWorkoutExists();
+        const routineId = opts?.routineId ?? null;
+        const routine = routineId === null ? undefined : await repo.getRoutine(routineId);
+        if (routineId !== null && !routine) {
+          throw new NotFoundError(`Routine ${routineId} not found`);
+        }
         const at = nowIso(clock);
         const zone = timeZone();
         const workout: Workout = {
           id: newId(),
           status: 'in_progress',
-          routineId: null,
+          routineId,
           startedAt: at,
           finishedAt: null,
           localDate: localDateOf(at, zone),
           timeZone: zone,
           updatedAt: at,
         };
+        if (routine) workout.name = routine.name;
         await repo.putWorkout(workout);
-        emit('workout.started', { workoutId: workout.id, routineId: null, at });
+        if (routine) {
+          const items = [...routine.items].sort((a, b) => a.order - b.order);
+          for (let i = 0; i < items.length; i++) {
+            const item = items[i]!;
+            const row: WorkoutExercise = {
+              id: newId(),
+              workoutId: workout.id,
+              exerciseId: item.exerciseId,
+              order: i,
+              routineItemId: item.id,
+            };
+            if (item.restSeconds !== undefined) row.restSeconds = item.restSeconds;
+            await repo.putWorkoutExercise(row);
+          }
+        }
+        emit('workout.started', { workoutId: workout.id, routineId, at });
         return workout;
       });
     },

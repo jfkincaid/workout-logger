@@ -15,6 +15,8 @@ import { Slot } from '../../plugin-host/Slot';
 export interface ExerciseCardProps {
   item: WorkoutExercise;
   exercise: Exercise | undefined;
+  /** Targets copied from the routine item this exercise came from, if any. */
+  target?: { sets?: number; reps?: number } | undefined;
   /** Called after a change that sends no event (moving), so the screen reloads. */
   onChanged?: () => void;
 }
@@ -41,8 +43,32 @@ export function lastTimeText(
   return `Last time (${date}): ${shown}${working.length > MAX_LAST_TIME_SETS ? ', …' : ''}`;
 }
 
+/** `3 × 8`, `3 sets` or `8 reps`; empty when the routine item has no targets. */
+export function targetHint(target: { sets?: number; reps?: number } | undefined): string {
+  if (!target) return '';
+  const { sets, reps } = target;
+  if (sets !== undefined && reps !== undefined) return `${sets} × ${reps}`;
+  if (sets !== undefined) return `${sets} ${sets === 1 ? 'set' : 'sets'}`;
+  if (reps !== undefined) return `${reps} ${reps === 1 ? 'rep' : 'reps'}`;
+  return '';
+}
+
+/** `Set 2 of 3` counting working sets; `Target reached` once they are all logged. */
+export function setProgressText(
+  target: { sets?: number } | undefined,
+  workingDone: number,
+): string {
+  if (target?.sets === undefined) return '';
+  return workingDone >= target.sets ? 'Target reached' : `Set ${workingDone + 1} of ${target.sets}`;
+}
+
 /** One exercise in the active workout: logged sets, then the entry row. */
-export function ExerciseCard({ item, exercise, onChanged }: ExerciseCardProps): JSX.Element {
+export function ExerciseCard({
+  item,
+  exercise,
+  target,
+  onChanged,
+}: ExerciseCardProps): JSX.Element {
   const core = useCore();
   const { data } = useQuery(
     async () => {
@@ -89,6 +115,8 @@ export function ExerciseCard({ item, exercise, onChanged }: ExerciseCardProps): 
   const lastWorking = (data?.lastTime?.sets ?? []).filter((s) => s.kind === 'working');
   // With no sets yet, borrow the first working set from last time.
   const seed = last ?? lastWorking[0];
+  const hint = targetHint(target);
+  const progress = setProgressText(target, sets.filter((s) => s.kind === 'working').length);
 
   return (
     <section class="card" aria-label={exercise?.name ?? 'Exercise'} data-id={item.id}>
@@ -99,6 +127,12 @@ export function ExerciseCard({ item, exercise, onChanged }: ExerciseCardProps): 
       <p class="card__last">
         {lastTimeText(data?.lastTime ?? null, lastWorking, data !== undefined)}
       </p>
+      {hint ? (
+        <p class="card__last">
+          Target {hint}
+          {progress ? ` · ${progress}` : ''}
+        </p>
+      ) : null}
       <SetList sets={sets} onSelect={setEditing} />
       {data ? (
         <SetEntryRow
