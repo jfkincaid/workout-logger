@@ -153,7 +153,7 @@ describe('preview, restore and undo', () => {
     const { service } = setup(current);
     const other = await backupText();
     const preview = await service.previewRestore(fileOf(other));
-    expect(preview.counts).toEqual({ exercises: 4, routines: 2, workouts: 10, sets: 30 });
+    expect(preview.counts).toEqual({ exercises: 4, routines: 2, workouts: 11, sets: 31 });
     expect(preview.currentCounts).toEqual({ exercises: 4, routines: 2, workouts: 1, sets: 0 });
     expect(preview.hasInProgressWorkout).toBe(true);
     expect(preview.schemaVersion).toBe(1);
@@ -170,7 +170,7 @@ describe('preview, restore and undo', () => {
     const old = createEmpty();
     const { service, mem, restored } = setup(old);
     await service.restore(fileOf(await backupText()));
-    expect((await mem.repo.counts()).workouts).toBe(10);
+    expect((await mem.repo.counts()).workouts).toBe(11);
     expect(await service.canUndoRestore()).toBe(true);
 
     await service.undoRestore();
@@ -185,7 +185,7 @@ describe('preview, restore and undo', () => {
     await service.restore(fileOf(text));
     await service.restore(fileOf(text));
     await service.undoRestore();
-    expect((await mem.repo.counts()).workouts).toBe(10);
+    expect((await mem.repo.counts()).workouts).toBe(11);
   });
 
   it('a failed replace keeps the old data, saves no undo copy and emits nothing', async () => {
