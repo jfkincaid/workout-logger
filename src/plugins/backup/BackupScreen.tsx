@@ -156,16 +156,18 @@ export function BackupScreen({
         </Button>
 
         <h3>Restore from backup</h3>
-        <label>
+        <Button disabled={busy} onClick={() => input.current?.click()}>
           Choose a backup file
-          <input
-            ref={input}
-            type="file"
-            accept=".json,application/json"
-            disabled={busy}
-            onChange={(e) => void choose(e)}
-          />
-        </label>
+        </Button>
+        <input
+          ref={input}
+          class="visually-hidden"
+          type="file"
+          aria-label="Choose a backup file"
+          accept=".json,application/json"
+          disabled={busy}
+          onChange={(e) => void choose(e)}
+        />
 
         {preview && (
           <div>
