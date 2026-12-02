@@ -1,0 +1,5 @@
+# Plugin API changelog
+
+Every change to `src/plugin-api/index.ts` gets a dated line here, breaking or not (docs/plugin-api.md section 5.4).
+
+- 2026-12-02: API version 1. First version of the plugin API types: manifest, plugin and context, UI, events, history, exports, settings, plugin storage, platform and the privileged backup API.
