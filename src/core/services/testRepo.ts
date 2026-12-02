@@ -38,6 +38,8 @@ export function createMemoryRepository() {
       [...state.exercises.values()].filter((e) => opts?.includeArchived || !e.archived),
     putExercise: async (e: Exercise) => void state.exercises.set(e.id, { ...e }),
     getRoutine: async (id: string) => state.routines.get(id),
+    listRoutines: async (opts?: { includeArchived?: boolean }) =>
+      [...state.routines.values()].filter((r) => opts?.includeArchived || !r.archived),
     putRoutine: async (r: Routine) => void state.routines.set(r.id, { ...r }),
     getActiveWorkout: async () =>
       [...state.workouts.values()].find((w) => w.status === 'in_progress'),
