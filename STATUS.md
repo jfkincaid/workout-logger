@@ -32,7 +32,7 @@ Builders: change only your task's row, inside your pull request. On `main` a row
 | 26 | [CSV export](docs/tasks/26-csv-export.md) | 3 | 25 | done | #36 |
 | 27 | [Backup nudge and persistent storage](docs/tasks/27-backup-nudge-and-persistent-storage.md) | 3 | 25 | done | #37 |
 | 28 | [Routine service](docs/tasks/28-routine-service.md) | 4 | 13 | done | #44 |
-| 29 | [Routines screens](docs/tasks/29-routines-screens.md) | 4 | 14, 28 | todo | |
+| 29 | [Routines screens](docs/tasks/29-routines-screens.md) | 4 | 14, 28 | done | #45 |
 | 30 | [Start a workout from a routine](docs/tasks/30-start-a-workout-from-a.md) | 4 | 18, 29 | todo | |
 | 31 | ["Save changes to this routine?"](docs/tasks/31-save-changes-to-this-routine.md) | 4 | 30 | todo | |
 | 32 | [Rest time per exercise in the UI](docs/tasks/32-rest-time-per-exercise-in.md) | 5 | 17, 29 | todo | |
