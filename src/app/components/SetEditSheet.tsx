@@ -72,21 +72,42 @@ function SetEditForm({ set, weightStep, onSave, onDelete, onClose }: FormProps):
   return (
     <Sheet open title="Edit set" onClose={onClose}>
       <Stack>
-        <NumberField
-          label="Weight"
-          value={weight}
-          onChange={setWeight}
-          step={weightStep}
-          inputMode="decimal"
-        />
-        <NumberField label="Reps" value={reps} onChange={setReps} inputMode="numeric" />
-        <div class="set-entry__chips" role="group" aria-label="Reps in reserve">
-          {RIR_CHOICES.map((n) => (
-            <Chip key={n} label={String(n)} selected={rir === n} onClick={() => setRir(n)} />
-          ))}
-          <Chip label="–" selected={rir === null} onClick={() => setRir(null)} />
+        <div class="set-entry set-entry--sheet">
+          <div class="set-entry__fields">
+            <div class="set-entry__field">
+              <span class="set-entry__label" aria-hidden="true">
+                Weight (lb)
+              </span>
+              <NumberField
+                label="Weight"
+                value={weight}
+                onChange={setWeight}
+                step={weightStep}
+                inputMode="decimal"
+              />
+            </div>
+            <div class="set-entry__field">
+              <span class="set-entry__label" aria-hidden="true">
+                Reps
+              </span>
+              <NumberField label="Reps" value={reps} onChange={setReps} inputMode="numeric" />
+            </div>
+          </div>
+          <div class="set-entry__field">
+            <span class="set-entry__label" aria-hidden="true">
+              RIR
+            </span>
+            <div class="set-entry__chips" role="group" aria-label="Reps in reserve">
+              {RIR_CHOICES.map((n) => (
+                <Chip key={n} label={String(n)} selected={rir === n} onClick={() => setRir(n)} />
+              ))}
+              <Chip label="–" selected={rir === null} onClick={() => setRir(null)} />
+            </div>
+          </div>
+          <div class="set-entry__actions">
+            <Chip label="Warm-up" selected={warmup} onClick={toggleWarmup} />
+          </div>
         </div>
-        <Chip label="Warm-up" selected={warmup} onClick={toggleWarmup} />
         <Stack row>
           <Button variant="danger" onClick={remove}>
             Delete
