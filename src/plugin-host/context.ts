@@ -217,7 +217,7 @@ export function createPluginContext(
       warn: (msg, data) => logger.warn(id, msg, data),
       error: (msg, data) => logger.error(id, msg, data),
     },
-    // TODO(task 24): the backup core supplies a real BackupApi; until then it is undefined.
+    // Only plugins the registry marks built-in and that asked for 'backup' get the backup core.
     ...(granted.includes('backup') && deps.backup ? { backup: deps.backup } : {}),
   };
 

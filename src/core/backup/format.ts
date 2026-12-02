@@ -1,0 +1,150 @@
+import { z } from 'zod';
+import type { DataSnapshot } from '../../storage/repository';
+import type { IsoDateTime } from '../model/types';
+
+export const BACKUP_FORMAT = 'workout-logger-backup';
+
+/** The backup file (docs section 6.3). `data` holds every table except meta. */
+export interface BackupFile {
+  format: typeof BACKUP_FORMAT;
+  schemaVersion: number;
+  appVersion: string;
+  exportedAt: IsoDateTime;
+  data: DataSnapshot;
+}
+
+const equipment = z.enum([
+  'barbell',
+  'dumbbell',
+  'machine',
+  'cable',
+  'smith',
+  'kettlebell',
+  'bodyweight',
+  'band',
+  'other',
+]);
+const muscle = z.enum([
+  'chest',
+  'back',
+  'lats',
+  'traps',
+  'shoulders',
+  'biceps',
+  'triceps',
+  'forearms',
+  'abs',
+  'obliques',
+  'lower_back',
+  'glutes',
+  'quads',
+  'hamstrings',
+  'adductors',
+  'abductors',
+  'calves',
+  'full_body',
+  'other',
+]);
+
+const exerciseSchema = z.object({
+  id: z.string().min(1),
+  name: z.string(),
+  equipment,
+  primaryMuscle: muscle,
+  secondaryMuscles: z.array(muscle),
+  source: z.enum(['builtin', 'custom']),
+  builtinKey: z.string().optional(),
+  archived: z.boolean(),
+  notes: z.string().optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+const routineItemSchema = z.object({
+  id: z.string().min(1),
+  exerciseId: z.string().min(1),
+  order: z.number().int().min(0),
+  targetSets: z.number().optional(),
+  targetReps: z.number().optional(),
+  restSeconds: z.number().optional(),
+  notes: z.string().optional(),
+});
+
+const routineSchema = z.object({
+  id: z.string().min(1),
+  name: z.string(),
+  items: z.array(routineItemSchema),
+  archived: z.boolean(),
+  notes: z.string().optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+const workoutSchema = z.object({
+  id: z.string().min(1),
+  status: z.enum(['in_progress', 'finished']),
+  name: z.string().optional(),
+  routineId: z.string().nullable(),
+  startedAt: z.string(),
+  finishedAt: z.string().nullable(),
+  localDate: z.string(),
+  timeZone: z.string(),
+  notes: z.string().optional(),
+  updatedAt: z.string(),
+});
+
+const workoutExerciseSchema = z.object({
+  id: z.string().min(1),
+  workoutId: z.string().min(1),
+  exerciseId: z.string().min(1),
+  order: z.number().int().min(0),
+  routineItemId: z.string().nullable(),
+  restSeconds: z.number().optional(),
+  notes: z.string().optional(),
+});
+
+const setSchema = z.object({
+  id: z.string().min(1),
+  workoutId: z.string().min(1),
+  workoutExerciseId: z.string().min(1),
+  exerciseId: z.string().min(1),
+  order: z.number().int().min(0),
+  kind: z.enum(['warmup', 'working']),
+  weight: z.number().min(0),
+  weightUnit: z.enum(['lb', 'kg']),
+  reps: z.number().int().min(0),
+  rir: z.number().int().min(0).max(10).nullable(),
+  notes: z.string().optional(),
+  completedAt: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+const settingSchema = z.object({ key: z.string(), value: z.unknown() });
+const pluginDataSchema = z.object({
+  pluginId: z.string(),
+  key: z.string(),
+  value: z.unknown(),
+  updatedAt: z.string(),
+});
+const pluginMetaSchema = z.object({ pluginId: z.string(), dataVersion: z.number().int() });
+
+export const dataSnapshotSchema = z.object({
+  exercises: z.array(exerciseSchema),
+  routines: z.array(routineSchema),
+  workouts: z.array(workoutSchema),
+  workoutExercises: z.array(workoutExerciseSchema),
+  sets: z.array(setSchema),
+  settings: z.array(settingSchema),
+  pluginData: z.array(pluginDataSchema),
+  pluginMeta: z.array(pluginMetaSchema),
+});
+
+/** The schema for the current data version. Migrations (migrate.ts) bring older files up to it. */
+export const backupFileSchema = z.object({
+  format: z.literal(BACKUP_FORMAT),
+  schemaVersion: z.number().int().min(1),
+  appVersion: z.string(),
+  exportedAt: z.string(),
+  data: dataSnapshotSchema,
+});
