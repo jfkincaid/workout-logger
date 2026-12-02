@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { createCore } from '../../core';
 import type { Core } from '../../core';
@@ -104,5 +104,31 @@ describe('set entry', () => {
     await screen.findByRole('button', { name: 'Log set' });
     fireEvent.click(screen.getByRole('button', { name: 'Increase Weight' }));
     expect((screen.getByLabelText('Weight') as HTMLInputElement).value).toBe('5');
+  });
+
+  it('saves one set when Log set is tapped twice before the write ends', async () => {
+    const { core, item } = await setup();
+    await screen.findByRole('button', { name: 'Log set' });
+    type('Weight', '100');
+    type('Reps', '5');
+    const button = screen.getByRole('button', { name: 'Log set' });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    await screen.findByRole('list', { name: 'Logged sets' });
+    const saved = await core.repository.listSets({ workoutExerciseId: item.id });
+    expect(saved).toHaveLength(1);
+  });
+
+  it('enables Log set again after a failed save', async () => {
+    const { core } = await setup();
+    await screen.findByRole('button', { name: 'Log set' });
+    type('Weight', '100');
+    type('Reps', '5');
+    const spy = vi.spyOn(core.workouts, 'logSet').mockRejectedValueOnce(new Error('nope'));
+    const button = screen.getByRole('button', { name: 'Log set' }) as HTMLButtonElement;
+    fireEvent.click(button);
+    expect(button.disabled).toBe(true);
+    await waitFor(() => expect(button.disabled).toBe(false));
+    spy.mockRestore();
   });
 });

@@ -14,12 +14,19 @@ export interface SetEntryRowProps {
   /** Starting numbers, usually copied from the previous set in this card. */
   prefill: SetPrefill;
   onLog: (input: SetInput) => void;
+  /** True while a set is being saved; the Log set button is disabled. */
+  saving?: boolean;
 }
 
 const RIR_CHOICES = [0, 1, 2, 3, 4, 5] as const;
 
 /** Weight and reps steppers, RIR chips, a warm-up chip and the Log set button. */
-export function SetEntryRow({ weightStep, prefill, onLog }: SetEntryRowProps): JSX.Element {
+export function SetEntryRow({
+  weightStep,
+  prefill,
+  onLog,
+  saving = false,
+}: SetEntryRowProps): JSX.Element {
   const [weight, setWeight] = useState<number | null>(prefill.weight);
   const [reps, setReps] = useState<number | null>(prefill.reps);
   const [rir, setRir] = useState<number | null>(prefill.rir);
@@ -57,7 +64,7 @@ export function SetEntryRow({ weightStep, prefill, onLog }: SetEntryRowProps): J
       </div>
       <div class="set-entry__actions">
         <Chip label="Warm-up" selected={warmup} onClick={toggleWarmup} />
-        <Button variant="primary" onClick={log} disabled={!canLog}>
+        <Button variant="primary" onClick={log} disabled={!canLog || saving}>
           Log set
         </Button>
       </div>

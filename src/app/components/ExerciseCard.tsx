@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { Exercise, WorkoutExercise, WorkoutSet } from '../../core/model/types';
 import type { SetInput } from '../../core/services/workoutService';
 import { confirm, IconButton, showToast } from '../../ui';
@@ -58,10 +58,20 @@ export function ExerciseCard({ item, exercise, onChanged }: ExerciseCardProps): 
     { events: ['set.logged', 'set.edited', 'set.deleted', 'data.restored'] },
   );
 
+  // A ref blocks a second tap in the same instant; the state greys the button.
+  const savingRef = useRef(false);
+  const [saving, setSaving] = useState(false);
   const log = (input: SetInput): void => {
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
     core.workouts
       .logSet(item.id, input)
-      .catch((e: unknown) => showToast(e instanceof Error ? e.message : 'Could not log the set'));
+      .catch((e: unknown) => showToast(e instanceof Error ? e.message : 'Could not log the set'))
+      .finally(() => {
+        savingRef.current = false;
+        setSaving(false);
+      });
   };
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -101,6 +111,7 @@ export function ExerciseCard({ item, exercise, onChanged }: ExerciseCardProps): 
             rir: seed?.rir ?? null,
           }}
           onLog={log}
+          saving={saving}
         />
       ) : null}
       <Slot name="exercise.card" />
