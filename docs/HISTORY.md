@@ -4,6 +4,11 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-02: Logging screen layout fix (2a)
+
+**Decision:** Add follow-up 2a, a styling fix for the active workout screen, as the next task to build.
+**Why:** On Joel's iPhone the screen's parts had class names but no CSS: set 1 at 10 × 5 read "110 × 5", the list added its own "1." numbering, "5RIR 4" had no gap, the weight and reps boxes had no labels, and the exercise menu and "First time" line sat on lines of their own. Saved data and CSV export were fine. The milestone 2 review checked code and tests, not how the screen looks, so it missed this; later reviews should look at a screenshot of each new screen.
+
 ## 2026-12-01: Milestone 2 review (first logging screen)
 
 **Built:** `useCore()`, `useQuery` and the exercise picker with word search, filters and recent exercises first (task 14); the start screen and active workout with header, elapsed time and exercise cards (task 15); the entry row with weight and reps steppers, RIR chips, warm-up chip and prefill (task 16); the set edit sheet and the card menu for swap, move and remove (task 17); finish, discard, the empty-workout path, the 12-hour prompt and the update notice hidden during a workout (task 18); `historyService.lastPerformance` and the "Last time" line (task 19).
