@@ -1,4 +1,5 @@
 import type { Plugin } from '../plugin-api';
+import backup from './backup';
 
 export interface RegistryEntry {
   plugin: Plugin;
@@ -6,5 +7,5 @@ export interface RegistryEntry {
   builtIn: boolean;
 }
 
-/** Adding a plugin means adding a folder under `src/plugins/` and one line here. Empty until the plugins exist. */
-export const registry: RegistryEntry[] = [];
+/** Adding a plugin means adding a folder under `src/plugins/` and one line here. */
+export const registry: RegistryEntry[] = [{ plugin: backup, builtIn: true }];
