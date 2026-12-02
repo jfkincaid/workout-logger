@@ -2,7 +2,7 @@ import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { Workout } from '../../core/model/types';
 import { Button, Sheet } from '../../ui';
-import { Slot } from './SlotStub';
+import { Slot } from '../../plugin-host/Slot';
 
 export interface WorkoutHeaderProps {
   workout: Workout;
@@ -55,7 +55,7 @@ export function WorkoutHeader({
       <button type="button" aria-label="Workout menu" onClick={() => setMenuOpen(true)}>
         ⋯
       </button>
-      <Slot name="workout.header" />
+      <Slot name="workout.header" workoutId={workout.id} />
       <Sheet open={menuOpen} title="Workout" onClose={() => setMenuOpen(false)}>
         <Button
           variant="danger"

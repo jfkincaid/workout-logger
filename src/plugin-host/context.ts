@@ -221,9 +221,12 @@ export function createPluginContext(
     ...(granted.includes('backup') && deps.backup ? { backup: deps.backup } : {}),
   };
 
+  deps.extensions.contexts.set(id, ctx);
+
   return {
     ctx,
     dispose: () => {
+      deps.extensions.contexts.delete(id);
       const all = disposers.splice(0).reverse();
       for (const d of all) {
         try {

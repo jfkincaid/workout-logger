@@ -10,7 +10,7 @@ import { ExercisePicker } from './ExercisePicker';
 import { SetEditSheet } from './SetEditSheet';
 import { SetEntryRow } from './SetEntryRow';
 import { SetList } from './SetList';
-import { Slot } from './SlotStub';
+import { Slot } from '../../plugin-host/Slot';
 
 export interface ExerciseCardProps {
   item: WorkoutExercise;
@@ -114,7 +114,12 @@ export function ExerciseCard({ item, exercise, onChanged }: ExerciseCardProps): 
           saving={saving}
         />
       ) : null}
-      <Slot name="exercise.card" />
+      <Slot
+        name="workoutExercise.footer"
+        workoutId={item.workoutId}
+        workoutExerciseId={item.id}
+        exerciseId={item.exerciseId}
+      />
       <ExerciseCardMenu
         open={menuOpen}
         exerciseName={exercise?.name ?? 'Exercise'}

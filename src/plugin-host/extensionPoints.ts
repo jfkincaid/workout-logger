@@ -1,5 +1,6 @@
 import type {
   Disposer,
+  PluginContext,
   ExportFormatDef,
   NavTabDef,
   ScreenDef,
@@ -7,7 +8,9 @@ import type {
   SlotName,
   SlotProps,
 } from '../plugin-api';
-import type { ComponentType } from 'preact';
+import { createContext, type ComponentType } from 'preact';
+import { useContext, useEffect, useState } from 'preact/hooks';
+import type { PluginStatusEntry } from './host';
 
 export interface Registered<T> {
   pluginId: string;
@@ -66,6 +69,8 @@ export interface ExtensionPoints {
   slots: ExtensionList<SlotDef>;
   exportFormats: ExtensionList<ExportFormatDef>;
   settings: ExtensionList<SettingDef>;
+  /** The context each running plugin was given, so screens and slots can hand it back to the plugin's components. */
+  contexts: Map<string, PluginContext>;
 }
 
 export function createExtensionPoints(): ExtensionPoints {
@@ -75,6 +80,7 @@ export function createExtensionPoints(): ExtensionPoints {
     slots: new ExtensionList(),
     exportFormats: new ExtensionList(),
     settings: new ExtensionList(),
+    contexts: new Map(),
   };
 }
 
@@ -84,4 +90,26 @@ export function slotsFor(points: ExtensionPoints, slot: SlotName): Registered<Sl
     .list()
     .filter((e) => e.def.slot === slot)
     .sort((a, b) => a.def.order - b.def.order);
+}
+
+/** What the screens need from the plugin host: what plugins registered, and how each one started. */
+export interface PluginHostValue {
+  extensions: ExtensionPoints;
+  statuses: readonly PluginStatusEntry[];
+}
+
+const emptyHost: PluginHostValue = { extensions: createExtensionPoints(), statuses: [] };
+
+/** Set in main.tsx. Without a provider (as in most tests) there are simply no plugins. */
+export const PluginHostContext = createContext<PluginHostValue>(emptyHost);
+
+export function usePluginHost(): PluginHostValue {
+  return useContext(PluginHostContext);
+}
+
+/** Entries of an extension list; the screen redraws when plugins add or remove them. */
+export function useExtensionList<T>(list: ExtensionList<T>): readonly Registered<T>[] {
+  const [, setVersion] = useState(0);
+  useEffect(() => list.subscribe(() => setVersion((v) => v + 1)), [list]);
+  return list.list();
 }

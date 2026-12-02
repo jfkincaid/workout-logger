@@ -4,7 +4,7 @@ import type { Exercise, Workout, WorkoutExercise, WorkoutSet } from '../../core/
 import { Button, confirm, showToast } from '../../ui';
 import { ExerciseCard } from '../components/ExerciseCard';
 import { ExercisePicker } from '../components/ExercisePicker';
-import { Slot } from '../components/SlotStub';
+import { Slot } from '../../plugin-host/Slot';
 import { StaleWorkoutDialog } from '../components/StaleWorkoutDialog';
 import { WorkoutHeader } from '../components/WorkoutHeader';
 import { useCore } from '../coreContext';
