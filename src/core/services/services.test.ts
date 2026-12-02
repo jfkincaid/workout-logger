@@ -317,6 +317,26 @@ describe('workoutService', () => {
     expect(await s.workouts.getActive()).toBeUndefined();
   });
 
+  it('finishes at a given time, but not before the start or in the future', async () => {
+    const ex = await seedExercise(s);
+    const w = await s.workouts.startWorkout();
+    const we = await s.workouts.addExercise(w.id, ex.id);
+    await s.workouts.logSet(we.id, input);
+    s.log.length = 0;
+    await expect(
+      s.workouts.finishWorkout(w.id, { finishedAt: '2020-01-01T00:00:00.000Z' }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    await expect(
+      s.workouts.finishWorkout(w.id, { finishedAt: '2099-01-01T00:00:00.000Z' }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    expect(s.log).toEqual([]);
+    expect((await s.workouts.getActive())?.id).toBe(w.id);
+    const at = new Date(Date.parse(w.startedAt) + 1500).toISOString();
+    const done = await s.workouts.finishWorkout(w.id, { finishedAt: at });
+    expect(done).toMatchObject({ status: 'finished', finishedAt: at });
+    expect(s.log).toEqual([['workout.finished', { workoutId: w.id, at }]]);
+  });
+
   it('announces edits to a finished workout', async () => {
     const ex = await seedExercise(s);
     const w = await s.workouts.startWorkout();
