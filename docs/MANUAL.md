@@ -97,14 +97,14 @@ If Claude says it's blocked, it tells you why. Usually a previous pull request i
    To test offline: turn on airplane mode, swipe the app away to close it fully, then open it from the icon. It should load. iPhone may show its own alert saying to turn off airplane mode or use Wi-Fi to access data; that comes from iOS, not the app. Close it and the app keeps working.
 4. Always use the home screen icon, not a Safari tab. On iPhone they keep separate data.
 5. When the app shows "Update ready: Reload", tap it on the start screen (it never shows during a workout).
-6. Logging works from milestone 2: Log tab, **Start empty workout**, **Add exercise**, then **Log set** for each set. Each set is saved the moment you tap. Until milestone 3 there is no backup, so anything you log lives only on the phone; deleting the home screen app deletes it.
+6. Logging works from milestone 2: Log tab, **Start empty workout**, **Add exercise**, then **Log set** for each set. Each set is saved the moment you tap. Back up after each workout or two (section 10).
 
 ## 10. Backing up and restoring your data (after milestone 3)
 
 Your workouts live only on your phone. Deleting the home screen icon deletes them, and iOS can clear storage when space runs low. Back up often.
 
-- **Back up:** More, **Backup & export**, **Back up now**. Choose **Save to Files** (iCloud Drive is a good place).
-- **Restore:** same screen, **Restore from backup**, pick the file, read the counts, tap **Replace all my data**. This replaces everything on the phone with the file's contents.
+- **Back up:** More, **Backup & export**, **Back up now (JSON)**. Choose **Save to Files** (iCloud Drive is a good place). The Log screen shows a reminder once you've gone more than 7 days without a backup (change the days in Settings; 0 turns it off).
+- **Restore:** same screen, under **Restore from backup** choose the backup file, read the counts, tap **Replace all my data**. This replaces everything on the phone with the file's contents.
 - **Undo a restore:** **Undo last restore** on the same screen, until you restore again.
 - **Spreadsheet copy:** **Export sets (CSV)** gives one row per set for Numbers, Excel, R or Python. It can't be restored from. Each row has `logged_at`, the moment you first logged that set (edits don't change it), and the workout's `time_zone`, so it can be lined up with heart rate data.
 

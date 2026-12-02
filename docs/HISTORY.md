@@ -4,6 +4,13 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-02: Milestone 3 review (plugin host and backup)
+
+**Decision:** PASS WITH FOLLOW-UPS (23a, 24a). Tag `m3`.
+**What it built:** the plugin API (version 1), the plugin host with statuses, data migrations and error isolation, UI extension points and the Settings screen, the core backup (snapshot, migrate, restore with undo), the Backup & export plugin with JSON backup, restore and CSV export, the backup reminder banner, and the request to keep data from being cleared.
+**Why:** checks, CI and deploy pass and every "Done when" is met. Restore follows section 6.3's steps, and the reviewer's own Dexie test showed notes, rest overrides and an unfinished workout survive a round trip while bad files change nothing. On Joel's iPhone, backup, restore, undo button and CSV all work. The two follow-ups don't risk data: the kept test fixture should cover every optional field (24a), and Settings, More and the file picker need styling (23a), found from screenshots as the milestone 2 lesson asked.
+**Notes:** the backup plugin keeps its own last-backup time (set only when the file was actually shared or saved) alongside the core `lastBackupAt` (set when the file is made); the banner uses the plugin's. Settings shows "Keep screen on during workouts", which does nothing until task 39. The reminder banner couldn't be seen on the phone because Joel's last backup is under 7 days old; tests cover it.
+
 ## 2026-12-02: Logging screen layout fix (2a)
 
 **Decision:** Add follow-up 2a, a styling fix for the active workout screen, as the next task to build.
