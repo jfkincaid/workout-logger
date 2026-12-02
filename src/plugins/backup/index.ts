@@ -2,6 +2,8 @@ import type { Plugin } from '../../plugin-api';
 import { PLUGIN_API_VERSION } from '../../plugin-api';
 import { BackupScreen } from './BackupScreen';
 import { buildSetsCsv } from './csv';
+import { BackupNudge } from './BackupNudge';
+import { StorageStatus } from './StorageStatus';
 
 const backupPlugin: Plugin = {
   manifest: {
@@ -15,6 +17,8 @@ const backupPlugin: Plugin = {
   },
   activate(ctx) {
     ctx.ui.registerScreen({ id: 'main', title: 'Backup & export', component: BackupScreen });
+    ctx.ui.registerSlot('home.banner', BackupNudge);
+    ctx.ui.registerSlot('settings.section', StorageStatus);
     ctx.exports.registerFormat({
       id: 'backup-json',
       label: 'Full backup (JSON)',

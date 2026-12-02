@@ -20,6 +20,7 @@ import {
   WorkoutNotInProgress,
 } from './errors';
 import type { SettingsService } from './settingsService';
+import type { Platform } from '../../platform/platform';
 
 export interface SetInput {
   weight: number;
@@ -90,6 +91,8 @@ export interface WorkoutServiceDeps {
     | 'deleteSet'
   >;
   settings: Pick<SettingsService, 'get'>;
+  /** Asked to keep our data after the very first finished workout. Optional. */
+  platform?: Pick<Platform, 'requestPersistentStorage'>;
   events: EventBus<CoreEvents>;
   clock: Clock;
   /** Used for the workout's time zone. Tests pass a fixed one. */
@@ -119,6 +122,17 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
       await events.emit(name, payload as never);
     }
     return result;
+  };
+
+  /** After the first finished workout, ask the browser once to keep our data. Never fails the caller. */
+  const askForPersistentStorage = async (): Promise<void> => {
+    if (!deps.platform) return;
+    try {
+      const finished = await repo.listWorkouts({ status: 'finished' });
+      if (finished.length === 1) await deps.platform.requestPersistentStorage();
+    } catch {
+      // Asking is a bonus; the workout is already saved.
+    }
   };
 
   const requireWorkout = async (id: Id): Promise<Workout> => {
@@ -392,8 +406,8 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
       });
     },
 
-    finishWorkout(workoutId, opts) {
-      return commit(async (emit) => {
+    async finishWorkout(workoutId, opts) {
+      const finished = await commit(async (emit) => {
         const workout = await requireWorkout(workoutId);
         if (workout.status !== 'in_progress') {
           throw new WorkoutNotInProgress('This workout is already finished');
@@ -415,6 +429,8 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
         emit('workout.finished', { workoutId, at });
         return next;
       });
+      await askForPersistentStorage();
+      return finished;
     },
 
     discardWorkout(workoutId) {
