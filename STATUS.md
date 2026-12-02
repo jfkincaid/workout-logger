@@ -25,7 +25,7 @@ Builders: change only your task's row, inside your pull request. On `main` a row
 | 19 | [Last time's numbers](docs/tasks/19-last-times-numbers.md) | 2 | 16 | done | #26 |
 | 20 | [Plugin API types](docs/tasks/20-plugin-api-types.md) | 3 | 9, 13 | done | #30 |
 | 21 | [History query implementation](docs/tasks/21-history-query-implementation.md) | 3 | 19, 20 | done | #31 |
-| 22 | [Plugin host](docs/tasks/22-plugin-host.md) | 3 | 10, 11, 20, 21 | todo | |
+| 22 | [Plugin host](docs/tasks/22-plugin-host.md) | 3 | 10, 11, 20, 21 | done | |
 | 23 | [UI extension points and Settings screen](docs/tasks/23-ui-extension-points-and-settings.md) | 3 | 6, 22 | todo | |
 | 24 | [Backup core: snapshot, migrate, restore](docs/tasks/24-backup-core-snapshot-migrate-restore.md) | 3 | 8, 10, 22 | todo | |
 | 25 | [Backup plugin: JSON export and restore screen](docs/tasks/25-backup-plugin-json-export-and.md) | 3 | 23, 24 | todo | |
