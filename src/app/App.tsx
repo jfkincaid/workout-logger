@@ -2,7 +2,8 @@ import type { JSX } from 'preact';
 import { useCore } from './coreContext';
 import { useQuery } from './hooks/useQuery';
 import { useUpdatePrompt } from './hooks/useUpdatePrompt';
-import { buildTabs } from './nav';
+import { layoutTabs, toNavTab } from './nav';
+import { useExtensionList, usePluginHost } from '../plugin-host/extensionPoints';
 import { routePath, useRoute, type Route } from './router';
 import { ExerciseEditScreen } from './screens/ExerciseEditScreen';
 import { LibraryScreen } from './screens/LibraryScreen';
@@ -37,7 +38,7 @@ function renderRoute(route: Route): JSX.Element {
     case 'more':
       return <MoreScreen />;
     case 'plugin':
-      return <PluginScreen />;
+      return <PluginScreen pluginId={route.pluginId} screenId={route.screenId} rest={route.rest} />;
   }
 }
 
@@ -54,8 +55,12 @@ export function App() {
   );
   const showUpdate = updateReady && active === false;
   const route = useRoute();
-  const current = routePath(route);
-  const tabs = buildTabs();
+  const { extensions } = usePluginHost();
+  const pluginTabs = useExtensionList(extensions.navTabs);
+  const { bar: tabs } = layoutTabs(pluginTabs.map(toNavTab));
+  const path = routePath(route);
+  // A screen with no tab of its own (Library, Settings, a plugin screen) lives under More.
+  const current = tabs.some((t) => t.path === path) ? path : '/more';
   return (
     <div class="app-shell">
       <h1 class="visually-hidden">Workout Logger</h1>
