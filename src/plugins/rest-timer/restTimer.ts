@@ -20,6 +20,8 @@ export const ADJUST_SECONDS = 15;
 export const OVER_MS = 5000;
 /** How long "Rest ended 0:42 ago" stays after coming back to the app. */
 export const ENDED_MS = 10000;
+/** A tick this far past the end of a rest is a late timer, not an on-time one. */
+export const LATE_TICK_MS = 1000;
 
 type Notice =
   | { kind: 'over'; workoutId: string; until: number }
@@ -45,6 +47,8 @@ export function formatClock(ms: number): string {
 export class RestTimer {
   private state: RestState | null = null;
   private notice: Notice | null = null;
+  /** True once the app was hidden during the current rest. */
+  private wasAway = false;
   private readonly listeners = new Set<() => void>();
   private interval: ReturnType<typeof setInterval> | null = null;
   private readonly disposers: Disposer[] = [];
@@ -61,6 +65,9 @@ export class RestTimer {
       events.on('workout.finished', () => this.clear()),
       events.on('workout.discarded', () => this.clear()),
       events.on('data.restored', () => this.clear()),
+      events.on('app.hidden', () => {
+        if (this.state) this.wasAway = true;
+      }),
       events.on('app.visible', () => this.onVisible()),
     );
     const saved = await this.ctx.storage.get<unknown>(STATE_KEY);
@@ -124,6 +131,7 @@ export class RestTimer {
     const auto = await this.ctx.settings.get<boolean>('autoStart');
     if (auto === false || restSeconds <= 0) return;
     this.notice = null;
+    this.wasAway = false;
     await this.setState({
       endsAt: this.ctx.platform.now() + restSeconds * 1000,
       durationSeconds: restSeconds,
@@ -143,6 +151,7 @@ export class RestTimer {
       };
       await this.setState(null);
     } else {
+      this.wasAway = false;
       this.refresh();
     }
   }
@@ -158,7 +167,11 @@ export class RestTimer {
     const { platform } = this.ctx;
     const now = platform.now();
     if (this.state && now >= this.state.endsAt && platform.isVisible()) {
-      void this.finish(this.state.workoutId, now);
+      // iOS runs late timers before it reports that the app is back, so a tick
+      // far past the end, or one after the app was away, means the rest ended
+      // while we were gone: show "Rest ended ... ago", no chime.
+      if (this.wasAway || now - this.state.endsAt > LATE_TICK_MS) void this.onVisible();
+      else void this.finish(this.state.workoutId, now);
       return;
     }
     this.refresh();
