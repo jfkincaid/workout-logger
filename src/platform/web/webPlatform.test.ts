@@ -157,3 +157,64 @@ describe('wake lock and visibility', () => {
     expect(createWebPlatform(makeEnv({})).now()).toBe(1234);
   });
 });
+
+describe('chime', () => {
+  function fakeAudio() {
+    const oscillators: { frequency: { value: number }; start: () => void }[] = [];
+    const ctx = {
+      state: 'suspended',
+      currentTime: 0,
+      destination: {},
+      resume: vi.fn(async () => {
+        ctx.state = 'running';
+      }),
+      createBuffer: () => ({}),
+      createBufferSource: () => ({ buffer: null, connect: vi.fn(), start: vi.fn() }),
+      createGain: () => ({
+        gain: { setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
+        connect: vi.fn(),
+      }),
+      createOscillator: () => {
+        const o = { frequency: { value: 0 }, connect: vi.fn(), start: vi.fn(), stop: vi.fn() };
+        oscillators.push(o);
+        return o;
+      },
+    };
+    const Ctor = function () {
+      return ctx;
+    } as unknown as typeof AudioContext;
+    return { ctx, oscillators, Ctor };
+  }
+
+  it('plays two beeps after a tap', async () => {
+    const { oscillators, Ctor } = fakeAudio();
+    const p = createWebPlatform({ ...makeEnv(), AudioContext: Ctor });
+    document.dispatchEvent(new Event('click'));
+    await p.playChime();
+    expect(oscillators.map((o) => o.frequency.value)).toEqual([880, 1175]);
+  });
+
+  it('wakes the audio again on a later tap after iPhone paused it', async () => {
+    const { ctx, Ctor } = fakeAudio();
+    createWebPlatform({ ...makeEnv(), AudioContext: Ctor });
+    document.dispatchEvent(new Event('click'));
+    expect(ctx.resume).toHaveBeenCalledTimes(1);
+    await Promise.resolve();
+    ctx.state = 'suspended'; // the phone was locked
+    document.dispatchEvent(new Event('click'));
+    expect(ctx.resume).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not wait forever when the audio will not resume', async () => {
+    vi.useFakeTimers();
+    const { ctx, oscillators, Ctor } = fakeAudio();
+    ctx.resume = vi.fn(() => new Promise<void>(() => undefined));
+    const p = createWebPlatform({ ...makeEnv(), AudioContext: Ctor });
+    document.dispatchEvent(new Event('click'));
+    const done = p.playChime();
+    await vi.advanceTimersByTimeAsync(400);
+    await done;
+    expect(oscillators.length).toBe(2);
+    vi.useRealTimers();
+  });
+});
