@@ -4,6 +4,15 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-03: Milestone 5 review (rest timer)
+
+**Decision:** CHANGES NEEDED (33a, 33b). No `m5` tag yet; milestone 5 is reviewed again after both fixes merge.
+**What it built:** a rest time picker (Default, then 0:30 to 5:00) in each exercise's menu and in the routine editor (task 32), and the built-in Rest timer plugin (task 33): a countdown after each logged set with −15 s, +15 s and Skip, a chime and "Rest over" at zero, "Rest ended … ago" on return, clearing on finish, discard and restore, and two settings with the iPhone note. A separate fix outside the table (PR #54) made the chime two louder beeps and wakes iPhone audio again on each tap, after Joel heard no sound.
+**Why:** the code meets every "Done when" and all checks pass, and the reviewer's own throwaway test on the real Dexie database showed the timer keeping the right time through a reload and clearing on finish, discard and restore. But two of Joel's five iPhone checks failed, and REVIEW.md counts a failed iPhone check as CHANGES NEEDED. (1) After locking the phone past the rest time, the bar flashed "Rest over" and disappeared instead of saying "Rest ended … ago". Nothing in the app turns the browser's visibility changes into the `app.visible` and `app.hidden` events (a gap in the plan: no task was given that wiring), and when the phone wakes, iOS runs the timer's late tick before anything else, which looks like reaching zero on screen. The plugin's tests sent `app.visible` by hand, so they couldn't catch it. Fix 33a wires the events and treats a late tick as "ended while away". (2) The bar sat fixed above the tab bar and covered Add exercise. The task asked for a sticky bar in the workout header; fix 33b moves it there.
+**iPhone checks:** chime (two beeps with the app open, and again after lock, unlock and a tap), the right time after a force-close, and the settings note pass (Joel, Dec 3). Lock test and bar placement fail.
+**Noted, not fixed:** a workout started from a routine copies each item's rest into the workout, so the exercise menu shows the routine's rest as a choice, and picking "Default" there still gives the routine's rest rather than the general default. That follows the rest order (workout exercise, routine item, default) but the word "Default" can mislead. No MANUAL section depends on milestone 5, so the manual is unchanged.
+**Plan changes:** the `app.visible` and `app.hidden` events now have an owner (fix 33a), which task 39 (keep screen on) also needs.
+
 ## 2026-12-02: Milestone 4 review (routines)
 
 **Decision:** PASS WITH FOLLOW-UPS (29b). Tag `m4`.
