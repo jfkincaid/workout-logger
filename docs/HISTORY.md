@@ -6,12 +6,13 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ## 2026-12-02: Milestone 4 review (routines)
 
-**Decision:** PASS WITH FOLLOW-UPS (29b), once Joel's iPhone checks pass. Tag `m4`.
+**Decision:** PASS WITH FOLLOW-UPS (29b). Tag `m4`.
 **What it built:** the routine service with ordering, targets, archive and duplicate (task 28); the Routines tab and routine editor (task 29, laid out for the phone by fix 29a); starting a workout from a routine on the Routines tab or the Log tab, with each exercise's target and set progress on its card (task 30); and "Save changes to this routine?" after finishing a routine workout whose exercise list changed (task 31). Fix 29a also made the RIR chip row fit the card and changed "Last time" to read `RIR 2` instead of `@2`.
 **Why:** checks, CI and deploy pass and every "Done when" is met. Starting from a routine copies it in one transaction, and the routine changes only when Joel taps "Save to routine"; kept exercises keep their targets and rest. The routine tests use the in-memory repository, so the reviewer ran the whole routine flow on the real Dexie database in a throwaway test (not committed), and it passed. The one follow-up doesn't touch data: four styling items Joel spotted on his iPhone while the milestone was being built, which he chose to fix together after the review (29b): the Routines tab list, a stray bullet on the Log tab, the workout top bar's uneven Finish button and the "Back to routines" link.
+**iPhone checks:** pass (Joel, Dec 3, with light and dark screenshots). Keep routine as is left Push Day unchanged; Save to routine put in the new list; the editor fits the screen in both modes; the RIR row fits the card and "Last time" says `RIR`. An exercise added during the workout (Bench Press (Smith Machine)) joined the routine with empty Sets, Reps and Rest boxes, which is what task 31 asks for: new exercises get no targets until Joel fills them in.
 **Noted, not fixed:** finishing an old workout through the 12-hour question doesn't ask "Save changes to this routine?"; only the Finish button does. Rare, and nothing is lost (the workout is saved; the routine just stays as it was). No MANUAL section depends on milestone 4, so the manual is unchanged.
 **Plan changes:** none.
-**Tag:** `m4`, made by Joel as a GitHub release on `main` after this review merges and the iPhone checks pass.
+**Tag:** `m4`, made by Joel as a GitHub release on `main` after this review merges.
 
 ## 2026-12-02: Routine editor layout fix (29a)
 

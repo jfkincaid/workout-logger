@@ -54,7 +54,7 @@ A passed review adds `mN` here with the date.
 - `m1` (2026-12-01): Milestone 1, core data layer. Passed on the second review, after follow-up 13a. Joel makes the tag as a GitHub release ("Milestone 1") on `main` once this review merges.
 - `m2` (2026-12-01): Milestone 2, first logging screen. PASS WITH FOLLOW-UPS (16a, 18a). Joel makes the tag as a GitHub release ("Milestone 2") on `main` once this review merges.
 - `m3` (2026-12-02): Milestone 3, plugin host and backup. PASS WITH FOLLOW-UPS (23a, 24a). Joel makes the tag as a GitHub release ("Milestone 3") on `main` once this review merges.
-- `m4` (2026-12-02): Milestone 4, routines. PASS WITH FOLLOW-UPS (29b), once Joel's iPhone checks pass. Joel makes the tag as a GitHub release ("Milestone 4") on `main` once this review merges.
+- `m4` (2026-12-02): Milestone 4, routines. PASS WITH FOLLOW-UPS (29b). Joel makes the tag as a GitHub release ("Milestone 4") on `main` once this review merges.
 
 ## Review log
 
@@ -65,7 +65,7 @@ Newest first. Each entry: date, review (milestone N or final gate), model used, 
   - Every "Done when" is met. Starting from a routine copies its items (order, `routineItemId`, rest) in one transaction and names the workout; tests show editing the workout never changes the routine. The diff counts only added, removed, swapped and reordered exercises; "Save to routine" alone changes the routine, keeping targets and rest for kept items.
   - The reviewer's own throwaway test ran the routine flow on Dexie with fake-indexeddb (create, targets, start, swap, add, log, move, diff, finish, apply) and it passed. The kept routine tests use the in-memory repository only.
   - Four styling items Joel found on his iPhone and held for this review: the Routines tab list (bullets, default purple underlined links), a stray bullet on the Log tab's routine list, the workout top bar's Finish button taller than the buttons beside it, and the default "Back to routines" link. Styling only. Follow-up 29b.
-  - iPhone checks: pending (task 31 No and Yes paths; routine editor in light and dark mode; RIR row and "Last time" wording from 29a).
+  - iPhone checks pass (Joel, 2026-12-03, with light and dark screenshots of the editor): No keeps the routine, Yes saves the new list, the editor fits with no sideways scroll, the RIR row fits the card and "Last time" reads `RIR n`. An exercise added during the workout joins the routine with empty Sets, Reps and Rest, as task 31 specifies.
 
 - 2026-12-02, Milestone 3, Opus 5.5, PASS WITH FOLLOW-UPS
   - `npm ci`, `npm run check` (250 tests) and `npm run build` pass; CI and deploy green on 39b959e; boundary, network, `any`/skip and personal-data greps are clean; only `zod` added (allowed); lint config unchanged.
