@@ -4,6 +4,11 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-03: Each-side weights and one-side reps (36a)
+
+**Decision:** Add task 36a in milestone 8, before task 37. Each exercise gets two optional settings: `weightMeans` (`total`, or `each` for one dumbbell, cable stack or machine side) and `sides` (`bilateral`, or `unilateral` for one side at a time with reps per side). Built-ins come preset; custom exercises set them once in the library (task 37). At the gym the only change is the field labels, `Weight (lb each)` and `Reps (each side)`; logged sets and "Last time" keep their plain numbers. Workout detail and history read `50 each × 8` or `50 × 8 each side`. The CSV gains `weight_means` and `sides` columns. Stored set values never change. `DATA_SCHEMA_VERSION` goes to 2, the app's first schema bump, with a frozen version 1 fixture; no records need converting because absent means the default.
+**Why:** Joel asked how the app handles unilateral and bilateral loading (Dec 3). It didn't: the weight box held whatever he typed, which would skew later totals and charts that mix barbell and dumbbell work. He wants the gym side "clean, crisp, and minimal", so the settings belong to the exercise, not the set, and nothing new is tapped while logging. One-Arm Row (Dumbbell) is preset as one side at a time but not "each", because one dumbbell is already the working side's load. Numbered 36a rather than renumbering tasks 37 to 41. Joel approved writing it up on Dec 3.
+
 ## 2026-12-03: Milestone 5 second review (rest timer)
 
 **Decision:** PASS. Tag `m5`.

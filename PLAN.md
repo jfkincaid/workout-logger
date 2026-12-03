@@ -56,7 +56,7 @@ docs/MANUAL.md walks through each of these in more detail.
 - Each set records weight, reps, RIR (reps in reserve), warm-up or working, its order and timestamps.
 - Every set is saved the moment it is logged. A killed or closed app loses nothing, and the in-progress workout reopens where it was.
 - Last time's numbers show next to each exercise while logging.
-- Built-in library of machine, cable, free weight and bodyweight exercises, plus custom exercises.
+- Built-in library of machine, cable, free weight and bodyweight exercises, plus custom exercises. Each exercise knows whether its weight means each side (one dumbbell) and whether reps count per side, so later totals are right, with nothing extra to tap while logging.
 - Rest timer.
 - Workout history, a calendar view, and editing of past workouts.
 - Export as CSV and JSON. A JSON backup restores everything. Restore replaces all data after a clear confirmation.
@@ -88,7 +88,7 @@ docs/MANUAL.md walks through each of these in more detail.
 5. Rest timer (32, 33)
 6. History and editing past workouts (34, 35)
 7. Calendar (36)
-8. Exercise library and custom exercises (37)
+8. Exercise library and custom exercises (36a, 37)
 9. iPhone polish and version 1.0 (38 to 41)
 
 Details and the task index: docs/milestones.md.

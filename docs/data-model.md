@@ -23,6 +23,8 @@ export type LocalDate = string;   // YYYY-MM-DD in the device time zone
 
 export type WeightUnit = 'lb' | 'kg';
 export type SetKind = 'warmup' | 'working';
+export type WeightMeans = 'total' | 'each';
+export type Sides = 'bilateral' | 'unilateral';
 
 export type Equipment =
   | 'barbell' | 'dumbbell' | 'machine' | 'cable' | 'smith'
@@ -39,6 +41,8 @@ export interface Exercise {
   equipment: Equipment;
   primaryMuscle: Muscle;
   secondaryMuscles: Muscle[];
+  weightMeans?: WeightMeans;    // absent = 'total'; 'each' = one dumbbell, cable stack or machine side (task 36a)
+  sides?: Sides;                // absent = 'bilateral'; 'unilateral' = one side at a time, reps per side (task 36a)
   source: 'builtin' | 'custom';
   builtinKey?: string;          // stable key from exercises.json, e.g. "bench-press-barbell"; builtin only
   archived: boolean;
@@ -115,6 +119,8 @@ export interface PluginMetaRecord { pluginId: string; dataVersion: number; }
 export interface MetaRecord { key: string; value: unknown; }         // e.g. "restoreUndo"
 ```
 
+Each-side weights and one-side reps belong to the exercise, never to a set (task 36a). A set's `weight` and `reps` are stored exactly as typed. Records leave `weightMeans` and `sides` out when they are the defaults (`'total'`, `'bilateral'`), so data saved before task 36a already reads correctly. Built-ins take them from `exercises.json` (seeding keeps them in line; built-ins can't be edited); custom exercises set them in the library (task 37). Anything that needs totals (a later chart, volume) works them out: the load moved per rep is `weight × 2` when `weightMeans` is `'each'`, otherwise `weight`; total reps are `reps × 2` when `sides` is `'unilateral'`, otherwise `reps`; volume is the two multiplied.
+
 Validation limits (enforced in services, not only the UI): weight 0 to 2000, reps 0 to 999, RIR integer 0 to 10 or null, names 1 to 80 characters after trimming.
 
 ### 4.3 Core settings (`core.*` keys, defaults)
@@ -141,6 +147,8 @@ Each entry:
   "primaryMuscle": "chest", "secondaryMuscles": ["triceps", "shoulders"] }
 ```
 
+An entry may also carry `"weightMeans": "each"` and `"sides": "unilateral"`, only when they differ from the defaults. Task 36a sets them (its file lists every named choice and the rules for the rest).
+
 Rules: `key` is lowercase kebab-case and never changes once released. Names use "Movement (Equipment)". About 100 entries. It must include at least these:
 
 - Barbell: Back Squat, Front Squat, Deadlift, Romanian Deadlift, Bench Press, Incline Bench Press, Overhead Press, Bent-Over Row, Hip Thrust, Barbell Curl, Good Morning, Shrug.
@@ -151,7 +159,7 @@ Rules: `key` is lowercase kebab-case and never changes once released. Names use 
 - Bodyweight: Pull-Up, Chin-Up, Push-Up, Dip, Inverted Row, Plank (reps = seconds is not supported; log as reps), Hanging Leg Raise, Back Extension, Crunch.
 - Kettlebell: Swing, Goblet Squat.
 
-### 4.5 Dexie schema, version 1 (`src/storage/dexie/db.ts`)
+### 4.5 Dexie schema (`src/storage/dexie/db.ts`)
 
 Database name: `workout-logger`. All of the owner's GitHub Pages sites share one browser origin, so the name must be specific to this app. Do not use `localStorage` for app data; if anything ever needs it, prefix keys with `workout-logger:`.
 
@@ -168,5 +176,7 @@ db.version(1).stores({
   meta:             'key',
 });
 ```
+
+Version 2 (task 36a) repeats these stores unchanged; it marks the new optional exercise fields and needs no `.upgrade()`, since absent means the default.
 
 `DATA_SCHEMA_VERSION` in `src/core/model/schema.ts` equals the highest Dexie version number. Changing either requires the migration rules in section 6.4.
