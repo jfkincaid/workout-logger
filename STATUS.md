@@ -55,10 +55,18 @@ A passed review adds `mN` here with the date.
 - `m2` (2026-12-01): Milestone 2, first logging screen. PASS WITH FOLLOW-UPS (16a, 18a). Joel makes the tag as a GitHub release ("Milestone 2") on `main` once this review merges.
 - `m3` (2026-12-02): Milestone 3, plugin host and backup. PASS WITH FOLLOW-UPS (23a, 24a). Joel makes the tag as a GitHub release ("Milestone 3") on `main` once this review merges.
 - `m4` (2026-12-02): Milestone 4, routines. PASS WITH FOLLOW-UPS (29b). Joel makes the tag as a GitHub release ("Milestone 4") on `main` once this review merges.
+- `m5` (2026-12-03): Milestone 5, rest timer. Passed on the second review, after follow-ups 33a and 33b. Joel makes the tag as a GitHub release ("Milestone 5") on `main` once this review merges.
 
 ## Review log
 
 Newest first. Each entry: date, review (milestone N or final gate), model used, verdict (PASS, PASS WITH FOLLOW-UPS, CHANGES NEEDED, or for the final gate PASS or FAIL), and up to 5 findings. Full detail goes in docs/HISTORY.md.
+
+- 2026-12-03, Milestone 5 (second review), Opus 5.5, PASS
+  - `npm ci`, `npm run check` (315 tests) and `npm run build` pass; CI and deploy green on 6f1c598; boundary, network, `any`/skip and personal-data greps are clean; no new packages; lint config unchanged; no stored data shape changed.
+  - Fix 33a (PR #56): new `src/core/visibility.ts` turns `platform.onVisibilityChange` into `app.visible` and `app.hidden`, started once in `main.tsx`; the timer remembers a trip away and treats a tick more than 1 s past the end as "ended while away" (no chime). Tests cover a late tick before the visible event, a single 40 s late tick, and an on-time chime after a short trip away.
+  - Fix 33b (PR #57): the workout header is sticky at the top and wraps; the rest bar is a full-width second row inside it (the slot renders a fragment, so the bar is a direct child of the header). Styling only.
+  - iPhone checks pass (Joel, 2026-12-03): after a lock past a 0:30 rest, "Rest ended … ago" shows with no "Rest over" flash; with a rest running, Add exercise is fully visible and the bar stays at the top while scrolling; two beeps with the app open.
+  - The checks that passed in the first review (right time after a force-close, settings note, Task 32's picker and rest order) are unchanged by the fixes.
 
 - 2026-12-03, Milestone 5, Opus 5.5, CHANGES NEEDED
   - `npm ci`, `npm run check` (310 tests) and `npm run build` pass; CI and deploy green on 6ddce2d; boundary, network, `any`/skip and personal-data greps are clean; no new packages; lint config unchanged; no stored data shape changed.

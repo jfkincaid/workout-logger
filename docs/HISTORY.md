@@ -4,6 +4,16 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-03: Milestone 5 second review (rest timer)
+
+**Decision:** PASS. Tag `m5`.
+**What changed since the first review:** fix 33a (PR #56) wires the phone's "shown" and "hidden" signals into the app's `app.visible` and `app.hidden` events and teaches the rest timer that a late tick after the phone wakes means the rest ended while away, so it shows "Rest ended … ago" with no beep. Fix 33b (PR #57) makes the workout's top bar stay at the top as you scroll and puts the rest bar inside it as a second row, so it no longer covers Add exercise.
+**Why:** checks, CI and deploy pass, the new tests cover the exact case that failed on the phone (iOS running the late timer before the "shown" signal), nothing crosses a plugin boundary, and Joel's three iPhone checks now pass.
+**iPhone checks:** pass (Joel, Dec 3): lock past the rest time shows "Rest ended … ago" with no "Rest over" flash; Add exercise stays visible and the bar stays at the top while scrolling; two beeps with the app open.
+**Still noted, not fixed:** in a workout started from a routine, picking "Default" in an exercise's rest menu still gives the routine's rest (see the first review). No MANUAL section depends on milestone 5, so the manual is unchanged.
+**Plan changes:** none.
+**Tag:** `m5`, made by Joel as a GitHub release on `main` after this review merges.
+
 ## 2026-12-03: Milestone 5 review (rest timer)
 
 **Decision:** CHANGES NEEDED (33a, 33b). No `m5` tag yet; milestone 5 is reviewed again after both fixes merge.
