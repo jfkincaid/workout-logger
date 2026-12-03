@@ -68,11 +68,20 @@ describe('starting from a routine in the app', () => {
     const { core, view } = await setup();
     view(<LogScreen />);
     const list = await screen.findByLabelText('Routines');
+    expect(list.classList.contains('routine-list')).toBe(true);
+    for (const li of within(list).getAllByRole('listitem')) {
+      expect(li.classList.contains('routine-list__item')).toBe(true);
+    }
     fireEvent.click(within(list).getByRole('button', { name: 'Start' }));
     const card = await screen.findByLabelText('Bench Press');
     expect(within(card).getByText(/Target 3 × 8 · Set 1 of 3/)).toBeTruthy();
     expect(screen.getByText('Push Day')).toBeTruthy();
     expect(screen.getByLabelText('Row')).toBeTruthy();
+    const header = document.querySelector('header');
+    expect(header?.classList.contains('workout-header')).toBe(true);
+    for (const name of ['Rename workout', 'Finish', 'Workout menu']) {
+      expect(within(header as HTMLElement).getByRole('button', { name })).toBeTruthy();
+    }
     expect((await core.workouts.getActive())?.routineId).not.toBeNull();
   });
 

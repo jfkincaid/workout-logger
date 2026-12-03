@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { Workout } from '../../core/model/types';
-import { Button, Sheet } from '../../ui';
+import { Button, IconButton, Sheet } from '../../ui';
 import { Slot } from '../../plugin-host/Slot';
 
 export interface WorkoutHeaderProps {
@@ -37,9 +37,10 @@ export function WorkoutHeader({
   }, []);
 
   return (
-    <header>
+    <header class="workout-header">
       <button
         type="button"
+        class="workout-header__name"
         aria-label="Rename workout"
         onClick={() => {
           setDraft(workout.name ?? '');
@@ -48,13 +49,13 @@ export function WorkoutHeader({
       >
         {workout.name ?? 'Workout'}
       </button>
-      <span aria-label="Elapsed time">{formatElapsed(now - Date.parse(workout.startedAt))}</span>
+      <span class="workout-header__time" aria-label="Elapsed time">
+        {formatElapsed(now - Date.parse(workout.startedAt))}
+      </span>
       <Button variant="primary" onClick={onFinish}>
         Finish
       </Button>
-      <button type="button" aria-label="Workout menu" onClick={() => setMenuOpen(true)}>
-        ⋯
-      </button>
+      <IconButton icon="more" label="Workout menu" onClick={() => setMenuOpen(true)} />
       <Slot name="workout.header" workoutId={workout.id} />
       <Sheet open={menuOpen} title="Workout" onClose={() => setMenuOpen(false)}>
         <Button

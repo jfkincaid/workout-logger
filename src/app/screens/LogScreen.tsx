@@ -8,7 +8,7 @@ import type {
   WorkoutSet,
 } from '../../core/model/types';
 import { isRoutineDiffEmpty, type RoutineDiff } from '../../core/services/routineService';
-import { Button, confirm, showToast, Stack } from '../../ui';
+import { Button, confirm, showToast } from '../../ui';
 import { ExerciseCard } from '../components/ExerciseCard';
 import { ExercisePicker } from '../components/ExercisePicker';
 import { Slot } from '../../plugin-host/Slot';
@@ -201,17 +201,13 @@ export function LogScreen(): JSX.Element {
           Start empty workout
         </Button>
         {data.routines.length > 0 ? (
-          <ul aria-label="Routines">
+          <ul class="routine-list" aria-label="Routines">
             {data.routines.map((r) => (
-              <li key={r.id}>
-                <Stack row>
-                  <span>{r.name}</span>
-                  <Button
-                    onClick={() => run(() => core.workouts.startWorkout({ routineId: r.id }))}
-                  >
-                    Start
-                  </Button>
-                </Stack>
+              <li key={r.id} class="routine-list__item">
+                <span class="routine-list__name">{r.name}</span>
+                <Button onClick={() => run(() => core.workouts.startWorkout({ routineId: r.id }))}>
+                  Start
+                </Button>
               </li>
             ))}
           </ul>
