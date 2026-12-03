@@ -40,16 +40,16 @@ export function RoutinesScreen() {
       </Button>
       {error && <p role="alert">Could not load routines.</p>}
       {data && data.length === 0 && <p>No routines yet.</p>}
-      <ul aria-label="Routines">
+      <ul class="routine-list" aria-label="Routines">
         {(data ?? []).map((routine) => (
-          <li key={routine.id}>
-            <Stack row>
-              <a href={`#/routines/${routine.id}`}>
-                {routine.name} ({routine.items.length}{' '}
-                {routine.items.length === 1 ? 'exercise' : 'exercises'})
-              </a>
-              <Button onClick={() => void start(routine.id)}>Start</Button>
-            </Stack>
+          <li key={routine.id} class="routine-list__item">
+            <a class="routine-list__open" href={`#/routines/${routine.id}`}>
+              <span class="routine-list__name">{routine.name}</span>
+              <span class="routine-list__meta">
+                {routine.items.length} {routine.items.length === 1 ? 'exercise' : 'exercises'}
+              </span>
+            </a>
+            <Button onClick={() => void start(routine.id)}>Start</Button>
           </li>
         ))}
       </ul>

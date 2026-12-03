@@ -99,7 +99,8 @@ describe('Routines screens', () => {
     const routine = await core.routines.create('Pull Day');
     await core.routines.addItem(routine.id, 'a');
     view(<RoutinesScreen />);
-    await screen.findByText(/Pull Day \(1 exercise\)/);
+    await screen.findByText('Pull Day');
+    expect(screen.getByText('1 exercise')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Start' })).toBeTruthy();
     cleanup();
 
@@ -136,5 +137,29 @@ describe('Routines screens', () => {
     const down = within(items[2]!).getByRole('button', { name: 'Move down' }) as HTMLButtonElement;
     expect(up.disabled).toBe(true);
     expect(down.disabled).toBe(true);
+  });
+
+  it('shows each routine as a box with a link and a separate Start button', async () => {
+    const { core, view } = await setup();
+    const routine = await core.routines.create('Pull Day');
+    await core.routines.addItem(routine.id, 'a');
+    view(<RoutinesScreen />);
+    const list = await screen.findByLabelText('Routines');
+    expect(list.classList.contains('routine-list')).toBe(true);
+    const [item] = within(list).getAllByRole('listitem') as [HTMLElement];
+    expect(item.classList.contains('routine-list__item')).toBe(true);
+    const link = within(item).getByRole('link', { name: /Pull Day/ });
+    expect(link.textContent).toContain('1 exercise');
+    const start = within(item).getByRole('button', { name: 'Start' });
+    expect(link.contains(start)).toBe(false);
+  });
+
+  it('has a styled Back to routines link in the editor', async () => {
+    const { core, view } = await setup();
+    const routine = await core.routines.create('Pull Day');
+    window.location.hash = `#/routines/${routine.id}`;
+    view(<RoutineEditScreen />);
+    const back = await screen.findByRole('link', { name: 'Back to routines' });
+    expect(back.classList.contains('back-link')).toBe(true);
   });
 });

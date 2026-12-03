@@ -46,7 +46,10 @@ export function RoutineEditScreen() {
       <section>
         <h2>Routine</h2>
         <p>This routine was not found.</p>
-        <a href="#/routines">Back to routines</a>
+        <a class="back-link" href="#/routines">
+          <span aria-hidden="true">‹</span>
+          Back to routines
+        </a>
       </section>
     );
   }
@@ -70,7 +73,8 @@ export function RoutineEditScreen() {
   return (
     <section>
       <h2>Routine</h2>
-      <a class="routine-edit__back" href="#/routines">
+      <a class="routine-edit__back back-link" href="#/routines">
+        <span aria-hidden="true">‹</span>
         Back to routines
       </a>
       <Stack>
