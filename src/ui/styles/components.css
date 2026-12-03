@@ -481,10 +481,16 @@
 
 /* Workout header */
 .workout-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   margin-bottom: var(--space-3);
+  padding: var(--space-2) 0;
+  background: var(--color-bg);
 }
 .workout-header__name {
   flex: 1;
