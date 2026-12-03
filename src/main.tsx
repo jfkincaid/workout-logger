@@ -5,6 +5,7 @@ import { version as appVersion } from '../package.json';
 import { createCore } from './core';
 import { createBackupService } from './core/backup/backupService';
 import { seedExercises } from './core/data/seed';
+import { watchVisibility } from './core/visibility';
 import { systemClock } from './core/model/time';
 import { createWebPlatform } from './platform/web/webPlatform';
 import { startPlugins } from './plugin-host/host';
@@ -24,6 +25,7 @@ async function boot(): Promise<void> {
     clock: systemClock,
     onHandlerError: (error, eventName) => console.error(`Handler for ${eventName} failed`, error),
   });
+  watchVisibility(core);
   const backup = createBackupService({
     repository,
     settings: core.settings,

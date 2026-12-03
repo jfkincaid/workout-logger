@@ -183,6 +183,58 @@ describe('RestTimer', () => {
     t.stop();
   });
 
+  it('hidden then visible after the end shows "Rest ended", never "Rest over"', async () => {
+    const s = setup();
+    const t = new RestTimer(s.ctx);
+    await t.start();
+    await s.logSet(30);
+    await vi.advanceTimersByTimeAsync(10_000);
+    s.setVisible(false);
+    await s.emit('app.hidden', { at: new Date().toISOString() });
+    vi.setSystemTime(T0 + 72_000);
+    s.setVisible(true);
+    // iOS runs the late tick before the visibility event.
+    await vi.advanceTimersByTimeAsync(250);
+    expect(t.view().kind).toBe('ended');
+    await s.emit('app.visible', { at: new Date().toISOString() });
+    expect(t.view()).toMatchObject({ kind: 'ended', workoutId: 'w1' });
+    expect(s.platform.playChime).not.toHaveBeenCalled();
+    expect(s.platform.haptic).not.toHaveBeenCalled();
+    t.stop();
+  });
+
+  it('a single late tick shows "Rest ended 0:40 ago" with no chime', async () => {
+    const s = setup();
+    const t = new RestTimer(s.ctx);
+    await t.start();
+    await s.logSet(30);
+    // The phone slept: the clock jumps 70 s, then one tick runs, app visible.
+    vi.setSystemTime(T0 + 70_000);
+    await vi.advanceTimersByTimeAsync(250);
+    const v = t.view();
+    expect(v.kind).toBe('ended');
+    expect(v).toMatchObject({ agoMs: 40_250 });
+    expect(formatClock(40_250)).toBe('0:41');
+    expect(s.platform.playChime).not.toHaveBeenCalled();
+    expect(s.platform.haptic).not.toHaveBeenCalled();
+    t.stop();
+  });
+
+  it('a short trip away that ends before the rest does still chimes on time', async () => {
+    const s = setup();
+    const t = new RestTimer(s.ctx);
+    await t.start();
+    await s.logSet(30);
+    await vi.advanceTimersByTimeAsync(5_000);
+    await s.emit('app.hidden', { at: '' });
+    await vi.advanceTimersByTimeAsync(5_000);
+    await s.emit('app.visible', { at: '' });
+    await vi.advanceTimersByTimeAsync(20_250);
+    expect(s.platform.playChime).toHaveBeenCalledTimes(1);
+    expect(t.view().kind).toBe('over');
+    t.stop();
+  });
+
   it('shows "Rest ended" when the app is reopened after the end', async () => {
     const s = setup();
     s.store.set(STATE_KEY, { endsAt: T0 - 42_000, durationSeconds: 60, workoutId: 'w1' });
