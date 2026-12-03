@@ -2,6 +2,7 @@ import type { JSX } from 'preact';
 import type { RoutineItem } from '../../core/model/types';
 import type { RoutineItemTargets } from '../../core/services/routineService';
 import { Button, IconButton } from '../../ui';
+import { RestTimePicker } from './RestTimePicker';
 
 export interface RoutineItemRowProps {
   item: RoutineItem;
@@ -55,7 +56,14 @@ export function RoutineItemRow({
       <div class="routine-item__fields">
         {field('Sets', item.targetSets, 'targetSets')}
         {field('Reps', item.targetReps, 'targetReps')}
-        {field('Rest (sec)', item.restSeconds, 'restSeconds')}
+        <label class="routine-item__field">
+          <span class="routine-item__label">Rest</span>
+          <RestTimePicker
+            value={item.restSeconds}
+            label={`Rest for ${exerciseName}`}
+            onChange={(seconds) => onTargets({ restSeconds: seconds ?? null })}
+          />
+        </label>
       </div>
       <div class="routine-item__actions">
         <IconButton icon="up" label="Move up" disabled={isFirst} onClick={onMoveUp} />

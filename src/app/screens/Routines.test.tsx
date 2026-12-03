@@ -127,9 +127,10 @@ describe('Routines screens', () => {
       expect(li.classList.contains('routine-item')).toBe(true);
       expect(within(li).getByText('Sets')).toBeTruthy();
       expect(within(li).getByText('Reps')).toBeTruthy();
-      expect(within(li).getByText('Rest (sec)')).toBeTruthy();
+      expect(within(li).getByText('Rest')).toBeTruthy();
+      expect(within(li).getByRole('combobox').textContent).toContain('Default');
       const boxes = within(li).getAllByRole('textbox');
-      expect(boxes).toHaveLength(3);
+      expect(boxes).toHaveLength(2);
       for (const box of boxes) expect(box.getAttribute('inputmode')).toBe('numeric');
       expect(within(li).getByRole('button', { name: 'Remove' })).toBeTruthy();
     }
@@ -137,6 +138,46 @@ describe('Routines screens', () => {
     const down = within(items[2]!).getByRole('button', { name: 'Move down' }) as HTMLButtonElement;
     expect(up.disabled).toBe(true);
     expect(down.disabled).toBe(true);
+  });
+
+  it('sets a routine item rest time from the picker and back to Default', async () => {
+    const { core, view } = await setup();
+    const routine = await core.routines.create('Push Day');
+    await core.routines.addItem(routine.id, 'a');
+    window.location.hash = `#/routines/${routine.id}`;
+    view(<RoutineEditScreen />);
+    const picker = (await screen.findByLabelText(
+      'Rest for Bench Press (Barbell)',
+    )) as HTMLSelectElement;
+    const labels = Array.from(picker.options).map((o) => o.textContent);
+    expect(labels).toEqual([
+      'Default',
+      '0:30',
+      '1:00',
+      '1:30',
+      '2:00',
+      '2:30',
+      '3:00',
+      '3:30',
+      '4:00',
+      '4:30',
+      '5:00',
+    ]);
+    fireEvent.change(picker, { target: { value: '90' } });
+    await waitFor(async () =>
+      expect((await core.routines.get(routine.id))?.items[0]?.restSeconds).toBe(90),
+    );
+    await waitFor(() =>
+      expect(
+        (screen.getByLabelText('Rest for Bench Press (Barbell)') as HTMLSelectElement).value,
+      ).toBe('90'),
+    );
+    fireEvent.change(screen.getByLabelText('Rest for Bench Press (Barbell)'), {
+      target: { value: '' },
+    });
+    await waitFor(async () =>
+      expect((await core.routines.get(routine.id))?.items[0]?.restSeconds).toBeUndefined(),
+    );
   });
 
   it('shows each routine as a box with a link and a separate Start button', async () => {
