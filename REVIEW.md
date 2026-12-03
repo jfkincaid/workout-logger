@@ -98,6 +98,7 @@ What `/review-milestone N` and `/final-gate` check, and how they record it. Revi
 - iPhone: grid fits the width with no sideways scroll.
 
 **M8 Exercise library**
+- Each-side weights and one-side reps (36a): `DATA_SCHEMA_VERSION` is 2 with the frozen `backup-v1.json` fixture and its test; a version 1 backup and a version 1 undo copy still restore; built-in presets match the task file's table (check the list in its pull request); custom exercises set them in the library; the logging screen gains no control, only the label words; workout detail, history and the CSV show them. Update MANUAL section 10's CSV line with the two new columns.
 - Custom exercises create and edit; archive hides from the picker but not from history or routines.
 - Built-ins can be archived, not renamed.
 

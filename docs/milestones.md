@@ -96,11 +96,12 @@ Month calendar of workouts.
 
 ## Milestone 8: Exercise library and custom exercises
 
-Browse the library, create custom exercises, archive.
+Exercises know whether the weight is each side and whether reps are per side; browse the library, create custom exercises, archive.
 
 | Task | Title | Depends on |
 |---|---|---|
-| 37 | [Library screen and custom exercises](tasks/37-library-screen-and-custom-exercises.md) | 14, 23 |
+| 36a | [Each-side weights and one-side reps](tasks/36a-each-side-weights-and-one-side-reps.md) | 12, 13, 17, 24, 26, 34, 35 |
+| 37 | [Library screen and custom exercises](tasks/37-library-screen-and-custom-exercises.md) | 14, 23, 36a |
 
 ## Milestone 9: iPhone polish and version 1.0
 
