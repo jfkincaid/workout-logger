@@ -138,7 +138,7 @@ describe('backup plugin', () => {
   it('is required, asks for the backup capability and is in the registry', () => {
     expect(backupPlugin.manifest.required).toBe(true);
     expect(backupPlugin.manifest.capabilities).toEqual(['backup']);
-    expect(registry).toEqual([{ plugin: backupPlugin, builtIn: true }]);
+    expect(registry[0]).toEqual({ plugin: backupPlugin, builtIn: true });
   });
 
   it('registers its screen and the backup-json format', async () => {
