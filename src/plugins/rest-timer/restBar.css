@@ -1,0 +1,42 @@
+/* Fixed above the tab bar: the workout header is a single row and can't hold a second line. */
+.rest-bar {
+  position: fixed;
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: calc(var(--nav-height) + var(--safe-bottom) + var(--space-2));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.rest-bar__time {
+  flex: 1;
+  font-size: var(--font-size-title);
+  font-variant-numeric: tabular-nums;
+}
+.rest-bar--over {
+  justify-content: center;
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  animation: rest-bar-flash 0.6s ease-in-out infinite alternate;
+}
+@keyframes rest-bar-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rest-bar--over {
+    animation: none;
+  }
+}

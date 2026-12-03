@@ -1,5 +1,6 @@
 import type { Plugin } from '../plugin-api';
 import backup from './backup';
+import restTimer from './rest-timer';
 
 export interface RegistryEntry {
   plugin: Plugin;
@@ -8,4 +9,7 @@ export interface RegistryEntry {
 }
 
 /** Adding a plugin means adding a folder under `src/plugins/` and one line here. */
-export const registry: RegistryEntry[] = [{ plugin: backup, builtIn: true }];
+export const registry: RegistryEntry[] = [
+  { plugin: backup, builtIn: true },
+  { plugin: restTimer, builtIn: true },
+];
