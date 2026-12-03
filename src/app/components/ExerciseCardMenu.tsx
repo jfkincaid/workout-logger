@@ -1,15 +1,19 @@
 import type { JSX } from 'preact';
 import { Button, Sheet, Stack } from '../../ui';
+import { RestTimePicker } from './RestTimePicker';
 
 export interface ExerciseCardMenuProps {
   open: boolean;
   exerciseName: string;
   hasSets: boolean;
+  /** This exercise's own rest override, in seconds; `undefined` means Default. */
+  restSeconds: number | undefined;
   onClose: () => void;
   onSwap: () => void;
   onAddAfter: () => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
+  onRestChange: (seconds: number | undefined) => void;
   onRemove: () => void;
 }
 
@@ -18,11 +22,13 @@ export function ExerciseCardMenu({
   open,
   exerciseName,
   hasSets,
+  restSeconds,
   onClose,
   onSwap,
   onAddAfter,
   onMoveUp,
   onMoveDown,
+  onRestChange,
   onRemove,
 }: ExerciseCardMenuProps): JSX.Element | null {
   return (
@@ -38,6 +44,14 @@ export function ExerciseCardMenu({
         )}
         <Button onClick={onMoveUp}>Move up</Button>
         <Button onClick={onMoveDown}>Move down</Button>
+        <label class="rest-menu">
+          <span class="rest-menu__label">Set rest time</span>
+          <RestTimePicker
+            value={restSeconds}
+            label={`Rest time for ${exerciseName}`}
+            onChange={onRestChange}
+          />
+        </label>
         <Button variant="danger" onClick={onRemove}>
           Remove
         </Button>

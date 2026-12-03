@@ -102,6 +102,8 @@ export function ExerciseCard({
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [picker, setPicker] = useState<'swap' | 'after' | null>(null);
+  // The `item` prop is a snapshot, so keep the rest choice here once it is changed.
+  const [rest, setRest] = useState<number | undefined>(item.restSeconds);
   const [editing, setEditing] = useState<WorkoutSet | null>(null);
 
   const run = (action: () => Promise<unknown>): void => {
@@ -158,6 +160,7 @@ export function ExerciseCard({
         open={menuOpen}
         exerciseName={exercise?.name ?? 'Exercise'}
         hasSets={sets.length > 0}
+        restSeconds={rest}
         onClose={() => setMenuOpen(false)}
         onSwap={() => {
           setMenuOpen(false);
@@ -181,6 +184,13 @@ export function ExerciseCard({
             onChanged?.();
           });
         }}
+        onRestChange={(seconds) =>
+          run(async () => {
+            await core.workouts.setRestSeconds(item.id, seconds);
+            setRest(seconds);
+            onChanged?.();
+          })
+        }
         onRemove={() => {
           setMenuOpen(false);
           run(async () => {

@@ -380,6 +380,28 @@
   font: inherit;
   font-size: max(var(--font-size-body), 16px);
 }
+.rest-picker {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: var(--tap);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  font-size: max(var(--font-size-body), 16px);
+}
+.rest-menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.rest-menu__label {
+  font-size: var(--font-size-small);
+  color: var(--color-muted);
+}
 .routine-item__actions {
   display: flex;
   align-items: center;

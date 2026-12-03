@@ -140,4 +140,26 @@ describe('editing and managing', () => {
       expect(await core.repository.listSets({ workoutExerciseId: first.id })).toHaveLength(0);
     });
   });
+
+  it('sets the rest time from the menu: exercise, then routine item, then default', async () => {
+    const { core, first } = await setup(0);
+    const defaultSeconds = await core.settings.get('defaultRestSeconds');
+    expect(await core.workouts.effectiveRestSeconds(first.id)).toBe(defaultSeconds);
+    click('Exercise menu');
+    const picker = screen.getByLabelText(
+      'Rest time for Bench Press (Barbell)',
+    ) as HTMLSelectElement;
+    expect(picker.value).toBe('');
+    fireEvent.change(picker, { target: { value: '150' } });
+    await waitFor(async () => expect(await core.workouts.effectiveRestSeconds(first.id)).toBe(150));
+    expect(
+      (screen.getByLabelText('Rest time for Bench Press (Barbell)') as HTMLSelectElement).value,
+    ).toBe('150');
+    fireEvent.change(screen.getByLabelText('Rest time for Bench Press (Barbell)'), {
+      target: { value: '' },
+    });
+    await waitFor(async () =>
+      expect(await core.workouts.effectiveRestSeconds(first.id)).toBe(defaultSeconds),
+    );
+  });
 });
