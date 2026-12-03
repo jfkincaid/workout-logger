@@ -72,6 +72,19 @@ export interface WorkoutService {
   finishWorkout(workoutId: Id, opts?: { finishedAt?: IsoDateTime }): Promise<Workout>;
   discardWorkout(workoutId: Id): Promise<void>;
 
+  /**
+   * Changes a finished workout's name, notes or start time. An empty `notes` clears them. A new
+   * `startedAt` moves the finish time by the same amount (the duration stays) and recomputes
+   * `localDate` in the workout's own time zone. It may not be in the future. Emits one
+   * `workout.edited`.
+   */
+  editWorkout(
+    workoutId: Id,
+    changes: { name?: string; notes?: string; startedAt?: IsoDateTime },
+  ): Promise<Workout>;
+  /** Deletes a finished workout with its exercises and sets, then emits `workout.deleted`. */
+  deleteWorkout(workoutId: Id): Promise<void>;
+
   /** Workout exercise override, then routine item override, then `core.defaultRestSeconds`. */
   effectiveRestSeconds(workoutExerciseId: Id): Promise<number>;
 }
@@ -466,6 +479,53 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
         }
         await repo.deleteWorkout(workoutId);
         emit('workout.discarded', { workoutId });
+      });
+    },
+
+    editWorkout(workoutId, changes) {
+      return commit(async (emit) => {
+        const workout = await requireWorkout(workoutId);
+        if (workout.status !== 'finished') {
+          throw new ValidationError('Only a finished workout can be edited here');
+        }
+        const next: Workout = { ...workout, updatedAt: nowIso(clock) };
+        if (changes.name !== undefined) {
+          const clean = normalizeName(changes.name);
+          if (clean === null) throw new ValidationError('Name must be 1 to 80 characters');
+          next.name = clean;
+        }
+        if (changes.notes !== undefined) {
+          if (changes.notes.trim() === '') delete next.notes;
+          else next.notes = changes.notes.trim();
+        }
+        if (changes.startedAt !== undefined) {
+          const t = Date.parse(changes.startedAt);
+          if (Number.isNaN(t)) throw new ValidationError('That start time is not a valid time');
+          if (t > Date.parse(nowIso(clock))) {
+            throw new ValidationError('A workout cannot start in the future');
+          }
+          const startedAt = new Date(t).toISOString();
+          if (workout.finishedAt !== null) {
+            const shift = t - Date.parse(workout.startedAt);
+            next.finishedAt = new Date(Date.parse(workout.finishedAt) + shift).toISOString();
+          }
+          next.startedAt = startedAt;
+          next.localDate = localDateOf(startedAt, workout.timeZone);
+        }
+        await repo.putWorkout(next);
+        emit('workout.edited', { workoutId });
+        return next;
+      });
+    },
+
+    deleteWorkout(workoutId) {
+      return commit(async (emit) => {
+        const workout = await requireWorkout(workoutId);
+        if (workout.status !== 'finished') {
+          throw new ValidationError('Use Discard for a workout that is still in progress');
+        }
+        await repo.deleteWorkout(workoutId);
+        emit('workout.deleted', { workoutId });
       });
     },
 

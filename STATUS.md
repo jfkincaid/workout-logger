@@ -37,7 +37,7 @@ Builders: change only your task's row, inside your pull request. On `main` a row
 | 31 | ["Save changes to this routine?"](docs/tasks/31-save-changes-to-this-routine.md) | 4 | 30 | done | #49 |
 | 32 | [Rest time per exercise in the UI](docs/tasks/32-rest-time-per-exercise-in.md) | 5 | 17, 29 | done | #52 |
 | 33 | [Rest timer plugin](docs/tasks/33-rest-timer-plugin.md) | 5 | 23, 32 | done | #53 |
-| 34 | [Workout detail and editing (core)](docs/tasks/34-workout-detail-and-editing-core.md) | 6 | 17, 21, 23 | todo | |
+| 34 | [Workout detail and editing (core)](docs/tasks/34-workout-detail-and-editing-core.md) | 6 | 17, 21, 23 | done | |
 | 35 | [History plugin](docs/tasks/35-history-plugin.md) | 6 | 21, 23, 34 | todo | |
 | 36 | [Calendar plugin](docs/tasks/36-calendar-plugin.md) | 7 | 21, 23, 34 | todo | |
 | 37 | [Library screen and custom exercises](docs/tasks/37-library-screen-and-custom-exercises.md) | 8 | 14, 23 | todo | |

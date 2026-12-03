@@ -5,6 +5,7 @@ import type { Exercise, Routine } from '../model/types';
 import {
   BuiltinExerciseLocked,
   ActiveWorkoutExists,
+  NotFoundError,
   SwapNotAllowed,
   ValidationError,
 } from './errors';
@@ -24,6 +25,7 @@ function setup() {
     'workout.finished',
     'workout.discarded',
     'workout.edited',
+    'workout.deleted',
     'workoutExercise.added',
     'workoutExercise.removed',
     'workoutExercise.swapped',
@@ -376,5 +378,99 @@ describe('workoutService', () => {
     });
     await svc.logSet(we.id, input);
     expect(seen).toBe(1);
+  });
+});
+
+describe('editing a finished workout', () => {
+  let s: ReturnType<typeof setup>;
+  beforeEach(() => {
+    s = setup();
+  });
+
+  async function finishedWithSet() {
+    const ex = await seedExercise(s);
+    const w = await s.workouts.startWorkout();
+    const we = await s.workouts.addExercise(w.id, ex.id);
+    const set = await s.workouts.logSet(we.id, input);
+    const done = await s.workouts.finishWorkout(w.id);
+    s.log.length = 0;
+    return { w: done, we, set };
+  }
+
+  it("changes a finished workout's set and announces it", async () => {
+    const { w, we, set } = await finishedWithSet();
+    const after = await s.workouts.editSet(we.id, set.id, { weight: 140 });
+    expect(after.weight).toBe(140);
+    expect((await s.repo.listSets({ workoutExerciseId: we.id }))[0]?.weight).toBe(140);
+    expect(s.names()).toContain('workout.edited');
+    expect(s.names()).toContain('set.edited');
+    expect((await s.repo.getWorkout(w.id))?.status).toBe('finished');
+  });
+
+  it('moves the start across a day, recomputes localDate and keeps the duration', async () => {
+    const { w } = await finishedWithSet();
+    expect(w.localDate).toBe('2026-11-30');
+    const duration = Date.parse(w.finishedAt!) - Date.parse(w.startedAt);
+    // 23:30 UTC on Nov 29 is 18:30 in New York, the 29th.
+    const next = await s.workouts.editWorkout(w.id, { startedAt: '2026-11-29T23:30:00.000Z' });
+    expect(next.localDate).toBe('2026-11-29');
+    expect(next.startedAt).toBe('2026-11-29T23:30:00.000Z');
+    expect(Date.parse(next.finishedAt!) - Date.parse(next.startedAt)).toBe(duration);
+    // 03:30 UTC on Nov 30 is still the 29th (22:30) in New York.
+    const later = await s.workouts.editWorkout(w.id, { startedAt: '2026-11-30T03:30:00.000Z' });
+    expect(later.localDate).toBe('2026-11-29');
+    const back = await s.workouts.editWorkout(w.id, { startedAt: '2026-11-30T05:30:00.000Z' });
+    expect(back.localDate).toBe('2026-11-30');
+    expect(s.names().filter((n) => n === 'workout.edited')).toHaveLength(3);
+  });
+
+  it('edits the name and notes, and clears notes when empty', async () => {
+    const { w } = await finishedWithSet();
+    const a = await s.workouts.editWorkout(w.id, { name: '  Leg day ', notes: ' felt good ' });
+    expect(a.name).toBe('Leg day');
+    expect(a.notes).toBe('felt good');
+    const b = await s.workouts.editWorkout(w.id, { notes: '   ' });
+    expect(b.notes).toBeUndefined();
+    await expect(s.workouts.editWorkout(w.id, { name: '  ' })).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+  });
+
+  it('refuses a start in the future, a bad time, or a workout still in progress', async () => {
+    const { w } = await finishedWithSet();
+    await expect(
+      s.workouts.editWorkout(w.id, { startedAt: '2027-01-01T00:00:00.000Z' }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    await expect(s.workouts.editWorkout(w.id, { startedAt: 'nope' })).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    s.log.length = 0;
+    const live = await s.workouts.startWorkout();
+    await expect(s.workouts.editWorkout(live.id, { notes: 'x' })).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    await expect(s.workouts.deleteWorkout(live.id)).rejects.toBeInstanceOf(ValidationError);
+    expect(s.names()).not.toContain('workout.edited');
+  });
+
+  it('deletes a finished workout with its exercises and sets, and announces it', async () => {
+    const { w } = await finishedWithSet();
+    await s.workouts.deleteWorkout(w.id);
+    expect(await s.repo.getWorkout(w.id)).toBeUndefined();
+    expect(s.state.workoutExercises.size).toBe(0);
+    expect(s.state.sets.size).toBe(0);
+    expect(s.log).toEqual([['workout.deleted', { workoutId: w.id }]]);
+    await expect(s.workouts.deleteWorkout(w.id)).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it('adds, moves and removes exercises in a finished workout', async () => {
+    const { w, we } = await finishedWithSet();
+    const b = await seedExercise(s, 'Bench');
+    const added = await s.workouts.addExercise(w.id, b.id);
+    await s.workouts.moveExercise(added.id, 'up');
+    expect((await s.repo.listWorkoutExercises(w.id)).map((r) => r.id)).toEqual([added.id, we.id]);
+    await s.workouts.removeExercise(we.id);
+    expect(await s.repo.listWorkoutExercises(w.id)).toHaveLength(1);
+    expect(s.names()).toContain('workout.edited');
   });
 });
