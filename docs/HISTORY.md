@@ -4,6 +4,15 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-04: Milestone 7 second review (calendar)
+
+**Decision:** CHANGES NEEDED (36c, 36d). No tag yet; milestone 7 is reviewed a third time after both merge.
+**What changed since the first review:** fix 36b gave the calendar its own copies of the date labels and refresh helper, tightened the lint rule so a plugin can't import another plugin's files, and added calendar and clock icons for the Calendar and History tabs.
+**Why:** 36b's code is right and every check passes, and Joel's iPhone shows the month grid fitting the width in light and dark mode. But on the phone both tabs still show the three "more" dots. The tab bar keeps its own short list of allowed icons and turns any other name into the dots; 36b's instructions didn't name that file, so the new icons were drawn but never chosen. A failed iPhone check means changes are needed.
+**Follow-up 36c:** let the tab bar use every icon the app has, taken from one list in the icon file, with a test so a new icon can't be missed again.
+**Follow-up 36d:** some app tests fail at random, about one run in six, with "window is not defined" after a test file ends. It turned CI red twice today. It only affects tests, not the app or Joel's data, but it makes a red CI mean nothing, so it's fixed before the re-review.
+**Plan changes:** none. Reviewer lesson: when a fix adds a new name (an icon, a route, a setting), its row should name every file that checks names against a list.
+
 ## 2026-12-04: Milestone 7 review (calendar)
 
 **Decision:** CHANGES NEEDED (36b). No tag yet; milestone 7 is reviewed again after 36b merges.
