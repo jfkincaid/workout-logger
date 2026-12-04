@@ -1,0 +1,107 @@
+.calendar {
+  touch-action: pan-y;
+}
+.calendar__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+.calendar__title {
+  margin: 0;
+  font-size: var(--font-size-title);
+}
+.calendar__arrow {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  font: inherit;
+  font-size: 1.5rem;
+  color: var(--color-accent-text);
+  background: none;
+  border: 0;
+}
+.calendar__grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  touch-action: pan-y;
+}
+.calendar__week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+.calendar__weekday {
+  text-align: center;
+  font-size: var(--font-size-small);
+  color: var(--color-muted);
+}
+.calendar__day,
+.calendar__blank {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 44px;
+}
+.calendar__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+}
+.calendar__day[data-today='true'] {
+  border-color: var(--color-accent);
+}
+.calendar__day[aria-pressed='true'] {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+.calendar__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: transparent;
+}
+.calendar__day[data-has-workout='true'] .calendar__dot {
+  background: var(--color-accent);
+}
+.calendar__day[aria-pressed='true'] .calendar__dot {
+  background: currentColor;
+}
+.calendar__count,
+.calendar__note,
+.calendar__meta {
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+.calendar__day-list h3 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--font-size-body);
+}
+.calendar__day-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.calendar__day-list li + li {
+  margin-top: var(--space-2);
+}
+.calendar__workout {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-3) var(--space-4);
+  box-sizing: border-box;
+  color: inherit;
+  text-decoration: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
