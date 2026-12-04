@@ -2,6 +2,7 @@ import type { Plugin } from '../plugin-api';
 import backup from './backup';
 import restTimer from './rest-timer';
 import history from './history';
+import calendar from './calendar';
 
 export interface RegistryEntry {
   plugin: Plugin;
@@ -14,4 +15,5 @@ export const registry: RegistryEntry[] = [
   { plugin: backup, builtIn: true },
   { plugin: restTimer, builtIn: true },
   { plugin: history, builtIn: true },
+  { plugin: calendar, builtIn: true },
 ];
