@@ -4,6 +4,16 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-04: Milestone 6 review (history and editing)
+
+**Decision:** PASS WITH FOLLOW-UPS (34a). Tag `m6`.
+**What it built:** a workout detail screen at `#/workout/:id` (task 34) that shows any workout's date, time, duration, notes, exercises and sets, with an Edit mode that reuses the logging card, set sheet and picker to change sets, add, move and remove exercises, rename, add notes, move the start date and time, and delete the workout after a confirm. The workout service gained `editWorkout` and `deleteWorkout`. The built-in History plugin (task 35) adds a History tab with a Workouts view (newest first, grouped by month, with duration, exercise and set counts) and an Exercises view (each exercise with history, its past sessions newest first, 20 at a time).
+**Why:** all checks, CI and deploy pass, both tasks meet their "Done when", nothing crosses a plugin boundary and no stored data shape changed. Edits happen in one transaction and announce `workout.edited` or `workout.deleted` only after they're saved, and moving a workout's start keeps its length and puts it on the right day in its own time zone. The reviewer's own throwaway test on the real Dexie database showed edit, move, rename and delete working end to end, with an archived exercise still shown by name. Joel's iPhone check passed: a changed weight showed up in History, and the Exercises list loaded within a second.
+**Follow-up 34a (from Joel's screenshots):** Back on a workout always goes to the Log tab, even when the workout was opened from History; the Edit or Done button sits right under the date line with no space before the first card; and an exercise with no sets shows as an empty box. All small, and none touch data.
+**Noted, not fixed:** the History Exercises list checks each library exercise for history one at a time, and an exercise with only warm-up sets won't appear there. The milestone 1 note about adding a direct workout-exercise lookup still stands; neither matters at today's data size. Light mode screenshots weren't taken; the History styles use only the app's theme colors. No MANUAL section depends on milestone 6, so the manual is unchanged.
+**Plan changes:** none.
+**Tag:** `m6`, made by Joel as a GitHub release on `main` after this review merges.
+
 ## 2026-12-03: Each-side weights and one-side reps (36a)
 
 **Decision:** Add task 36a in milestone 8, before task 37. Each exercise gets two optional settings: `weightMeans` (`total`, or `each` for one dumbbell, cable stack or machine side) and `sides` (`bilateral`, or `unilateral` for one side at a time with reps per side). Built-ins come preset; custom exercises set them once in the library (task 37). At the gym the only change is the field labels, `Weight (lb each)` and `Reps (each side)`; logged sets and "Last time" keep their plain numbers. Workout detail and history read `50 each × 8` or `50 × 8 each side`. The CSV gains `weight_means` and `sides` columns. Stored set values never change. `DATA_SCHEMA_VERSION` goes to 2, the app's first schema bump, with a frozen version 1 fixture; no records need converting because absent means the default.
