@@ -4,7 +4,7 @@ import { buildSetsCsv, csvField, setsCsvFileName } from './csv';
 
 // Made-up data only.
 const HEADER =
-  'date,workout_start,time_zone,workout_name,exercise,equipment,primary_muscle,exercise_order,set_order,set_kind,weight,weight_unit,reps,rir,completed_at,logged_at,workout_id,exercise_id,set_id';
+  'date,workout_start,time_zone,workout_name,exercise,equipment,primary_muscle,exercise_order,set_order,set_kind,weight,weight_unit,weight_means,sides,reps,rir,completed_at,logged_at,workout_id,exercise_id,set_id';
 
 function detail(
   id: string,
@@ -113,6 +113,19 @@ describe('csvField', () => {
 });
 
 describe('buildSetsCsv', () => {
+  it('writes weight_means and sides, with the defaults spelled out', async () => {
+    const plain = detail('w1', '2026-01-01');
+    const each = detail('w2', '2026-02-02');
+    each.exercises[0]!.exercise = {
+      ...each.exercises[0]!.exercise,
+      weightMeans: 'each',
+      sides: 'unilateral',
+    };
+    const lines = await csvOf([plain, each]);
+    expect(lines[2]).toContain(',100.5,lb,total,bilateral,5,2,');
+    expect(lines[4]).toContain(',100.5,lb,each,unilateral,5,2,');
+  });
+
   it('writes exactly the header from section 6.5', async () => {
     const lines = await csvOf([]);
     expect(lines).toEqual([HEADER]);
@@ -137,8 +150,8 @@ describe('buildSetsCsv', () => {
     expect(text).toContain('"Press, ""Strict""\nSeated"');
     const first = text.split('\r\n')[1]!;
     expect(first.startsWith('2026-01-01,2026-01-01T14:00:00.000Z,America/New_York,,')).toBe(true);
-    expect(first).toContain(',warmup,45,lb,10,,'); // empty rir
-    expect(text.split('\r\n')[2]).toContain(',working,100.5,lb,5,2,');
+    expect(first).toContain(',warmup,45,lb,total,bilateral,10,,'); // empty rir
+    expect(text.split('\r\n')[2]).toContain(',working,100.5,lb,total,bilateral,5,2,');
   });
 
   it('writes the workout name when there is one', async () => {

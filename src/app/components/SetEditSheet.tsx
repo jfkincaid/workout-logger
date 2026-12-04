@@ -2,12 +2,24 @@ import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { WorkoutSet } from '../../core/model/types';
 import type { SetEdit } from '../../core/services/workoutService';
-import { Button, Chip, confirm, NumberField, Sheet, Stack } from '../../ui';
+import {
+  Button,
+  Chip,
+  confirm,
+  NumberField,
+  repsLabel,
+  Sheet,
+  Stack,
+  weightLabel,
+  type LoadingLike,
+} from '../../ui';
 
 export interface SetEditSheetProps {
   /** The set being edited; `null` keeps the sheet closed. */
   set: WorkoutSet | null;
   weightStep: number;
+  /** The exercise's `weightMeans` and `sides`, which only change the label words. */
+  loading?: LoadingLike;
   onSave: (changes: SetEdit) => void;
   onDelete: () => void;
   onClose: () => void;
@@ -19,6 +31,7 @@ const RIR_CHOICES = [0, 1, 2, 3, 4, 5] as const;
 export function SetEditSheet({
   set,
   weightStep,
+  loading,
   onSave,
   onDelete,
   onClose,
@@ -30,6 +43,7 @@ export function SetEditSheet({
       key={set.id}
       set={set}
       weightStep={weightStep}
+      loading={loading}
       onSave={onSave}
       onDelete={onDelete}
       onClose={onClose}
@@ -41,7 +55,14 @@ interface FormProps extends Omit<SetEditSheetProps, 'set'> {
   set: WorkoutSet;
 }
 
-function SetEditForm({ set, weightStep, onSave, onDelete, onClose }: FormProps): JSX.Element {
+function SetEditForm({
+  set,
+  weightStep,
+  loading = {},
+  onSave,
+  onDelete,
+  onClose,
+}: FormProps): JSX.Element {
   const [weight, setWeight] = useState<number | null>(set.weight);
   const [reps, setReps] = useState<number | null>(set.reps);
   const [rir, setRir] = useState<number | null>(set.rir);
@@ -76,7 +97,7 @@ function SetEditForm({ set, weightStep, onSave, onDelete, onClose }: FormProps):
           <div class="set-entry__fields">
             <div class="set-entry__field">
               <span class="set-entry__label" aria-hidden="true">
-                Weight (lb)
+                {weightLabel(loading)}
               </span>
               <NumberField
                 label="Weight"
@@ -88,7 +109,7 @@ function SetEditForm({ set, weightStep, onSave, onDelete, onClose }: FormProps):
             </div>
             <div class="set-entry__field">
               <span class="set-entry__label" aria-hidden="true">
-                Reps
+                {repsLabel(loading)}
               </span>
               <NumberField label="Reps" value={reps} onChange={setReps} inputMode="numeric" />
             </div>

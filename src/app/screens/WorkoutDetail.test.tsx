@@ -146,6 +146,45 @@ describe('workout detail screen', () => {
     expect(screen.getAllByText('185 × 8')).toHaveLength(1);
   });
 
+  it('writes each and each-side sets in words', async () => {
+    const { core } = await setup();
+    const dumbbell = await core.exercises.createCustom({
+      name: 'Row (Dumbbell)',
+      equipment: 'dumbbell',
+      primaryMuscle: 'back',
+      weightMeans: 'each',
+      sides: 'unilateral',
+    });
+    const press = await core.exercises.createCustom({
+      name: 'Press (Dumbbell)',
+      equipment: 'dumbbell',
+      primaryMuscle: 'chest',
+      weightMeans: 'each',
+    });
+    const one = await core.exercises.createCustom({
+      name: 'Row (One)',
+      equipment: 'dumbbell',
+      primaryMuscle: 'back',
+      sides: 'unilateral',
+    });
+    const w = await core.workouts.startWorkout();
+    for (const [ex, weight] of [
+      [dumbbell, 25],
+      [press, 50],
+      [one, 60],
+    ] as const) {
+      const we = await core.workouts.addExercise(w.id, ex.id);
+      await core.workouts.logSet(we.id, { kind: 'working', weight, reps: 8, rir: null });
+    }
+    await core.workouts.finishWorkout(w.id);
+    window.location.hash = `#/workout/${w.id}`;
+    mount(core);
+    await screen.findByText('Row (Dumbbell)');
+    expect(screen.getByText('25 each × 8 each side')).toBeTruthy();
+    expect(screen.getByText('50 each × 8')).toBeTruthy();
+    expect(screen.getByText('60 × 8 each side')).toBeTruthy();
+  });
+
   it('says so when the workout does not exist', async () => {
     const { core } = await setup();
     window.location.hash = '#/workout/nope';

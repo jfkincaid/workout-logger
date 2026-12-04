@@ -4,6 +4,10 @@ export type LocalDate = string; // YYYY-MM-DD in the device time zone
 
 export type WeightUnit = 'lb' | 'kg';
 export type SetKind = 'warmup' | 'working';
+/** What the weight box means: the whole load ('total') or one dumbbell, stack or side ('each'). */
+export type WeightMeans = 'total' | 'each';
+/** Both sides together ('bilateral') or one side at a time ('unilateral', reps per side). */
+export type Sides = 'bilateral' | 'unilateral';
 
 export type Equipment =
   | 'barbell'
@@ -43,6 +47,8 @@ export interface Exercise {
   equipment: Equipment;
   primaryMuscle: Muscle;
   secondaryMuscles: Muscle[];
+  weightMeans?: WeightMeans; // absent = 'total'; 'each' = one dumbbell, stack or side
+  sides?: Sides; // absent = 'bilateral'; 'unilateral' = one side at a time, reps per side
   source: 'builtin' | 'custom';
   builtinKey?: string; // stable key from exercises.json, e.g. "bench-press-barbell"; builtin only
   archived: boolean;

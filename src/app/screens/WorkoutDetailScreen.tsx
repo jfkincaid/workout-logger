@@ -8,7 +8,7 @@ import {
 } from '../../core/model/time';
 import type { WorkoutDetail } from '../../core/services/historyService';
 import { Slot } from '../../plugin-host/Slot';
-import { Button, Stack, confirm, showToast } from '../../ui';
+import { Button, Stack, confirm, setText, showToast } from '../../ui';
 import { ExerciseCard } from '../components/ExerciseCard';
 import { ExercisePicker } from '../components/ExercisePicker';
 import { useCore } from '../coreContext';
@@ -209,9 +209,7 @@ export function WorkoutDetailScreen(): JSX.Element {
                   <li key={s.id} class="set-list__item">
                     <span class="set-list__num">{i + 1}</span>{' '}
                     {s.kind === 'warmup' ? <span class="set-list__kind">W </span> : null}
-                    <span class="set-list__load">
-                      {s.weight} × {s.reps}
-                    </span>
+                    <span class="set-list__load">{setText(s.weight, s.reps, exercise)}</span>
                     {s.rir !== null ? <span class="set-list__rir"> RIR {s.rir}</span> : null}
                   </li>
                 ))}

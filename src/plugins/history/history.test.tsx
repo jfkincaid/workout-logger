@@ -11,6 +11,7 @@ import type {
   WorkoutSet,
   WorkoutSummary,
 } from '../../plugin-api';
+import { setLabel } from './format';
 import { HistoryScreen } from './HistoryScreen';
 import historyPlugin from './index';
 import { registry } from '../registry';
@@ -299,5 +300,25 @@ describe('History plugin', () => {
     fireEvent.click(screen.getByText('Show more'));
     await waitFor(() => expect(document.querySelectorAll('.history__session')).toHaveLength(25));
     expect(screen.queryByText('Show more')).toBeNull();
+  });
+});
+
+describe('setLabel', () => {
+  const w = workout('wx', '2026-12-01', 'Test');
+  const working = makeSet('sx', w, 0, 'working');
+  const warm = makeSet('sy', w, 0, 'warmup');
+
+  it('keeps the plain form, RIR and the W prefix', () => {
+    expect(setLabel(working)).toBe('185 × 8 RIR 2');
+    expect(setLabel(warm)).toBe('W 95 × 10');
+  });
+
+  it('writes each and each-side sets in words', () => {
+    const set = { ...working, weight: 50, rir: null };
+    expect(setLabel(set, { weightMeans: 'each' })).toBe('50 each × 8');
+    expect(setLabel(set, { sides: 'unilateral' })).toBe('50 × 8 each side');
+    expect(setLabel(working, { weightMeans: 'each', sides: 'unilateral' })).toBe(
+      '185 each × 8 each side RIR 2',
+    );
   });
 });

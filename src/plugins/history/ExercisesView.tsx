@@ -106,7 +106,7 @@ function Sessions({
             </a>
             <ol class="history__sets">
               {session.sets.map((set) => (
-                <li key={set.id}>{setLabel(set)}</li>
+                <li key={set.id}>{setLabel(set, exercise)}</li>
               ))}
             </ol>
           </li>

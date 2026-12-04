@@ -141,6 +141,7 @@ export function ExerciseCard({
           // A new last set means new prefill numbers, so start the row afresh.
           key={last?.id ?? 'none'}
           weightStep={data.weightStep}
+          loading={exercise}
           prefill={{
             weight: seed?.weight ?? null,
             reps: seed?.reps ?? null,
@@ -225,6 +226,7 @@ export function ExerciseCard({
       <SetEditSheet
         set={editing}
         weightStep={data?.weightStep ?? 5}
+        loading={exercise}
         onClose={() => setEditing(null)}
         onSave={(changes) => {
           const target = editing;
