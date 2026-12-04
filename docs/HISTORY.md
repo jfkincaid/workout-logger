@@ -4,6 +4,15 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-04: Milestone 7 review (calendar)
+
+**Decision:** CHANGES NEEDED (36b). No tag yet; milestone 7 is reviewed again after 36b merges.
+**What it built:** a built-in Calendar plugin (task 36) with a Calendar tab: a month grid that starts the week on Sunday or Monday as Settings says, today outlined, a dot on each day with a finished workout, month arrows and a sideways swipe, "N workouts this month" under the grid, and a tap on a day that lists its workouts and links each to its detail.
+**Why:** the calendar works. All checks, CI and deploy pass, its tests cover both week starts, leap Februaries, a day with two workouts and refreshing after a workout is finished, edited, deleted or restored, and the reviewer's own throwaway test checked every month from 1990 to 2100 under both week starts. But the calendar borrows two of the History plugin's files (its date labels and its refresh hook). The plan says a plugin may use only the plugin API, the shared UI kit and its own folder, so that changing or turning off one plugin can never break another. The review guide counts a plugin boundary break as CHANGES NEEDED, however small the fix. The lint rule that should have caught it only blocks imports that leave the plugins folder, not ones that reach into a sibling plugin.
+**Follow-up 36b:** give the calendar its own copies of the two helpers, tighten the lint rule so a plugin can't import another plugin's files, and, while there, give the Calendar and History tabs their own icons (both reuse the Log icon today). No behavior or data changes.
+**Noted, not fixed:** the range since `m6` also holds fix 34a and task 36a. 34a's new delete capability asks for confirmation in the core and has its CHANGELOG line; 36a belongs to milestone 8 and is reviewed there. The iPhone check (the grid fits the width) waits for the re-review. No MANUAL section depends on milestone 7, so the manual is unchanged.
+**Plan changes:** none.
+
 ## 2026-12-04: Swipe to delete in History (added to fix 34a)
 
 **Decision:** fix 34a now also lets Joel swipe a workout left in History's Workouts list and tap a red Delete button. Edit, then Delete workout stays. To keep plugins from writing core records, the History plugin gets a new built-in-only capability, `deleteWorkout`, whose one method `ctx.workouts.requestDelete(id)` asks the core. The core shows its own "Delete this workout?" confirmation and deletes through the workout service. It's an added optional field, so the plugin API stays version 1. 34a now has its own task file.
