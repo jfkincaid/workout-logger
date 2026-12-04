@@ -27,7 +27,7 @@ export interface PluginManifest {
   capabilities?: Capability[]; // privileged features; granted only to plugins listed as builtIn in the registry
 }
 
-export type Capability = 'backup';
+export type Capability = 'backup' | 'deleteWorkout';
 
 export interface Plugin {
   manifest: PluginManifest;
@@ -51,6 +51,14 @@ export interface PluginContext {
   readonly log: { info(msg: string, data?: unknown): void; warn(msg: string, data?: unknown): void; error(msg: string, data?: unknown): void };
   /** Present only when the plugin declared and was granted the 'backup' capability. */
   readonly backup?: BackupApi;
+  /** Present only when the plugin declared and was granted the 'deleteWorkout' capability. */
+  readonly workouts?: WorkoutsApi;
+}
+
+/** Granted with the 'deleteWorkout' capability (fix 34a). The core confirms and deletes; the plugin only asks. */
+export interface WorkoutsApi {
+  /** Shows the core's "Delete this workout?" confirmation; on yes deletes it (emits workout.deleted) and resolves true. False on Cancel or failure. */
+  requestDelete(workoutId: Id): Promise<boolean>;
 }
 
 // ---------- UI ----------
@@ -270,7 +278,7 @@ Disabling a plugin in Settings takes effect after the app reloads (the screen sa
 
 ### 5.5 What plugins cannot do
 
-- Write core records (exercises, routines, workouts, sets). They read through `history` only.
+- Write core records (exercises, routines, workouts, sets). They read through `history` only. One exception: a built-in plugin granted `'deleteWorkout'` may *ask* the core to delete a finished workout with `ctx.workouts.requestDelete`; the core shows its own confirmation and does the delete.
 - Import core, storage, app, host or other plugin code (lint enforces it).
 - Emit core events.
 - Make network requests. Lint bans `fetch`, `XMLHttpRequest`, `WebSocket` and `EventSource` in `src/plugins/`.
