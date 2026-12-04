@@ -46,6 +46,11 @@ export default tseslint.config(
               ['../../*', '!../../plugin-api', '!../../plugin-api/**', '!../../ui', '!../../ui/**'],
               'A plugin must not import another plugin or anything outside plugin-api and ui.',
             ),
+            {
+              regex: '^\\.\\./(?!\\.\\./|registry$|plugin-api(/|$)|ui(/|$))',
+              message:
+                'A plugin must not import another plugin: its own files start with ./ (section 3.3).',
+            },
           ],
         },
       ],

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import type { DaySummary, LocalDate, ScreenProps, WorkoutSummary } from '../../plugin-api';
-import { dayLabel, monthLabel } from '../history/format';
-import { useRefresh } from '../history/useRefresh';
+import { dayLabel, monthLabel } from './format';
+import { useRefresh } from './useRefresh';
 import {
   addMonths,
   localDateOf,

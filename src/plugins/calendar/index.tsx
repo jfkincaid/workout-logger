@@ -15,7 +15,7 @@ const calendarPlugin: Plugin = {
     ctx.ui.registerNavTab({
       id: 'calendar',
       label: 'Calendar',
-      icon: 'log',
+      icon: 'calendar',
       screenId: 'month',
       order: 30,
     });
