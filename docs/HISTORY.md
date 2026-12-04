@@ -4,6 +4,11 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-04: Swipe to delete in History (added to fix 34a)
+
+**Decision:** fix 34a now also lets Joel swipe a workout left in History's Workouts list and tap a red Delete button. Edit, then Delete workout stays. To keep plugins from writing core records, the History plugin gets a new built-in-only capability, `deleteWorkout`, whose one method `ctx.workouts.requestDelete(id)` asks the core. The core shows its own "Delete this workout?" confirmation and deletes through the workout service. It's an added optional field, so the plugin API stays version 1. 34a now has its own task file.
+**Why:** Joel found deleting slow (open, Edit, scroll to the bottom) and asked for a swipe or long press. A left swipe is how iPhone Mail and Messages delete, so it needs no explaining. A long press is easy to miss, and Safari uses it for its own link menu. Joel chose the swipe and asked for it in 34a (Dec 4). A capability like `backup` was used, not a plain plugin write, so the rule that plugins only read core data still holds and a plugin can't delete without the user's yes.
+
 ## 2026-12-04: Milestone 6 review (history and editing)
 
 **Decision:** PASS WITH FOLLOW-UPS (34a). Tag `m6`.
