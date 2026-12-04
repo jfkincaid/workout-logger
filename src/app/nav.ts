@@ -1,6 +1,6 @@
 import type { NavTabDef } from '../plugin-api';
 import type { Registered } from '../plugin-host/extensionPoints';
-import type { IconName } from '../ui';
+import { ICON_NAMES, type IconName } from '../ui';
 
 export interface NavTab {
   id: string;
@@ -20,8 +20,6 @@ export const CORE_TABS: readonly NavTab[] = [
 /** The bottom bar never shows more than this many tabs, More included. */
 export const MAX_TABS = 5;
 
-const ICONS: readonly IconName[] = ['log', 'routines', 'more', 'plus', 'minus', 'close', 'check'];
-
 // Core tabs plus any plugin tabs, sorted by order (ties keep their given order).
 export function buildTabs(pluginTabs: readonly NavTab[] = []): NavTab[] {
   return [...CORE_TABS, ...pluginTabs].sort((a, b) => a.order - b.order);
@@ -33,7 +31,7 @@ export function pluginScreenPath(pluginId: string, screenId: string): string {
 
 /** A plugin's tab as a bar tab. An unknown icon name falls back to the "more" dots. */
 export function toNavTab({ pluginId, def }: Registered<NavTabDef>): NavTab {
-  const icon = ICONS.find((name) => name === def.icon) ?? 'more';
+  const icon = ICON_NAMES.find((name) => name === def.icon) ?? 'more';
   return {
     id: `${pluginId}:${def.id}`,
     label: def.label,

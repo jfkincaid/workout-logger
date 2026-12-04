@@ -27,6 +27,9 @@ const PATHS: Record<IconName, string> = {
   history: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
 };
 
+/** Every icon name, taken from PATHS so a new icon is listed automatically. */
+export const ICON_NAMES = Object.keys(PATHS) as IconName[];
+
 export interface IconProps {
   name: IconName;
   size?: number;
