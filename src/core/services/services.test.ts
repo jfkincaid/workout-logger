@@ -128,6 +128,69 @@ describe('exerciseService', () => {
     expect(edited.name).toBe('Front Squat');
     expect(s.names()).toEqual(['exercise.changed']);
   });
+
+  it('stores each and unilateral, and drops the keys when the defaults are passed', async () => {
+    const ex = await s.exercises.createCustom({
+      name: 'Plate Press',
+      equipment: 'machine',
+      primaryMuscle: 'chest',
+      weightMeans: 'each',
+      sides: 'unilateral',
+    });
+    expect(ex.weightMeans).toBe('each');
+    expect(ex.sides).toBe('unilateral');
+    const plain = await s.exercises.createCustom({
+      name: 'Plain',
+      equipment: 'machine',
+      primaryMuscle: 'chest',
+      weightMeans: 'total',
+      sides: 'bilateral',
+    });
+    expect('weightMeans' in plain).toBe(false);
+    expect('sides' in plain).toBe(false);
+    const edited = await s.exercises.editCustom(ex.id, { weightMeans: 'total' });
+    expect('weightMeans' in edited).toBe(false);
+    expect(edited.sides).toBe('unilateral');
+    const cleared = await s.exercises.editCustom(ex.id, { sides: 'bilateral' });
+    expect('sides' in cleared).toBe(false);
+    const again = await s.exercises.editCustom(ex.id, { weightMeans: 'each', sides: 'unilateral' });
+    expect(again).toMatchObject({ weightMeans: 'each', sides: 'unilateral' });
+  });
+
+  it('rejects any other weightMeans or sides value', async () => {
+    const base = { name: 'Bad', equipment: 'cable' as const, primaryMuscle: 'chest' as const };
+    await expect(
+      s.exercises.createCustom({ ...base, weightMeans: 'both' as never }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    await expect(
+      s.exercises.createCustom({ ...base, sides: 'left' as never }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    const ex = await seedExercise(s);
+    await expect(
+      s.exercises.editCustom(ex.id, { weightMeans: 'x' as never }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    await expect(s.exercises.editCustom(ex.id, { sides: 'x' as never })).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+  });
+
+  it('still refuses to edit loading on a built-in', async () => {
+    await s.repo.putExercise({
+      id: 'b2',
+      name: 'Curl (Dumbbell)',
+      equipment: 'dumbbell',
+      primaryMuscle: 'biceps',
+      secondaryMuscles: [],
+      source: 'builtin',
+      builtinKey: 'curl-dumbbell',
+      archived: false,
+      createdAt: TIME.toISOString(),
+      updatedAt: TIME.toISOString(),
+    });
+    await expect(s.exercises.editCustom('b2', { weightMeans: 'each' })).rejects.toBeInstanceOf(
+      BuiltinExerciseLocked,
+    );
+  });
 });
 
 describe('workoutService', () => {

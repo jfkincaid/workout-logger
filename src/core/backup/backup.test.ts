@@ -6,6 +6,7 @@ import { createMemoryBackupRepo } from './__fixtures__/memoryBackupRepo';
 import { makeFixture } from './__fixtures__/makeFixture';
 import { createBackupService } from './backupService';
 import { RestoreError } from './errors';
+import v1File from './__fixtures__/backup-v1.json';
 import { migrateBackup } from './migrate';
 import { parseBackup } from './restore';
 
@@ -113,6 +114,11 @@ describe('refusing bad files', () => {
     );
   });
 
+  it('schema version 3 is refused', async () => {
+    const text = await backupText((f) => (f.schemaVersion = 3));
+    expect(await refusal(text)).toContain('newer version');
+  });
+
   it('data that fails the schema is refused', async () => {
     const text = await backupText((f) => {
       (f.data as { sets: { reps: number }[] }).sets[0]!.reps = -3;
@@ -156,7 +162,7 @@ describe('preview, restore and undo', () => {
     expect(preview.counts).toEqual({ exercises: 4, routines: 2, workouts: 11, sets: 31 });
     expect(preview.currentCounts).toEqual({ exercises: 4, routines: 2, workouts: 1, sets: 0 });
     expect(preview.hasInProgressWorkout).toBe(true);
-    expect(preview.schemaVersion).toBe(1);
+    expect(preview.schemaVersion).toBe(2);
   });
 
   it('preview changes nothing', async () => {
@@ -225,5 +231,48 @@ describe('migration chain', () => {
     expect(() =>
       migrateBackup({ schemaVersion: 1 }, 2, { 1: (f) => ({ ...f, schemaVersion: 5 }) }),
     ).toThrow();
+  });
+});
+
+describe('schema version 1 files and undo copies', () => {
+  const v1 = () => JSON.parse(JSON.stringify(v1File)) as typeof v1File;
+
+  it('the frozen version 1 backup restores into version 2 with every record unchanged', async () => {
+    expect(v1File.schemaVersion).toBe(1);
+    const { service, mem } = setup(createEmpty());
+    await service.restore(fileOf(JSON.stringify(v1File)));
+    const after = await mem.repo.exportAll();
+    expect(after).toEqual(v1File.data);
+    const out = await service.createBackupBlob();
+    expect((JSON.parse(await textOf(out.blob)) as { schemaVersion: number }).schemaVersion).toBe(2);
+  });
+
+  it('migrates a version 1 file by changing only schemaVersion', () => {
+    const out = migrateBackup(v1());
+    expect(out).toEqual({ ...v1(), schemaVersion: 2 });
+  });
+
+  it('undo works with an undo copy saved at version 1', async () => {
+    const { service, mem } = setup(createEmpty());
+    await mem.repo.setMeta('restoreUndo', {
+      savedAt: '2026-06-01T00:00:00.000Z',
+      schemaVersion: 1,
+      data: v1().data,
+    });
+    await service.undoRestore();
+    expect(await mem.repo.exportAll()).toEqual(v1File.data);
+    expect(await service.canUndoRestore()).toBe(false);
+  });
+
+  it('undo refuses a copy from a newer version and changes nothing', async () => {
+    const start = createEmpty();
+    const { service, mem } = setup(start);
+    await mem.repo.setMeta('restoreUndo', {
+      savedAt: '2026-06-01T00:00:00.000Z',
+      schemaVersion: 3,
+      data: v1().data,
+    });
+    await expect(service.undoRestore()).rejects.toBeInstanceOf(RestoreError);
+    expect(await mem.repo.exportAll()).toEqual(start);
   });
 });

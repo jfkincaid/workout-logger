@@ -4,3 +4,4 @@ Every change to `src/plugin-api/index.ts` gets a dated line here, breaking or no
 
 - 2026-12-02: API version 1. First version of the plugin API types: manifest, plugin and context, UI, events, history, exports, settings, plugin storage, platform and the privileged backup API.
 - 2026-12-04: Added the `deleteWorkout` capability and `ctx.workouts.requestDelete` (not breaking; API version stays 1).
+- 2026-12-04: `Exercise` gains optional `weightMeans` and `sides` (not breaking; API version stays 1).

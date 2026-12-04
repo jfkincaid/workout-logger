@@ -115,6 +115,63 @@ const REQUIRED: Record<string, string[]> = {
   kettlebell: ['Swing', 'Goblet Squat'],
 };
 
+const PRESETS: Record<string, { weightMeans?: string; sides?: string }> = {
+  'Bench Press (Dumbbell)': { weightMeans: 'each' },
+  'Incline Bench Press (Dumbbell)': { weightMeans: 'each' },
+  'Shoulder Press (Dumbbell)': { weightMeans: 'each' },
+  'Lateral Raise (Dumbbell)': { weightMeans: 'each' },
+  'Rear Delt Fly (Dumbbell)': { weightMeans: 'each' },
+  'Curl (Dumbbell)': { weightMeans: 'each' },
+  'Hammer Curl (Dumbbell)': { weightMeans: 'each' },
+  'Romanian Deadlift (Dumbbell)': { weightMeans: 'each' },
+  'Fly (Dumbbell)': { weightMeans: 'each' },
+  'Shrug (Dumbbell)': { weightMeans: 'each' },
+  'One-Arm Row (Dumbbell)': { sides: 'unilateral' },
+  'Bulgarian Split Squat (Dumbbell)': { weightMeans: 'each', sides: 'unilateral' },
+  'Lunge (Dumbbell)': { weightMeans: 'each', sides: 'unilateral' },
+  'Overhead Triceps Extension (Dumbbell)': {},
+  'Goblet Squat (Dumbbell)': {},
+  'Crossover (Cable)': { weightMeans: 'each' },
+  'Lateral Raise (Cable)': { sides: 'unilateral' },
+  'Woodchopper (Cable)': { sides: 'unilateral' },
+  'Glute Kickback (Machine)': { sides: 'unilateral' },
+};
+
+describe('built-in loading presets', () => {
+  it('gives every named entry exactly the listed values', () => {
+    for (const [name, want] of Object.entries(PRESETS)) {
+      const entry = builtinExercises.find((e) => e.name === name);
+      expect(entry, `missing ${name}`).toBeDefined();
+      const got: Record<string, unknown> = {};
+      if (entry!.weightMeans !== undefined) got.weightMeans = entry!.weightMeans;
+      if (entry!.sides !== undefined) got.sides = entry!.sides;
+      expect(got, name).toEqual(want);
+      expect('weightMeans' in entry! && entry!.weightMeans === undefined).toBe(false);
+    }
+  });
+
+  it('makes One-Arm, Split Squat and Lunge entries unilateral', () => {
+    for (const e of builtinExercises) {
+      if (/One-Arm|Split Squat|Lunge/.test(e.name)) expect(e.sides, e.name).toBe('unilateral');
+    }
+  });
+
+  it('never marks barbell, smith or bodyweight entries as each', () => {
+    for (const e of builtinExercises) {
+      if (['barbell', 'smith', 'bodyweight'].includes(e.equipment)) {
+        expect(e.weightMeans, e.name).toBeUndefined();
+      }
+    }
+  });
+
+  it('uses only the two allowed values', () => {
+    for (const e of builtinExercises) {
+      if (e.weightMeans !== undefined) expect(e.weightMeans).toBe('each');
+      if (e.sides !== undefined) expect(e.sides).toBe('unilateral');
+    }
+  });
+});
+
 describe('built-in exercise list', () => {
   it('has about 100 entries', () => {
     expect(builtinExercises.length).toBeGreaterThanOrEqual(95);

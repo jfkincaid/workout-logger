@@ -52,6 +52,8 @@ const exerciseSchema = z.object({
   equipment,
   primaryMuscle: muscle,
   secondaryMuscles: z.array(muscle),
+  weightMeans: z.enum(['total', 'each']).optional(),
+  sides: z.enum(['bilateral', 'unilateral']).optional(),
   source: z.enum(['builtin', 'custom']),
   builtinKey: z.string().optional(),
   archived: z.boolean(),

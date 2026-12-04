@@ -109,7 +109,8 @@
     "name": "Lunge (Barbell)",
     "equipment": "barbell",
     "primaryMuscle": "quads",
-    "secondaryMuscles": ["glutes", "hamstrings"]
+    "secondaryMuscles": ["glutes", "hamstrings"],
+    "sides": "unilateral"
   },
   {
     "key": "skull-crusher-barbell",
@@ -137,70 +138,80 @@
     "name": "Bench Press (Dumbbell)",
     "equipment": "dumbbell",
     "primaryMuscle": "chest",
-    "secondaryMuscles": ["triceps", "shoulders"]
+    "secondaryMuscles": ["triceps", "shoulders"],
+    "weightMeans": "each"
   },
   {
     "key": "incline-bench-press-dumbbell",
     "name": "Incline Bench Press (Dumbbell)",
     "equipment": "dumbbell",
     "primaryMuscle": "chest",
-    "secondaryMuscles": ["shoulders", "triceps"]
+    "secondaryMuscles": ["shoulders", "triceps"],
+    "weightMeans": "each"
   },
   {
     "key": "shoulder-press-dumbbell",
     "name": "Shoulder Press (Dumbbell)",
     "equipment": "dumbbell",
     "primaryMuscle": "shoulders",
-    "secondaryMuscles": ["triceps"]
+    "secondaryMuscles": ["triceps"],
+    "weightMeans": "each"
   },
   {
     "key": "lateral-raise-dumbbell",
     "name": "Lateral Raise (Dumbbell)",
     "equipment": "dumbbell",
     "primaryMuscle": "shoulders",
-    "secondaryMuscles": []
+    "secondaryMuscles": [],
+    "weightMeans": "each"
   },
   {
     "key": "front-raise-dumbbell",
     "name": "Front Raise (Dumbbell)",
     "equipment": "dumbbell",
     "primaryMuscle": "shoulders",
-    "secondaryMuscles": []
+    "secondaryMuscles": [],
+    "weightMeans": "each"
   },
   {
     "key": "rear-delt-fly-dumbbell",
     "name": "Rear Delt Fly (Dumbbell)",
     "equipment": "dumbbell",
     "primaryMuscle": "shoulders",
-    "secondaryMuscles": ["back", "traps"]
+    "secondaryMuscles": ["back", "traps"],
+    "weightMeans": "each"
   },
   {
     "key": "one-arm-row-dumbbell",
     "name": "One-Arm Row (Dumbbell)",
     "equipment": "dumbbell",
     "primaryMuscle": "lats",
-    "secondaryMuscles": ["back", "biceps"]
+    "secondaryMuscles": ["back", "biceps"],
+    "sides": "unilateral"
   },
   {
     "key": "curl-dumbbell",
     "name": "Curl (Dumbbell)",
     "equipment": "dumbbell",
     "primaryMuscle": "biceps",
-    "secondaryMuscles": ["forearms"]
+    "secondaryMuscles": ["forearms"],
+    "weightMeans": "each"
   },
   {
     "key": "hammer-curl-dumbbell",
     "name": "Hammer Curl (Dumbbell)",
     "equipment": "dumbbell",
     "primaryMuscle": "biceps",
-    "secondaryMuscles": ["forearms"]
+    "secondaryMuscles": ["forearms"],
+    "weightMeans": "each"
   },
   {
     "key": "incline-curl-dumbbell",
     "name": "Incline Curl (Dumbbell)",
     "equipment": "dumbbell",
     "primaryMuscle": "biceps",
-    "secondaryMuscles": []
+    "secondaryMuscles": [],
+    "weightMeans": "each"
   },
   {
     "key": "overhead-triceps-extension-dumbbell",
@@ -221,56 +232,67 @@
     "name": "Bulgarian Split Squat (Dumbbell)",
     "equipment": "dumbbell",
     "primaryMuscle": "quads",
-    "secondaryMuscles": ["glutes", "hamstrings"]
+    "secondaryMuscles": ["glutes", "hamstrings"],
+    "weightMeans": "each",
+    "sides": "unilateral"
   },
   {
     "key": "lunge-dumbbell",
     "name": "Lunge (Dumbbell)",
     "equipment": "dumbbell",
     "primaryMuscle": "quads",
-    "secondaryMuscles": ["glutes", "hamstrings"]
+    "secondaryMuscles": ["glutes", "hamstrings"],
+    "weightMeans": "each",
+    "sides": "unilateral"
   },
   {
     "key": "romanian-deadlift-dumbbell",
     "name": "Romanian Deadlift (Dumbbell)",
     "equipment": "dumbbell",
     "primaryMuscle": "hamstrings",
-    "secondaryMuscles": ["glutes", "lower_back"]
+    "secondaryMuscles": ["glutes", "lower_back"],
+    "weightMeans": "each"
   },
   {
     "key": "fly-dumbbell",
     "name": "Fly (Dumbbell)",
     "equipment": "dumbbell",
     "primaryMuscle": "chest",
-    "secondaryMuscles": ["shoulders"]
+    "secondaryMuscles": ["shoulders"],
+    "weightMeans": "each"
   },
   {
     "key": "shrug-dumbbell",
     "name": "Shrug (Dumbbell)",
     "equipment": "dumbbell",
     "primaryMuscle": "traps",
-    "secondaryMuscles": ["forearms"]
+    "secondaryMuscles": ["forearms"],
+    "weightMeans": "each"
   },
   {
     "key": "step-up-dumbbell",
     "name": "Step-Up (Dumbbell)",
     "equipment": "dumbbell",
     "primaryMuscle": "quads",
-    "secondaryMuscles": ["glutes"]
+    "secondaryMuscles": ["glutes"],
+    "weightMeans": "each",
+    "sides": "unilateral"
   },
   {
     "key": "hip-thrust-dumbbell",
     "name": "Hip Thrust (Dumbbell)",
     "equipment": "dumbbell",
     "primaryMuscle": "glutes",
-    "secondaryMuscles": ["hamstrings"]
+    "secondaryMuscles": ["hamstrings"],
+    "weightMeans": "each"
   },
   {
     "key": "wrist-curl-dumbbell",
     "name": "Wrist Curl (Dumbbell)",
     "equipment": "dumbbell",
     "primaryMuscle": "forearms",
-    "secondaryMuscles": []
+    "secondaryMuscles": [],
+    "weightMeans": "each"
   },
   {
     "key": "leg-press-machine",
@@ -410,7 +432,8 @@
     "name": "Glute Kickback (Machine)",
     "equipment": "machine",
     "primaryMuscle": "glutes",
-    "secondaryMuscles": ["hamstrings"]
+    "secondaryMuscles": ["hamstrings"],
+    "sides": "unilateral"
   },
   {
     "key": "rear-delt-fly-machine",
@@ -480,21 +503,24 @@
     "name": "Crossover (Cable)",
     "equipment": "cable",
     "primaryMuscle": "chest",
-    "secondaryMuscles": ["shoulders"]
+    "secondaryMuscles": ["shoulders"],
+    "weightMeans": "each"
   },
   {
     "key": "lateral-raise-cable",
     "name": "Lateral Raise (Cable)",
     "equipment": "cable",
     "primaryMuscle": "shoulders",
-    "secondaryMuscles": []
+    "secondaryMuscles": [],
+    "sides": "unilateral"
   },
   {
     "key": "woodchopper-cable",
     "name": "Woodchopper (Cable)",
     "equipment": "cable",
     "primaryMuscle": "obliques",
-    "secondaryMuscles": ["abs", "shoulders"]
+    "secondaryMuscles": ["abs", "shoulders"],
+    "sides": "unilateral"
   },
   {
     "key": "crunch-cable",
@@ -634,7 +660,8 @@
     "name": "Lunge (Bodyweight)",
     "equipment": "bodyweight",
     "primaryMuscle": "quads",
-    "secondaryMuscles": ["glutes", "hamstrings"]
+    "secondaryMuscles": ["glutes", "hamstrings"],
+    "sides": "unilateral"
   },
   {
     "key": "glute-bridge-bodyweight",

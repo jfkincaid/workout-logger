@@ -1,4 +1,5 @@
 import type { LocalDate, WorkoutSet } from '../../plugin-api';
+import { setText, type LoadingLike } from '../../ui';
 
 /** "2026-11" from a local date, used to group workouts by month. */
 export const monthKey = (date: LocalDate): string => date.slice(0, 7);
@@ -32,8 +33,8 @@ export function durationLabel(seconds: number | null): string {
 }
 
 /** "185 × 8 RIR 2"; warm-ups are marked with a leading "W". */
-export function setLabel(set: Readonly<WorkoutSet>): string {
-  const body = `${set.weight} × ${set.reps}${set.rir === null ? '' : ` RIR ${set.rir}`}`;
+export function setLabel(set: Readonly<WorkoutSet>, exercise: LoadingLike = {}): string {
+  const body = `${setText(set.weight, set.reps, exercise)}${set.rir === null ? '' : ` RIR ${set.rir}`}`;
   return set.kind === 'warmup' ? `W ${body}` : body;
 }
 

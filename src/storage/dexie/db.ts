@@ -39,5 +39,17 @@ export class WorkoutLoggerDb extends Dexie {
       pluginMeta: 'pluginId',
       meta: 'key',
     });
+    // Version 2 adds optional exercise fields only: absent already means the defaults, so no upgrade step.
+    this.version(2).stores({
+      exercises: 'id, &builtinKey, name, archived',
+      routines: 'id, name, archived',
+      workouts: 'id, status, localDate, startedAt',
+      workoutExercises: 'id, workoutId, exerciseId, [workoutId+order]',
+      sets: 'id, workoutId, workoutExerciseId, exerciseId, completedAt, [exerciseId+completedAt]',
+      settings: 'key',
+      pluginData: '[pluginId+key], pluginId',
+      pluginMeta: 'pluginId',
+      meta: 'key',
+    });
   }
 }

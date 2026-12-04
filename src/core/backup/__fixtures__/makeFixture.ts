@@ -5,7 +5,7 @@ const T0 = Date.parse('2026-03-02T17:00:00.000Z');
 const iso = (ms: number): string => new Date(ms).toISOString();
 
 /**
- * Made-up data only: 4 exercises (one archived, one custom), 2 routines, 10 finished workouts and one
+ * Made-up data only: 4 exercises (one archived, one custom set to each side and one side at a time), 2 routines, 10 finished workouts and one
  * in-progress workout, a kg set, every optional field (notes, restSeconds) used once, plugin data.
  */
 export function makeFixture(): DataSnapshot {
@@ -20,7 +20,9 @@ export function makeFixture(): DataSnapshot {
     equipment: equipment as Exercise['equipment'],
     primaryMuscle: primaryMuscle as Exercise['primaryMuscle'],
     secondaryMuscles: source === 'custom' ? ['forearms'] : [],
-    ...(id === 'ex-custom' ? { notes: 'Use the 15 lb bar' } : {}),
+    ...(id === 'ex-custom'
+      ? { weightMeans: 'each' as const, sides: 'unilateral' as const, notes: 'Use the 15 lb bar' }
+      : {}),
     source: source as Exercise['source'],
     ...(source === 'builtin' ? { builtinKey: (id as string).replace('ex-', 'key-') } : {}),
     archived: archived as boolean,

@@ -4,11 +4,18 @@ import { DATA_SCHEMA_VERSION } from '../model/schema';
 export type RawBackup = { schemaVersion: number; [key: string]: unknown };
 export type BackupMigration = (file: RawBackup) => RawBackup;
 
+/** Version 2 adds optional `weightMeans` and `sides` to exercises; absent means the defaults. */
+export function migrateBackup_v1_to_v2(file: RawBackup): RawBackup {
+  return { ...file, schemaVersion: 2 };
+}
+
 /**
- * Key n holds `migrateBackup_v{n}_to_v{n+1}`. Empty for version 1 (docs section 6.4).
+ * Key n holds `migrateBackup_v{n}_to_v{n+1}` (docs section 6.4).
  * When DATA_SCHEMA_VERSION goes up, add the step here with a frozen fixture and a test.
  */
-export const backupMigrations: Record<number, BackupMigration> = {};
+export const backupMigrations: Record<number, BackupMigration> = {
+  1: migrateBackup_v1_to_v2,
+};
 
 /** Runs migrations one step at a time until the file reaches `target`. */
 export function migrateBackup(

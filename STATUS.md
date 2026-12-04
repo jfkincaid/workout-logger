@@ -40,7 +40,7 @@ Builders: change only your task's row, inside your pull request. On `main` a row
 | 34 | [Workout detail and editing (core)](docs/tasks/34-workout-detail-and-editing-core.md) | 6 | 17, 21, 23 | done | #59 |
 | 35 | [History plugin](docs/tasks/35-history-plugin.md) | 6 | 21, 23, 34 | done | #60 |
 | 36 | [Calendar plugin](docs/tasks/36-calendar-plugin.md) | 7 | 21, 23, 34 | done | #65 |
-| 36a | [Each-side weights and one-side reps](docs/tasks/36a-each-side-weights-and-one-side-reps.md) | 8 | 12, 13, 17, 24, 26, 34, 35 | todo | |
+| 36a | [Each-side weights and one-side reps](docs/tasks/36a-each-side-weights-and-one-side-reps.md) | 8 | 12, 13, 17, 24, 26, 34, 35 | done | #66 |
 | 37 | [Library screen and custom exercises](docs/tasks/37-library-screen-and-custom-exercises.md) | 8 | 14, 23, 36a | todo | |
 | 38 | [Install hint and iOS fit and finish](docs/tasks/38-install-hint-and-ios-fit.md) | 9 | 6, 11 | todo | |
 | 39 | [Keep screen on during workouts](docs/tasks/39-keep-screen-on-during-workouts.md) | 9 | 11, 18 | todo | |

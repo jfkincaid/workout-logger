@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { SetInput } from '../../core/services/workoutService';
-import { Button, Chip, NumberField } from '../../ui';
+import { Button, Chip, NumberField, repsLabel, weightLabel, type LoadingLike } from '../../ui';
 
 export interface SetPrefill {
   weight: number | null;
@@ -11,6 +11,8 @@ export interface SetPrefill {
 
 export interface SetEntryRowProps {
   weightStep: number;
+  /** The exercise's `weightMeans` and `sides`, which only change the label words. */
+  loading?: LoadingLike;
   /** Starting numbers, usually copied from the previous set in this card. */
   prefill: SetPrefill;
   onLog: (input: SetInput) => void;
@@ -23,6 +25,7 @@ const RIR_CHOICES = [0, 1, 2, 3, 4, 5] as const;
 /** Weight and reps steppers, RIR chips, a warm-up chip and the Log set button. */
 export function SetEntryRow({
   weightStep,
+  loading = {},
   prefill,
   onLog,
   saving = false,
@@ -49,7 +52,7 @@ export function SetEntryRow({
       <div class="set-entry__fields">
         <div class="set-entry__field">
           <span class="set-entry__label" aria-hidden="true">
-            Weight (lb)
+            {weightLabel(loading)}
           </span>
           <NumberField
             label="Weight"
@@ -61,7 +64,7 @@ export function SetEntryRow({
         </div>
         <div class="set-entry__field">
           <span class="set-entry__label" aria-hidden="true">
-            Reps
+            {repsLabel(loading)}
           </span>
           <NumberField label="Reps" value={reps} onChange={setReps} inputMode="numeric" />
         </div>

@@ -58,6 +58,57 @@ describe('seedExercises', () => {
     );
   });
 
+  it('stores the presets on a fresh seed', async () => {
+    const repo = freshRepo();
+    await seedExercises(repo);
+    const bench = await repo.getExerciseByBuiltinKey('bench-press-dumbbell');
+    expect(bench?.weightMeans).toBe('each');
+    expect(bench && 'sides' in bench).toBe(false);
+    const row = await repo.getExerciseByBuiltinKey('one-arm-row-dumbbell');
+    expect(row?.sides).toBe('unilateral');
+    const barbell = await repo.getExerciseByBuiltinKey('bench-press-barbell');
+    expect(barbell && ('weightMeans' in barbell || 'sides' in barbell)).toBe(false);
+  });
+
+  it('adds the presets to built-ins saved without them, and changes nothing else', async () => {
+    const repo = freshRepo();
+    await seedExercises(repo);
+    const bench = (await repo.getExerciseByBuiltinKey('bench-press-dumbbell'))!;
+    const old = { ...bench, archived: true, updatedAt: '2026-01-01T00:00:00.000Z' };
+    delete old.weightMeans;
+    await repo.putExercise(old);
+    expect(await seedExercises(repo)).toBe(0);
+    const after = (await repo.getExerciseByBuiltinKey('bench-press-dumbbell'))!;
+    expect(after.weightMeans).toBe('each');
+    expect(after.archived).toBe(true);
+    expect(after.id).toBe(bench.id);
+    expect(after.updatedAt).not.toBe(old.updatedAt);
+  });
+
+  it('removes a field the list no longer has', async () => {
+    const repo = freshRepo();
+    await seedExercises(repo);
+    const barbell = (await repo.getExerciseByBuiltinKey('bench-press-barbell'))!;
+    await repo.putExercise({ ...barbell, weightMeans: 'each', sides: 'unilateral' });
+    await seedExercises(repo);
+    const after = (await repo.getExerciseByBuiltinKey('bench-press-barbell'))!;
+    expect('weightMeans' in after).toBe(false);
+    expect('sides' in after).toBe(false);
+  });
+
+  it('a second seed writes nothing', async () => {
+    const repo = freshRepo();
+    await seedExercises(repo);
+    let writes = 0;
+    const put = repo.putExercise;
+    repo.putExercise = async (e) => {
+      writes += 1;
+      await put(e);
+    };
+    await seedExercises(repo);
+    expect(writes).toBe(0);
+  });
+
   it('adds only the missing ones and leaves custom exercises alone', async () => {
     const repo = freshRepo();
     await seedExercises(repo);

@@ -3,7 +3,7 @@ import type { EventBus } from '../events/eventBus';
 import type { CoreEvents } from '../events/types';
 import { newId } from '../model/ids';
 import { nowIso, type Clock } from '../model/time';
-import type { Equipment, Exercise, Id, Muscle } from '../model/types';
+import type { Equipment, Exercise, Id, Muscle, Sides, WeightMeans } from '../model/types';
 import { normalizeName } from '../model/validation';
 import { BuiltinExerciseLocked, NotFoundError, ValidationError } from './errors';
 
@@ -12,6 +12,8 @@ export interface NewExercise {
   equipment: Equipment;
   primaryMuscle: Muscle;
   secondaryMuscles?: Muscle[];
+  weightMeans?: WeightMeans;
+  sides?: Sides;
   notes?: string;
 }
 
@@ -50,6 +52,25 @@ export function createExerciseService(deps: ExerciseServiceDeps): ExerciseServic
     return clean;
   };
 
+  /** Stores only non-default values: 'total' and 'bilateral' remove the key. */
+  const applyLoading = (
+    target: Exercise,
+    input: Pick<NewExercise, 'weightMeans' | 'sides'>,
+  ): void => {
+    if (input.weightMeans !== undefined) {
+      if (input.weightMeans !== 'total' && input.weightMeans !== 'each')
+        throw new ValidationError('Weight means must be "total" or "each"');
+      if (input.weightMeans === 'each') target.weightMeans = 'each';
+      else delete target.weightMeans;
+    }
+    if (input.sides !== undefined) {
+      if (input.sides !== 'bilateral' && input.sides !== 'unilateral')
+        throw new ValidationError('Sides must be "bilateral" or "unilateral"');
+      if (input.sides === 'unilateral') target.sides = 'unilateral';
+      else delete target.sides;
+    }
+  };
+
   const setArchived = async (id: Id, archived: boolean): Promise<Exercise> => {
     const current = await require(id);
     const next: Exercise = { ...current, archived, updatedAt: nowIso(clock) };
@@ -82,6 +103,7 @@ export function createExerciseService(deps: ExerciseServiceDeps): ExerciseServic
         createdAt: now,
         updatedAt: now,
       };
+      applyLoading(exercise, input);
       if (input.notes !== undefined && input.notes.trim() !== '')
         exercise.notes = input.notes.trim();
       await repository.putExercise(exercise);
@@ -102,6 +124,7 @@ export function createExerciseService(deps: ExerciseServiceDeps): ExerciseServic
       if (changes.primaryMuscle !== undefined) next.primaryMuscle = changes.primaryMuscle;
       if (changes.secondaryMuscles !== undefined)
         next.secondaryMuscles = [...changes.secondaryMuscles];
+      applyLoading(next, changes);
       if (changes.notes !== undefined) {
         if (changes.notes.trim() === '') delete next.notes;
         else next.notes = changes.notes.trim();

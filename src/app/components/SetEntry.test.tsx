@@ -19,19 +19,19 @@ const exercise: Exercise = {
   updatedAt: '2026-12-01T00:00:00.000Z',
 };
 
-async function setup(): Promise<{ core: Core; item: WorkoutExercise }> {
+async function setup(ex: Exercise = exercise): Promise<{ core: Core; item: WorkoutExercise }> {
   const { repo } = createMemoryRepository();
-  await repo.putExercise(exercise);
+  await repo.putExercise(ex);
   const core = createCore({
     repository: repo as never,
     platform: {} as never,
     clock: () => new Date('2026-12-01T10:00:00Z'),
   });
   const workout = await core.workouts.startWorkout();
-  const item = await core.workouts.addExercise(workout.id, exercise.id);
+  const item = await core.workouts.addExercise(workout.id, ex.id);
   render(
     <CoreContext.Provider value={core}>
-      <ExerciseCard item={item} exercise={exercise} />
+      <ExerciseCard item={item} exercise={ex} />
     </CoreContext.Provider>,
   );
   return { core, item };
@@ -171,5 +171,40 @@ describe('set entry', () => {
       .getAllByRole('button')
       .map((b) => b.textContent);
     expect(labels).toEqual(['0', '1', '2', '3', '4', '5', '–']);
+  });
+
+  it('says each on the weight label for an each exercise, and each side on the reps label', async () => {
+    await setup({ ...exercise, weightMeans: 'each' });
+    await screen.findByRole('button', { name: 'Log set' });
+    expect(screen.getByText('Weight (lb each)')).toBeTruthy();
+    expect(screen.getByText('Reps')).toBeTruthy();
+    expect(screen.getByLabelText('Weight')).toBeTruthy();
+    cleanup();
+    await setup({ ...exercise, sides: 'unilateral' });
+    await screen.findByRole('button', { name: 'Log set' });
+    expect(screen.getByText('Weight (lb)')).toBeTruthy();
+    expect(screen.getByText('Reps (each side)')).toBeTruthy();
+    expect(screen.getByLabelText('Reps')).toBeTruthy();
+  });
+
+  it('uses the same words in the set edit sheet', async () => {
+    await setup({ ...exercise, weightMeans: 'each', sides: 'unilateral' });
+    await screen.findByRole('button', { name: 'Log set' });
+    type('Weight', '50');
+    type('Reps', '8');
+    fireEvent.click(screen.getByRole('button', { name: 'Log set' }));
+    await screen.findByRole('list', { name: 'Logged sets' });
+    fireEvent.click(screen.getByLabelText('Edit set 1'));
+    const dialog = (await screen.findByText('Edit set')).closest('[role="dialog"]') as HTMLElement;
+    expect(within(dialog).getByText('Weight (lb each)')).toBeTruthy();
+    expect(within(dialog).getByText('Reps (each side)')).toBeTruthy();
+  });
+
+  it('adds no buttons or chips for each-side exercises', async () => {
+    await setup();
+    const count = (await screen.findAllByRole('button')).length;
+    cleanup();
+    await setup({ ...exercise, weightMeans: 'each', sides: 'unilateral' });
+    expect((await screen.findAllByRole('button')).length).toBe(count);
   });
 });

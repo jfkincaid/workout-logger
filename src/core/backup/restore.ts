@@ -123,7 +123,14 @@ export async function readUndo(repo: Pick<Repository, 'getMeta'>): Promise<UndoR
 export async function applyUndo(repo: RestoreRepo): Promise<void> {
   const undo = await readUndo(repo);
   if (!undo) throw new RestoreError('There is no restore to undo.');
-  const checked = backupFileSchema.shape.data.safeParse(undo.data);
+  let migrated: RawBackup;
+  try {
+    if (undo.schemaVersion > DATA_SCHEMA_VERSION) throw new Error('too new');
+    migrated = migrateBackup({ schemaVersion: undo.schemaVersion, data: undo.data });
+  } catch {
+    throw new RestoreError("The saved copy couldn't be read, so nothing was changed.");
+  }
+  const checked = backupFileSchema.shape.data.safeParse(migrated.data);
   if (!checked.success || referenceProblem(checked.data as DataSnapshot)) {
     throw new RestoreError("The saved copy couldn't be read, so nothing was changed.");
   }
