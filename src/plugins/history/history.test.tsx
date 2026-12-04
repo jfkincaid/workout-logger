@@ -72,7 +72,28 @@ function makeSet(id: string, w: Workout, order: number, kind: 'warmup' | 'workin
   };
 }
 
-function setup(initial: Workout[]) {
+// jsdom may lack PointerEvent; this stand-in carries the coordinates the swipe code reads.
+if (typeof window.PointerEvent === 'undefined') {
+  class FakePointerEvent extends MouseEvent {
+    pointerId: number;
+    isPrimary: boolean;
+    constructor(type: string, init: PointerEventInit = {}) {
+      super(type, init);
+      this.pointerId = init.pointerId ?? 1;
+      this.isPrimary = init.isPrimary ?? true;
+    }
+  }
+  (window as unknown as { PointerEvent: unknown }).PointerEvent = FakePointerEvent;
+}
+
+function swipe(el: Element, from: [number, number], to: [number, number]): void {
+  const base = { pointerId: 1, isPrimary: true, bubbles: true };
+  fireEvent.pointerDown(el, { ...base, clientX: from[0], clientY: from[1] });
+  fireEvent.pointerMove(el, { ...base, clientX: to[0], clientY: to[1] });
+  fireEvent.pointerUp(el, { ...base, clientX: to[0], clientY: to[1] });
+}
+
+function setup(initial: Workout[], requestDelete?: (id: string) => Promise<boolean>) {
   let workouts = initial;
   // 25 bench sessions, one per day in January 2026, newest first.
   const benchWorkouts = Array.from({ length: 25 }, (_, i) =>
@@ -109,6 +130,7 @@ function setup(initial: Workout[]) {
     ui: {
       linkTo: (t: { core?: string; workoutId?: string }) => `#/workout/${t.workoutId ?? ''}`,
     },
+    ...(requestDelete ? { workouts: { requestDelete } } : {}),
   } as unknown as PluginContext;
   render(<HistoryScreen params={{}} ctx={ctx} />);
   const emit = async (name: CoreEventName): Promise<void> => {
@@ -180,6 +202,81 @@ describe('History plugin', () => {
     expect(handlers.get('workout.finished')).toHaveLength(1);
     cleanup();
     await waitFor(() => expect(handlers.get('workout.finished')).toEqual([]));
+  });
+
+  describe('swipe to delete', () => {
+    const rowOf = (name: string): HTMLElement =>
+      screen.getByText(name).closest('a.history__row') as HTMLElement;
+    const deleteButton = (name: string): HTMLElement =>
+      rowOf(name).parentElement!.querySelector('.history__delete') as HTMLElement;
+    const isOpen = (name: string): boolean =>
+      rowOf(name).parentElement!.classList.contains('history__swipe--open');
+
+    it('declares the deleteWorkout capability', () => {
+      expect(historyPlugin.manifest.capabilities).toEqual(['deleteWorkout']);
+    });
+
+    it('shows Delete after a left swipe past the threshold, not after a short one', async () => {
+      setup(base, async () => true);
+      await screen.findByText('Push Day');
+      swipe(rowOf('Push Day'), [200, 10], [170, 12]); // 30 px: too short
+      expect(isOpen('Push Day')).toBe(false);
+      expect(deleteButton('Push Day').getAttribute('aria-hidden')).toBe('true');
+      swipe(rowOf('Push Day'), [250, 10], [150, 12]); // 100 px
+      expect(isOpen('Push Day')).toBe(true);
+      expect(deleteButton('Push Day').getAttribute('aria-hidden')).toBeNull();
+      expect(deleteButton('Push Day').tabIndex).toBe(0);
+    });
+
+    it('ignores a mostly vertical move', async () => {
+      setup(base, async () => true);
+      await screen.findByText('Push Day');
+      swipe(rowOf('Push Day'), [200, 10], [120, 120]);
+      expect(isOpen('Push Day')).toBe(false);
+    });
+
+    it('asks the core to delete the right workout, and closes the row', async () => {
+      const asked: string[] = [];
+      setup(base, async (id) => (asked.push(id), true));
+      await screen.findByText('Pull Day');
+      swipe(rowOf('Pull Day'), [250, 10], [100, 10]);
+      fireEvent.click(deleteButton('Pull Day'));
+      expect(asked).toEqual(['w2']);
+      expect(isOpen('Pull Day')).toBe(false);
+    });
+
+    it('does not open the workout from the click after a drag', async () => {
+      setup(base, async () => true);
+      await screen.findByText('Push Day');
+      window.location.hash = '#/log';
+      const row = rowOf('Push Day');
+      swipe(row, [250, 10], [100, 10]);
+      expect(fireEvent.click(row)).toBe(false); // default prevented: no navigation
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      // A plain tap on a closed row still opens the workout.
+      swipe(row, [100, 10], [250, 10]); // swipe back closed
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      expect(isOpen('Push Day')).toBe(false);
+      expect(fireEvent.click(row)).toBe(true);
+    });
+
+    it('closes the first row when a second one opens', async () => {
+      setup(base, async () => true);
+      await screen.findByText('Push Day');
+      swipe(rowOf('Push Day'), [250, 10], [100, 10]);
+      expect(isOpen('Push Day')).toBe(true);
+      swipe(rowOf('Leg Day'), [250, 10], [100, 10]);
+      expect(isOpen('Leg Day')).toBe(true);
+      expect(isOpen('Push Day')).toBe(false);
+    });
+
+    it('has no Delete button without the capability', async () => {
+      setup(base);
+      await screen.findByText('Push Day');
+      expect(document.querySelector('.history__delete')).toBeNull();
+      swipe(rowOf('Push Day'), [250, 10], [100, 10]);
+      expect(document.querySelector('.history__swipe--open')).toBeNull();
+    });
   });
 
   it('lists exercises with history and pages their sessions 20 at a time', async () => {

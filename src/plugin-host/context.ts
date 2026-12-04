@@ -5,6 +5,7 @@ import type {
   CoreEvents,
   Disposer,
   HistoryQuery,
+  Id,
   Plugin,
   PluginContext,
   PluginPlatform,
@@ -12,6 +13,7 @@ import type {
   SettingDef,
   SettingsApi,
   UiApi,
+  WorkoutsApi,
 } from '../plugin-api';
 import { PLUGIN_API_VERSION } from '../plugin-api';
 import type { EventBus } from '../core/events/eventBus';
@@ -30,6 +32,8 @@ export interface ContextDeps {
   confirm: UiApi['confirm'];
   /** Handed only to built-in plugins that ask for the 'backup' capability. */
   backup?: BackupApi;
+  /** Deletes a workout. Only reachable through the confirmed `ctx.workouts.requestDelete`. */
+  deleteWorkout?: (workoutId: Id) => Promise<void>;
   log?: PluginLogger;
 }
 
@@ -204,6 +208,31 @@ export function createPluginContext(
     convertWeight: (v, from, to) => h.convertWeight(v, from, to),
   };
 
+  const { deleteWorkout } = deps;
+  const workouts: WorkoutsApi | null =
+    granted.includes('deleteWorkout') && deleteWorkout
+      ? {
+          requestDelete: async (workoutId) => {
+            const yes = await deps.confirm({
+              title: 'Delete this workout?',
+              message: 'The workout and all of its sets are deleted. This cannot be undone.',
+              confirmLabel: 'Delete workout',
+              danger: true,
+            });
+            if (!yes) return false;
+            try {
+              await deleteWorkout(workoutId);
+            } catch (error) {
+              logger.error(id, 'Could not delete the workout', error);
+              deps.toast("Couldn't delete that workout");
+              return false;
+            }
+            deps.toast('Workout deleted');
+            return true;
+          },
+        }
+      : null;
+
   const ctx: PluginContext = {
     apiVersion: PLUGIN_API_VERSION,
     pluginId: id,
@@ -221,6 +250,8 @@ export function createPluginContext(
     },
     // Only plugins the registry marks built-in and that asked for 'backup' get the backup core.
     ...(granted.includes('backup') && deps.backup ? { backup: deps.backup } : {}),
+    // Likewise 'deleteWorkout': the plugin can only ask; the core confirms and deletes.
+    ...(workouts ? { workouts } : {}),
   };
 
   deps.extensions.contexts.set(id, ctx);

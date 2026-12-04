@@ -43,6 +43,7 @@ async function boot(): Promise<void> {
       platform: core.platform,
       extensions,
       backup,
+      deleteWorkout: (id) => core.workouts.deleteWorkout(id),
       toast: (message, opts) => showToast(message, opts?.durationMs),
       confirm: (opts) =>
         confirm({

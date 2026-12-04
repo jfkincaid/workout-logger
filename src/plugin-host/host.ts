@@ -41,7 +41,7 @@ export interface HostDeps extends ContextDeps {
 }
 
 const ID_FORMAT = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
-const KNOWN_CAPABILITIES: readonly string[] = ['backup'];
+const KNOWN_CAPABILITIES: readonly string[] = ['backup', 'deleteWorkout'];
 
 const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0;
 

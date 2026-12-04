@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { EventBus } from '../core/events/eventBus';
 import type { CoreEvents } from '../core/events/types';
 import { createSettingsService } from '../core/services/settingsService';
-import type { HistoryQuery, PluginPlatform } from '../plugin-api';
+import type { HistoryQuery, Plugin, PluginContext, PluginPlatform } from '../plugin-api';
 import type { RegistryEntry } from '../plugins/registry';
 import { createExtensionPoints } from './extensionPoints';
 import { startPlugins, type HostDeps, type PluginRepository } from './host';
@@ -97,6 +97,15 @@ describe('plugin statuses', () => {
     const result = await startPlugins(deps, [
       entry(plain('sneaky', { capabilities: ['backup'] }), false),
       entry(plain('trusted', { capabilities: ['backup'] }), true),
+    ]);
+    expect(result.map((r) => r.status)).toEqual(['not allowed', 'active']);
+  });
+
+  it('reports not allowed when a plugin that is not built in asks for deleteWorkout', async () => {
+    const { deps } = setup();
+    const result = await startPlugins(deps, [
+      entry(plain('sneaky', { capabilities: ['deleteWorkout'] }), false),
+      entry(plain('trusted', { capabilities: ['deleteWorkout'] }), true),
     ]);
     expect(result.map((r) => r.status)).toEqual(['not allowed', 'active']);
   });
@@ -232,6 +241,68 @@ describe('isolation', () => {
     ]);
     await events.emit('workout.deleted', { workoutId: 'w' });
     expect(later).toHaveBeenCalledOnce();
+    expect(deps.log?.error).toHaveBeenCalled();
+  });
+});
+
+describe('deleteWorkout capability', () => {
+  /** Starts one built-in plugin and hands back the context it was given. */
+  async function start(
+    caps: ('deleteWorkout' | 'backup')[],
+    over: Partial<HostDeps> = {},
+  ): Promise<{ ctx: PluginContext | null; deps: HostDeps; toast: ReturnType<typeof vi.fn> }> {
+    const { deps, toast } = setup();
+    const merged: HostDeps = { ...deps, ...over };
+    let ctx: PluginContext | null = null;
+    const plugin: Plugin = {
+      manifest: manifest('asker', { capabilities: caps }),
+      activate: (c) => {
+        ctx = c;
+      },
+    };
+    await startPlugins(merged, [entry(plugin)]);
+    return { ctx, deps: merged, toast };
+  }
+
+  it('gives a built-in plugin that asked for it ctx.workouts', async () => {
+    const { ctx } = await start(['deleteWorkout'], { deleteWorkout: async () => undefined });
+    expect(typeof ctx?.workouts?.requestDelete).toBe('function');
+  });
+
+  it('gives nothing without the capability', async () => {
+    const { ctx } = await start([], { deleteWorkout: async () => undefined });
+    expect(ctx?.workouts).toBeUndefined();
+  });
+
+  it('deletes nothing and returns false on Cancel', async () => {
+    const deleteWorkout = vi.fn(async () => undefined);
+    const confirm = vi.fn(async () => false);
+    const { ctx } = await start(['deleteWorkout'], { deleteWorkout, confirm });
+    await expect(ctx?.workouts?.requestDelete('w1')).resolves.toBe(false);
+    expect(deleteWorkout).not.toHaveBeenCalled();
+    expect(confirm).toHaveBeenCalledWith({
+      title: 'Delete this workout?',
+      message: 'The workout and all of its sets are deleted. This cannot be undone.',
+      confirmLabel: 'Delete workout',
+      danger: true,
+    });
+  });
+
+  it('deletes once and returns true on yes', async () => {
+    const deleteWorkout = vi.fn(async () => undefined);
+    const { ctx, toast } = await start(['deleteWorkout'], { deleteWorkout });
+    await expect(ctx?.workouts?.requestDelete('w1')).resolves.toBe(true);
+    expect(deleteWorkout).toHaveBeenCalledExactlyOnceWith('w1');
+    expect(toast).toHaveBeenCalledWith('Workout deleted');
+  });
+
+  it('returns false and toasts when the delete fails', async () => {
+    const deleteWorkout = vi.fn(async () => {
+      throw new Error('boom');
+    });
+    const { ctx, toast, deps } = await start(['deleteWorkout'], { deleteWorkout });
+    await expect(ctx?.workouts?.requestDelete('w1')).resolves.toBe(false);
+    expect(toast).toHaveBeenCalledWith("Couldn't delete that workout");
     expect(deps.log?.error).toHaveBeenCalled();
   });
 });

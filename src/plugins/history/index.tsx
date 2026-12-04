@@ -6,8 +6,9 @@ const historyPlugin: Plugin = {
   manifest: {
     id: 'history',
     name: 'History',
-    version: '1.0.0',
+    version: '1.1.0',
     apiVersion: PLUGIN_API_VERSION,
+    capabilities: ['deleteWorkout'],
     description: 'Browse past workouts and each exercise’s past sessions.',
   },
   activate(ctx) {
