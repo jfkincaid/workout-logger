@@ -16,7 +16,7 @@ const historyPlugin: Plugin = {
     ctx.ui.registerNavTab({
       id: 'history',
       label: 'History',
-      icon: 'log',
+      icon: 'history',
       screenId: 'workouts',
       order: 20,
     });
