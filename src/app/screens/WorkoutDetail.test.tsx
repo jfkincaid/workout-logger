@@ -1,10 +1,11 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { createCore, type Core } from '../../core';
 import type { Exercise } from '../../core/model/types';
 import { createMemoryRepository } from '../../core/services/testRepo';
 import { ConfirmHost, ToastHost } from '../../ui';
 import { CoreContext } from '../coreContext';
+import { hasAppHistory, resetAppHistory } from '../router';
 import { WorkoutDetailScreen } from './WorkoutDetailScreen';
 
 const exercise: Exercise = {
@@ -113,6 +114,36 @@ describe('workout detail screen', () => {
       expect(await core.repository.getWorkout(workoutId)).toBeUndefined();
     });
     expect(await core.repository.listSets({})).toHaveLength(0);
+  });
+
+  it('goes back to Log when the app opened on this screen', async () => {
+    const { core } = await setup();
+    resetAppHistory();
+    mount(core);
+    await screen.findByText('Bench Press (Barbell)');
+    fireEvent.click(screen.getByText('Back'));
+    expect(window.location.hash).toBe('#/log');
+  });
+
+  it('goes back through the browser history when the app has moved between routes', async () => {
+    const { core } = await setup();
+    window.location.hash = '#/p/history/workouts';
+    await waitFor(() => expect(hasAppHistory()).toBe(true));
+    window.location.hash = `#/workout/${(await core.repository.listWorkouts({}))[0]!.id}`;
+    mount(core);
+    await screen.findByText('Bench Press (Barbell)');
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
+    fireEvent.click(screen.getByText('Back'));
+    expect(back).toHaveBeenCalledOnce();
+    back.mockRestore();
+  });
+
+  it('says "No sets logged" for an exercise with no sets', async () => {
+    const { core, workoutId } = await setup();
+    await core.workouts.addExercise(workoutId, 'a');
+    mount(core);
+    await screen.findByText('No sets logged');
+    expect(screen.getAllByText('185 × 8')).toHaveLength(1);
   });
 
   it('says so when the workout does not exist', async () => {

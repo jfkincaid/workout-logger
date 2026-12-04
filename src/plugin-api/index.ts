@@ -38,7 +38,16 @@ export interface PluginManifest {
   capabilities?: Capability[]; // privileged features; granted only to plugins listed as builtIn in the registry
 }
 
-export type Capability = 'backup';
+export type Capability = 'backup' | 'deleteWorkout';
+
+export interface WorkoutsApi {
+  /**
+   * Asks the core to delete a finished workout. The core shows its own "Delete this workout?"
+   * confirmation; on yes it deletes the workout with its exercises and sets (emitting
+   * `workout.deleted`) and resolves true. Resolves false on Cancel or if the delete fails.
+   */
+  requestDelete(workoutId: Id): Promise<boolean>;
+}
 
 export interface Plugin {
   manifest: PluginManifest;
@@ -66,6 +75,8 @@ export interface PluginContext {
   };
   /** Present only when the plugin declared and was granted the 'backup' capability. */
   readonly backup?: BackupApi;
+  /** Present only when the plugin declared and was granted the 'deleteWorkout' capability. */
+  readonly workouts?: WorkoutsApi;
 }
 
 // ---------- UI ----------

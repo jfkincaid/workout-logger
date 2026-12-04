@@ -13,11 +13,24 @@ import { ExerciseCard } from '../components/ExerciseCard';
 import { ExercisePicker } from '../components/ExercisePicker';
 import { useCore } from '../coreContext';
 import { useQuery } from '../hooks/useQuery';
-import { navigate, useRoute } from '../router';
+import { hasAppHistory, navigate, useRoute } from '../router';
 import { fromLocalInput, toLocalInput } from './localTime';
 
+/** Back to where the person came from; straight to Log when the app was opened on this screen. */
+function goBack(): void {
+  if (hasAppHistory()) window.history.back();
+  else navigate('/log');
+}
+
 const BACK = (
-  <a class="back-link" href="#/log">
+  <a
+    class="back-link"
+    href="#/log"
+    onClick={(e) => {
+      e.preventDefault();
+      goBack();
+    }}
+  >
     <span aria-hidden="true">‹</span>
     Back
   </a>
@@ -115,7 +128,7 @@ export function WorkoutDetailScreen(): JSX.Element {
       });
       if (!yes) return;
       await core.workouts.deleteWorkout(workout.id);
-      navigate('/log');
+      goBack();
       showToast('Workout deleted');
     });
   };
@@ -124,7 +137,7 @@ export function WorkoutDetailScreen(): JSX.Element {
     <section>
       {BACK}
       <h2>{workout.name ?? 'Workout'}</h2>
-      <p class="card__last">
+      <p class="card__last workout-detail__when">
         {when}
         {duration !== null ? ` · ${duration}` : ' · in progress'}
       </p>
@@ -135,14 +148,16 @@ export function WorkoutDetailScreen(): JSX.Element {
           This workout is still in progress. Finish it on the <a href="#/log">Log tab</a> first.
         </p>
       ) : (
-        <Stack row>
-          <Button
-            variant={editing ? 'primary' : 'default'}
-            onClick={() => (editing ? setEditing(false) : startEditing())}
-          >
-            {editing ? 'Done' : 'Edit'}
-          </Button>
-        </Stack>
+        <div class="workout-detail__actions">
+          <Stack row>
+            <Button
+              variant={editing ? 'primary' : 'default'}
+              onClick={() => (editing ? setEditing(false) : startEditing())}
+            >
+              {editing ? 'Done' : 'Edit'}
+            </Button>
+          </Stack>
+        </div>
       )}
 
       {editing ? (
@@ -186,18 +201,22 @@ export function WorkoutDetailScreen(): JSX.Element {
             <div class="card__head">
               <h3>{exercise.name}</h3>
             </div>
-            <ol class="set-list" aria-label="Sets">
-              {sets.map((s, i) => (
-                <li key={s.id} class="set-list__item">
-                  <span class="set-list__num">{i + 1}</span>{' '}
-                  {s.kind === 'warmup' ? <span class="set-list__kind">W </span> : null}
-                  <span class="set-list__load">
-                    {s.weight} × {s.reps}
-                  </span>
-                  {s.rir !== null ? <span class="set-list__rir"> RIR {s.rir}</span> : null}
-                </li>
-              ))}
-            </ol>
+            {sets.length === 0 ? (
+              <p class="card__last card__empty">No sets logged</p>
+            ) : (
+              <ol class="set-list" aria-label="Sets">
+                {sets.map((s, i) => (
+                  <li key={s.id} class="set-list__item">
+                    <span class="set-list__num">{i + 1}</span>{' '}
+                    {s.kind === 'warmup' ? <span class="set-list__kind">W </span> : null}
+                    <span class="set-list__load">
+                      {s.weight} × {s.reps}
+                    </span>
+                    {s.rir !== null ? <span class="set-list__rir"> RIR {s.rir}</span> : null}
+                  </li>
+                ))}
+              </ol>
+            )}
           </section>
         ),
       )}

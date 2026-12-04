@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { parseHash, routePath } from './router';
+import { hasAppHistory, parseHash, resetAppHistory, routePath } from './router';
+
+describe('hasAppHistory', () => {
+  it('is false at start-up and true once the route has changed', async () => {
+    resetAppHistory();
+    expect(hasAppHistory()).toBe(false);
+    window.location.hash = '#/more';
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(hasAppHistory()).toBe(true);
+    resetAppHistory();
+    expect(hasAppHistory()).toBe(false);
+    window.location.hash = '';
+  });
+});
 
 describe('parseHash', () => {
   it('parses fixed routes', () => {

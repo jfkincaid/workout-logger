@@ -144,6 +144,15 @@
   color: var(--color-muted);
 }
 
+.card__empty {
+  margin: 0;
+}
+
+/* Workout detail: room around the Edit / Done button. */
+.workout-detail__actions {
+  margin: var(--space-3) 0;
+}
+
 .set-list {
   list-style: none;
   margin: 0;

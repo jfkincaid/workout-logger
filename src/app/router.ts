@@ -72,6 +72,23 @@ export function navigate(path: string): void {
   window.location.hash = `#${path}`;
 }
 
+let routeChanges = 0;
+if (typeof window !== 'undefined') {
+  window.addEventListener('hashchange', () => {
+    routeChanges += 1;
+  });
+}
+
+/** True once the app has moved from one route to another since it opened (a reload starts again). */
+export function hasAppHistory(): boolean {
+  return routeChanges > 0;
+}
+
+/** Test helper: forget the route changes seen so far. */
+export function resetAppHistory(): void {
+  routeChanges = 0;
+}
+
 export function useRoute(): Route {
   const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
   useEffect(() => {
