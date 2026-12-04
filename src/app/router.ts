@@ -94,7 +94,11 @@ export function useRoute(): Route {
   useEffect(() => {
     const onChange = (): void => setRoute(parseHash(window.location.hash));
     window.addEventListener('hashchange', onChange);
-    return () => window.removeEventListener('hashchange', onChange);
+    // Preact may run this cleanup from a timer after a test file's jsdom has closed,
+    // when `window` no longer exists; there is nothing left to remove then.
+    return () => {
+      if (typeof window !== 'undefined') window.removeEventListener('hashchange', onChange);
+    };
   }, []);
   return route;
 }
