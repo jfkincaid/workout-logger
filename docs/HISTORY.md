@@ -4,6 +4,11 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-05: Swipe from the left edge to go back (37e)
+
+**Decision:** Add task 37e, in milestone 9 after 37c and 37d, before 38. On any screen that isn't a tab's first screen, a swipe in from the left edge goes back, doing exactly what that screen's Back link does. It is built once in the app shell. It starts only within 20 px of the edge and goes back only when the finger lifts after at least 80 px to the right with little up-or-down movement (defaults, not research findings). It ignores text fields and open sheets, and won't fire a second back if the browser already went back. Settings and plugin screens opened from More get the Back link they lack today. No sliding animation.
+**Why:** Joel asked for it to be written as a task on Dec 5, from a builder's draft he pasted. Apple's own iPhone apps go back with a left-edge swipe on screens below the top level, and an installed web app doesn't get it for free. Checking the draft against `main` found that Back links follow different rules per screen (previous screen, or always Routines or More) and that Settings and plugin screens had no Back link; the task follows each screen's rule and adds the missing links.
+
 ## 2026-12-05: Milestone 8 review (exercise library)
 
 **Decision:** PASS WITH FOLLOW-UPS (37b). Tag `m8`.
