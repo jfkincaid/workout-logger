@@ -90,7 +90,7 @@ export interface WorkoutExercise {
   id: Id;
   workoutId: Id;
   exerciseId: Id;
-  order: number;
+  order: number;                // while in progress: the planned order; at finish, rewritten to the order done (task 37f)
   routineItemId: Id | null;     // set when it came from a routine item
   restSeconds?: number;         // overrides the default rest for this workout
   notes?: string;
