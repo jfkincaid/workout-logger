@@ -2,7 +2,7 @@ import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import type { Exercise, WorkoutExercise, WorkoutSet } from '../../core/model/types';
 import type { SetInput } from '../../core/services/workoutService';
-import { confirm, IconButton, showToast } from '../../ui';
+import { Button, confirm, IconButton, showToast } from '../../ui';
 import { useCore } from '../coreContext';
 import { useQuery } from '../hooks/useQuery';
 import { ExerciseCardMenu } from './ExerciseCardMenu';
@@ -19,6 +19,14 @@ export interface ExerciseCardProps {
   target?: { sets?: number; reps?: number } | undefined;
   /** Called after a change that sends no event (moving), so the screen reloads. */
   onChanged?: () => void;
+  /** Mark this card Done (fold it). */
+  onDone?: () => void;
+  /** Move among the open cards as shown; the screen works out how many saved steps that is. */
+  onMove?: (direction: 'up' | 'down') => Promise<void>;
+  canMoveUp?: boolean;
+  canMoveDown?: boolean;
+  /** Called when the exercise is removed, so the screen can drop it from the Done list. */
+  onRemoved?: () => void;
 }
 
 const MAX_LAST_TIME_SETS = 4;
@@ -68,6 +76,11 @@ export function ExerciseCard({
   exercise,
   target,
   onChanged,
+  onDone,
+  onMove,
+  canMoveUp,
+  canMoveDown,
+  onRemoved,
 }: ExerciseCardProps): JSX.Element {
   const core = useCore();
   const { data } = useQuery(
@@ -124,6 +137,12 @@ export function ExerciseCard({
     <section class="card" aria-label={exercise?.name ?? 'Exercise'} data-id={item.id}>
       <div class="card__head">
         <h3>{exercise?.name ?? 'Unknown exercise'}</h3>
+        {onDone ? (
+          <Button onClick={onDone}>
+            <span aria-hidden="true">Done</span>
+            <span class="visually-hidden">Done with {exercise?.name ?? 'Exercise'}</span>
+          </Button>
+        ) : null}
         <IconButton icon="more" label="Exercise menu" onClick={() => setMenuOpen(true)} />
       </div>
       <p class="card__last">
@@ -162,6 +181,8 @@ export function ExerciseCard({
         exerciseName={exercise?.name ?? 'Exercise'}
         hasSets={sets.length > 0}
         restSeconds={rest}
+        canMoveUp={canMoveUp ?? true}
+        canMoveDown={canMoveDown ?? true}
         onClose={() => setMenuOpen(false)}
         onSwap={() => {
           setMenuOpen(false);
@@ -174,14 +195,16 @@ export function ExerciseCard({
         onMoveUp={() => {
           setMenuOpen(false);
           run(async () => {
-            await core.workouts.moveExercise(item.id, 'up');
+            if (onMove) await onMove('up');
+            else await core.workouts.moveExercise(item.id, 'up');
             onChanged?.();
           });
         }}
         onMoveDown={() => {
           setMenuOpen(false);
           run(async () => {
-            await core.workouts.moveExercise(item.id, 'down');
+            if (onMove) await onMove('down');
+            else await core.workouts.moveExercise(item.id, 'down');
             onChanged?.();
           });
         }}
@@ -205,6 +228,7 @@ export function ExerciseCard({
               if (!yes) return;
             }
             await core.workouts.removeExercise(item.id);
+            onRemoved?.();
           });
         }}
       />

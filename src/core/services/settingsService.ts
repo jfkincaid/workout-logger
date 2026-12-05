@@ -1,3 +1,4 @@
+import type { Id } from '../model/types';
 import type { Repository } from '../../storage/repository';
 
 export type WeightUnit = 'lb' | 'kg';
@@ -13,6 +14,7 @@ export interface CoreSettings {
   backupNudgeDays: number;
   weekStartsOn: WeekStart;
   keepScreenOn: boolean;
+  doneExercises: { workoutId: Id; workoutExerciseIds: Id[] } | null;
 }
 
 export const CORE_SETTING_DEFAULTS: Readonly<CoreSettings> = {
@@ -24,6 +26,7 @@ export const CORE_SETTING_DEFAULTS: Readonly<CoreSettings> = {
   backupNudgeDays: 7,
   weekStartsOn: 0,
   keepScreenOn: false,
+  doneExercises: null,
 };
 
 export type CoreSettingName = keyof CoreSettings;
@@ -45,6 +48,15 @@ const validators: { [K in CoreSettingName]: (v: unknown) => v is CoreSettings[K]
   backupNudgeDays: (v): v is number => isFiniteNumber(v) && v >= 0,
   weekStartsOn: (v): v is WeekStart => v === 0 || v === 1,
   keepScreenOn: (v): v is boolean => typeof v === 'boolean',
+  doneExercises: (v): v is { workoutId: Id; workoutExerciseIds: Id[] } | null =>
+    v === null ||
+    (typeof v === 'object' &&
+      v !== null &&
+      typeof (v as { workoutId?: unknown }).workoutId === 'string' &&
+      Array.isArray((v as { workoutExerciseIds?: unknown }).workoutExerciseIds) &&
+      (v as { workoutExerciseIds: unknown[] }).workoutExerciseIds.every(
+        (x) => typeof x === 'string',
+      )),
 };
 
 export interface SettingsService {

@@ -8,6 +8,9 @@ export interface ExerciseCardMenuProps {
   hasSets: boolean;
   /** This exercise's own rest override, in seconds; `undefined` means Default. */
   restSeconds: number | undefined;
+  /** Whether the card can move up or down among the open cards (default: yes). */
+  canMoveUp?: boolean;
+  canMoveDown?: boolean;
   onClose: () => void;
   onSwap: () => void;
   onAddAfter: () => void;
@@ -23,6 +26,8 @@ export function ExerciseCardMenu({
   exerciseName,
   hasSets,
   restSeconds,
+  canMoveUp = true,
+  canMoveDown = true,
   onClose,
   onSwap,
   onAddAfter,
@@ -42,8 +47,12 @@ export function ExerciseCardMenu({
         ) : (
           <Button onClick={onSwap}>Swap exercise</Button>
         )}
-        <Button onClick={onMoveUp}>Move up</Button>
-        <Button onClick={onMoveDown}>Move down</Button>
+        <Button onClick={onMoveUp} disabled={!canMoveUp}>
+          Move up
+        </Button>
+        <Button onClick={onMoveDown} disabled={!canMoveDown}>
+          Move down
+        </Button>
         <label class="rest-menu">
           <span class="rest-menu__label">Set rest time</span>
           <RestTimePicker

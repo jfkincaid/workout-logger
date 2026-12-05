@@ -29,6 +29,7 @@ describe('settingsService', () => {
     expect(await svc.get('backupNudgeDays')).toBe(7);
     expect(await svc.get('weekStartsOn')).toBe(0);
     expect(await svc.get('keepScreenOn')).toBe(false);
+    expect(await svc.get('doneExercises')).toBeNull();
   });
 
   it('does not hand out the shared default array', async () => {
@@ -48,6 +49,7 @@ describe('settingsService', () => {
     backupNudgeDays: 14,
     weekStartsOn: 1,
     keepScreenOn: true,
+    doneExercises: { workoutId: 'w1', workoutExerciseIds: ['a', 'b'] },
   };
 
   it.each(Object.keys(roundTrips) as CoreSettingName[])('round trips %s', async (name) => {
@@ -72,6 +74,19 @@ describe('settingsService', () => {
     const svc = createSettingsService(repo);
     await expect(svc.set('weekStartsOn', 3 as never)).rejects.toThrow();
     expect(repo.store.has('core.weekStartsOn')).toBe(false);
+  });
+
+  it('refuses a bad doneExercises value and ignores a bad stored one', async () => {
+    const repo = fakeRepo();
+    const svc = createSettingsService(repo);
+    await expect(
+      svc.set('doneExercises', { workoutId: 1, workoutExerciseIds: [] } as never),
+    ).rejects.toThrow();
+    await expect(
+      svc.set('doneExercises', { workoutId: 'w', workoutExerciseIds: [3] } as never),
+    ).rejects.toThrow();
+    repo.store.set('core.doneExercises', { workoutId: 'w' });
+    expect(await svc.get('doneExercises')).toBeNull();
   });
 
   it('reads and writes plugin keys as they are', async () => {
