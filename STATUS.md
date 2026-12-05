@@ -58,10 +58,17 @@ A passed review adds `mN` here with the date.
 - `m4` (2026-12-02): Milestone 4, routines. PASS WITH FOLLOW-UPS (29b). Joel makes the tag as a GitHub release ("Milestone 4") on `main` once this review merges.
 - `m5` (2026-12-03): Milestone 5, rest timer. Passed on the second review, after follow-ups 33a and 33b. Joel makes the tag as a GitHub release ("Milestone 5") on `main` once this review merges.
 - `m6` (2026-12-04): Milestone 6, history and editing. PASS WITH FOLLOW-UPS (34a). Joel makes the tag as a GitHub release ("Milestone 6") on `main` once this review merges.
+- `m7` (2026-12-05): Milestone 7, calendar. Passed on the third review, after follow-ups 36b, 36c and 36d. Joel makes the tag as a GitHub release ("Milestone 7", tag `m7` in lowercase) on `main` once this review merges.
 
 ## Review log
 
 Newest first. Each entry: date, review (milestone N or final gate), model used, verdict (PASS, PASS WITH FOLLOW-UPS, CHANGES NEEDED, or for the final gate PASS or FAIL), and up to 5 findings. Full detail goes in docs/HISTORY.md.
+
+- 2026-12-05, Milestone 7 (third review), Opus 5.5, PASS
+  - `npm ci`, `npm run check` (390 tests) and `npm run build` pass; CI and deploy green on e79a736; 15 full test runs in a row had no errors; greps clean; no new packages; lint only tightened since `m6`.
+  - Fix 36c: `toNavTab` takes icon names from `ICON_NAMES` in `src/ui/Icon.tsx` (built from `PATHS`), still falls back to `more`, and `src/app/nav.test.ts` checks `calendar`, `history` and an unknown name.
+  - Fix 36d: `src/test/setup.ts` unmounts and flushes Preact effects after every test, and `useRoute`'s cleanup skips `removeEventListener` when `window` is gone. No test skipped.
+  - iPhone checks pass (Joel, relayed 2026-12-05, "The icons are fixed"): Calendar and History show their own icons; the grid fit the width in light and dark mode on 2026-12-04. Icons in light mode weren't mentioned separately; they use the theme's text color.
 
 - 2026-12-04, Milestone 7 (second review), Opus 5.5, CHANGES NEEDED
   - `npm ci`, `npm run check` (388 tests) and `npm run build` pass; CI and deploy green on 6fe38dd; dexie, boundary, network, `any`/skip and personal-data greps clean; no new packages; lint only tightened.
