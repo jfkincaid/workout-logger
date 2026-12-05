@@ -4,6 +4,15 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-05: Milestone 8 review (exercise library)
+
+**Decision:** PASS WITH FOLLOW-UPS (37b). Tag `m8`.
+**What it built:** task 36a lets an exercise say whether the weight is each side (one dumbbell, stack or side) and whether reps count per side. Built-ins come preset, the labels on the logging screen change words only, and workout detail, History and the CSV show it. This was the app's first data schema change (version 2), with a frozen version 1 backup so older backups and undo copies still restore. Task 37 added the Library under More: search and filters, custom exercises with both loading choices, read-only built-ins that can be archived, and "Create custom exercise" at the bottom of the picker.
+**Why:** all checks, CI and deploy pass, the tests cover every "Done when", the plugin boundaries hold, and Joel's iPhone checks passed. The fixes left are small and don't risk data.
+**Follow-up 37b:** (1) the exercise page's History link never shows, because the History plugin has no per-exercise screen; task 35 never asked for one and task 37 assumed it. The plugin gets one. (2) Joel asked to block saving a duplicate exercise name, not just warn. (3) Joel: Hip Thrust (Dumbbell) reads the weight as the total (one dumbbell on the hips), not each.
+**Plan changes:** none beyond 37b. Reviewer lesson: when a task links to another task's screen, check the other task actually builds it.
+**Tag:** `m8`, made by Joel as a GitHub release on `main` after this review merges.
+
 ## 2026-12-05: Guiding principles
 
 **Decision:** Add a Guiding principles section to `PLAN.md` (and a pointer in `CLAUDE.md`) with Joel's two principles, quoted: "Research based features should be a guiding principle of the project" and "clean and simple is another guiding principle", the second mostly for the interface. They apply to every later feature and UI decision.

@@ -98,6 +98,7 @@ If Claude says it's blocked, it tells you why. Usually a previous pull request i
 4. Always use the home screen icon, not a Safari tab. On iPhone they keep separate data.
 5. When the app shows "Update ready: Reload", tap it on the start screen (it never shows during a workout).
 6. Logging works from milestone 2: Log tab, **Start empty workout**, **Add exercise**, then **Log set** for each set. Each set is saved the moment you tap. Back up after each workout or two (section 10).
+7. The exercise library works from milestone 8: More, **Library**. Search and filter, open an exercise to see it, or tap **Create custom exercise** (also at the bottom of the Add exercise picker). A custom exercise sets **Weight is** (Total or Each side) and **How you do it** (Both sides together or One side at a time); these only change the words, like `50 each × 8`. Built-in exercises can be archived but not changed. Archiving hides an exercise from the picker; past workouts and routines keep it.
 
 ## 10. Backing up and restoring your data (after milestone 3)
 
@@ -106,7 +107,7 @@ Your workouts live only on your phone. Deleting the home screen icon deletes the
 - **Back up:** More, **Backup & export**, **Back up now (JSON)**. Choose **Save to Files** (iCloud Drive is a good place). The Log screen shows a reminder once you've gone more than 7 days without a backup (change the days in Settings; 0 turns it off).
 - **Restore:** same screen, under **Restore from backup** choose the backup file, read the counts, tap **Replace all my data**. This replaces everything on the phone with the file's contents.
 - **Undo a restore:** **Undo last restore** on the same screen, until you restore again.
-- **Spreadsheet copy:** **Export sets (CSV)** gives one row per set for Numbers, Excel, R or Python. It can't be restored from. Each row has `logged_at`, the moment you first logged that set (edits don't change it), and the workout's `time_zone`, so it can be lined up with heart rate data.
+- **Spreadsheet copy:** **Export sets (CSV)** gives one row per set for Numbers, Excel, R or Python. It can't be restored from. Each row has `logged_at`, the moment you first logged that set (edits don't change it), and the workout's `time_zone`, so it can be lined up with heart rate data. It also has `weight_means` (`total`, or `each` for one dumbbell, stack or side) and `sides` (`bilateral`, or `unilateral` when reps count per side); the `weight` column is always the number you typed.
 
 ## 11. Git cheat sheet
 
