@@ -4,6 +4,16 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-05: Guiding principles
+
+**Decision:** Add a Guiding principles section to `PLAN.md` (and a pointer in `CLAUDE.md`) with Joel's two principles, quoted: "Research based features should be a guiding principle of the project" and "clean and simple is another guiding principle", the second mostly for the interface. They apply to every later feature and UI decision.
+**Why:** Joel stated both on Dec 5 while discussing the warm-up rest timer.
+
+## 2026-12-05: Rest after warm-up sets (37d)
+
+**Decision:** Add task 37d, in milestone 9 after 37c and before 38. A new rest timer setting, "Rest after warm-up sets": Same as working sets (default), 0:30, 0:45, 1:00 or Off. It applies after every warm-up set; the app doesn't try to spot the last warm-up, since it can't know the next set and +15 s covers a heavy one. Working sets keep their per-exercise rest. All in the rest timer plugin, using the set's kind from `set.logged`; no core, plugin API or data change.
+**Why:** Joel's idea (Dec 5): light warm-ups don't need a full rest; he suggested 30 to 45 seconds. The default changes nothing, so anyone can ignore it ("clean and simple"). A literature search on Dec 5 found no study comparing rest lengths after warm-up sets (warm-up studies vary set count and load, not rest), so the help text says the choice is a sensible default, not a research finding.
+
 ## 2026-12-05: Done button on exercise cards (37c)
 
 **Decision:** Add task 37c, first in milestone 9 (after milestone 8's follow-up 37b, before task 38). Each open card on the Log screen gets a "Done" button that folds it to one row with its working sets and moves it below the open cards, so the next exercise is at the top. Tapping a folded card reopens it. Done is display only: the saved exercise order never changes, so it doesn't set off "Save changes to this routine?". It is kept in a new core setting, `core.doneExercises`, so it survives a reload mid-workout and needs no schema change; it is cleared on Finish or Discard.

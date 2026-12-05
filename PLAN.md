@@ -46,6 +46,13 @@ Everything the work needs is in this repository, so it does not depend on any on
 
 docs/MANUAL.md walks through each of these in more detail.
 
+## Guiding principles
+
+Joel's two principles for every feature and UI decision, in his words (Dec 5, 2026):
+
+1. "Research based features should be a guiding principle of the project." Check the training research before adding a training feature, and say plainly when the evidence is thin or missing (in help text too).
+2. "Clean and simple is another guiding principle." Mostly about the interface: few settings, defaults that change nothing until someone opts in, nothing extra to tap while logging.
+
 ## Goals and non-goals
 
 ### Goals for version 1
@@ -89,7 +96,7 @@ docs/MANUAL.md walks through each of these in more detail.
 6. History and editing past workouts (34, 35)
 7. Calendar (36)
 8. Exercise library and custom exercises (36a, 37)
-9. iPhone polish and version 1.0 (37c, 38 to 41)
+9. iPhone polish and version 1.0 (37c, 37d, 38 to 41)
 
 Details and the task index: docs/milestones.md.
 
