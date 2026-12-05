@@ -89,7 +89,7 @@ docs/MANUAL.md walks through each of these in more detail.
 6. History and editing past workouts (34, 35)
 7. Calendar (36)
 8. Exercise library and custom exercises (36a, 37)
-9. iPhone polish and version 1.0 (38 to 41)
+9. iPhone polish and version 1.0 (37c, 38 to 41)
 
 Details and the task index: docs/milestones.md.
 

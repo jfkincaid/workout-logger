@@ -135,6 +135,7 @@ Validation limits (enforced in services, not only the UI): weight 0 to 2000, rep
 | `core.backupNudgeDays` | number | `7` |
 | `core.weekStartsOn` | `0 \| 1` | `0` (Sunday) |
 | `core.keepScreenOn` | boolean | `false` |
+| `core.doneExercises` | `{ workoutId: Id; workoutExerciseIds: Id[] }` or null | `null` (cards marked Done on the Log screen, in the order marked; ignored unless `workoutId` is the workout in progress; task 37c) |
 
 ### 4.4 Built-in exercise library (`src/core/data/exercises.json`)
 
