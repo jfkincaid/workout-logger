@@ -4,6 +4,11 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-05: Save exercises in the order done (37f)
+
+**Decision:** Add task 37f, in milestone 9 after 37e, before 38. Finishing a workout (the Finish button or the 12-hour dialog) rewrites its exercises' saved order to the order they were done, by the time each one's first set was logged; exercises with no sets follow in planned order. Nothing changes during the workout, and past workouts keep their order. "Save changes to this routine?" still compares against the planned order as it stands at Finish, so a deliberate Move up or Move down still asks and an order forced by equipment doesn't; Save gives the routine the planned order. No new UI and no migration.
+**Why:** Joel asked for it to be written as a task on Dec 5, from a builder's draft he pasted. The draft had the routine question ignore order; Joel chose to keep deliberate reorders asking instead. Checking `main` found that saving to the routine happens after the finish and copies the workout's order then, so the task keeps the planned order for that save. Research on exercise order (Simão and colleagues, 2012) finds later exercises usually get fewer reps, so the true order helps read the numbers.
+
 ## 2026-12-05: Swipe from the left edge to go back (37e)
 
 **Decision:** Add task 37e, in milestone 9 after 37c and 37d, before 38. On any screen that isn't a tab's first screen, a swipe in from the left edge goes back, doing exactly what that screen's Back link does. It is built once in the app shell. It starts only within 20 px of the edge and goes back only when the finger lifts after at least 80 px to the right with little up-or-down movement (defaults, not research findings). It ignores text fields and open sheets, and won't fire a second back if the browser already went back. Settings and plugin screens opened from More get the Back link they lack today. No sliding animation.
