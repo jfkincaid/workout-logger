@@ -45,6 +45,8 @@ const toDraft = (e: Exercise): Draft => ({
   notes: e.notes ?? '',
 });
 
+const comparable = (name: string): string => name.trim().replace(/\s+/g, ' ').toLowerCase();
+
 /** Back to the screen the person came from; straight to the Library when the app opened here. */
 function goBack(): void {
   if (hasAppHistory()) window.history.back();
@@ -201,7 +203,8 @@ export function ExerciseEditScreen(): JSX.Element {
   const cleanName = normalizeName(draft.name);
   const duplicate =
     cleanName !== null &&
-    data.others.some((o) => o.name.trim().toLowerCase() === cleanName.toLowerCase());
+    cleanName !== exercise?.name &&
+    data.others.some((o) => comparable(o.name) === comparable(cleanName));
   const set = <K extends keyof Draft>(key: K, value: Draft[K]): void =>
     setDraft((d) => ({ ...d, [key]: value }));
   const toggleSecondary = (m: Muscle): void =>
@@ -335,7 +338,7 @@ export function ExerciseEditScreen(): JSX.Element {
               onInput={(e) => set('notes', e.currentTarget.value)}
             />
           </label>
-          <Button type="submit" variant="primary">
+          <Button type="submit" variant="primary" disabled={duplicate}>
             {exercise ? 'Save' : 'Create exercise'}
           </Button>
         </Stack>

@@ -52,7 +52,7 @@ export function ExercisesView({
   );
 }
 
-function Sessions({
+export function Sessions({
   ctx,
   version,
   exercise,
@@ -61,7 +61,7 @@ function Sessions({
   ctx: PluginContext;
   version: number;
   exercise: Readonly<Exercise>;
-  onBack: () => void;
+  onBack?: () => void;
 }): JSX.Element {
   const [rows, setRows] = useState<SetWithContext[] | null>(null);
   const [shown, setShown] = useState(PAGE_SIZE);
@@ -87,9 +87,11 @@ function Sessions({
 
   return (
     <div>
-      <button type="button" class="history__back" onClick={onBack}>
-        ‹ Exercises
-      </button>
+      {onBack ? (
+        <button type="button" class="history__back" onClick={onBack}>
+          ‹ Exercises
+        </button>
+      ) : null}
       <h2>{exercise.name}</h2>
       {rows === null ? <p class="history__note">Loading…</p> : null}
       {rows !== null && sessions.length === 0 ? (
