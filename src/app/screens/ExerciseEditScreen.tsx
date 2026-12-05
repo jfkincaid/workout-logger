@@ -7,7 +7,8 @@ import { Button, Chip, Stack, confirm, showToast } from '../../ui';
 import { EQUIPMENT, MUSCLES, label } from '../components/ExercisePicker';
 import { useCore } from '../coreContext';
 import { useQuery } from '../hooks/useQuery';
-import { hasAppHistory, navigate, useRoute } from '../router';
+import { goBack as goBackTo } from '../back';
+import { useRoute } from '../router';
 
 interface ExerciseData {
   exercise: Exercise | null;
@@ -49,8 +50,7 @@ const comparable = (name: string): string => name.trim().replace(/\s+/g, ' ').to
 
 /** Back to the screen the person came from; straight to the Library when the app opened here. */
 function goBack(): void {
-  if (hasAppHistory()) window.history.back();
-  else navigate('/library');
+  goBackTo({ fallback: '/library', useHistory: true });
 }
 
 const BACK = (

@@ -13,13 +13,15 @@ import { ExerciseCard } from '../components/ExerciseCard';
 import { ExercisePicker } from '../components/ExercisePicker';
 import { useCore } from '../coreContext';
 import { useQuery } from '../hooks/useQuery';
-import { hasAppHistory, navigate, useRoute } from '../router';
+import { goBack as goBackTo, type BackTarget } from '../back';
+import { useRoute } from '../router';
 import { fromLocalInput, toLocalInput } from './localTime';
+
+const WORKOUT_BACK: BackTarget = { fallback: '/log', useHistory: true };
 
 /** Back to where the person came from; straight to Log when the app was opened on this screen. */
 function goBack(): void {
-  if (hasAppHistory()) window.history.back();
-  else navigate('/log');
+  goBackTo(WORKOUT_BACK);
 }
 
 const BACK = (
