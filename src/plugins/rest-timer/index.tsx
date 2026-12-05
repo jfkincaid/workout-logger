@@ -9,7 +9,7 @@ const restTimerPlugin: Plugin = {
   manifest: {
     id: 'rest-timer',
     name: 'Rest timer',
-    version: '1.0.0',
+    version: '1.1.0',
     apiVersion: PLUGIN_API_VERSION,
     description: 'Counts down your rest after each set.',
   },
@@ -20,6 +20,20 @@ const restTimerPlugin: Plugin = {
         label: 'Start automatically after each set',
         type: 'boolean',
         default: true,
+      },
+      {
+        key: 'warmupRest',
+        label: 'Rest after warm-up sets',
+        type: 'select',
+        default: 'same',
+        options: [
+          { value: 'same', label: 'Same as working sets' },
+          { value: '30', label: '0:30' },
+          { value: '45', label: '0:45' },
+          { value: '60', label: '1:00' },
+          { value: 'off', label: 'Off' },
+        ],
+        help: 'A shorter rest after light warm-ups. No study has compared warm-up rest lengths, so this is a sensible default, not a research finding.',
       },
       {
         key: 'chime',

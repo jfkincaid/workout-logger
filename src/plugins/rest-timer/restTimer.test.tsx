@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import type { CoreEventName, CoreEvents, PluginContext, WorkoutSet } from '../../plugin-api';
 import { RestBar } from './RestBar';
-import { ENDED_MS, formatClock, OVER_MS, RestTimer, STATE_KEY } from './restTimer';
+import { ENDED_MS, formatClock, OVER_MS, restForSet, RestTimer, STATE_KEY } from './restTimer';
 import restTimerPlugin from './index';
 
 type Handler = (payload: never) => void | Promise<void>;
@@ -37,8 +37,8 @@ function setup(store = new Map<string, unknown>(), opts: { visible?: boolean } =
   async function emit<E extends CoreEventName>(name: E, payload: CoreEvents[E]): Promise<void> {
     for (const h of handlers.get(name) ?? []) await h(payload as never);
   }
-  const logSet = (restSeconds: number, workoutId = 'w1') =>
-    emit('set.logged', { set: { workoutId } as WorkoutSet, restSeconds });
+  const logSet = (restSeconds: number, workoutId = 'w1', kind: 'warmup' | 'working' = 'working') =>
+    emit('set.logged', { set: { workoutId, kind } as WorkoutSet, restSeconds });
   return {
     ctx,
     store,
@@ -66,6 +66,100 @@ describe('formatClock', () => {
     expect(formatClock(42_000)).toBe('0:42');
     expect(formatClock(125_000)).toBe('2:05');
     expect(formatClock(-5)).toBe('0:00');
+  });
+});
+
+describe('restForSet', () => {
+  it('applies each warm-up choice', () => {
+    expect(restForSet('warmup', 120, 'same')).toBe(120);
+    expect(restForSet('warmup', 120, '30')).toBe(30);
+    expect(restForSet('warmup', 120, '45')).toBe(45);
+    expect(restForSet('warmup', 120, '60')).toBe(60);
+    expect(restForSet('warmup', 120, 'off')).toBe(0);
+  });
+  it('leaves working sets alone, and unknown or missing values mean the same', () => {
+    for (const c of ['same', '30', '45', '60', 'off']) {
+      expect(restForSet('working', 120, c)).toBe(120);
+    }
+    expect(restForSet('warmup', 120, 'bogus')).toBe(120);
+    expect(restForSet('warmup', 120, undefined)).toBe(120);
+  });
+});
+
+describe('RestTimer warm-up rest', () => {
+  it('default: a warm-up starts the same 2:00 as a working set', async () => {
+    const s = setup();
+    const t = new RestTimer(s.ctx);
+    await t.start();
+    await s.logSet(120, 'w1', 'warmup');
+    expect(t.view()).toMatchObject({ kind: 'running', remainingMs: 120_000 });
+    t.stop();
+  });
+
+  it.each([
+    ['30', 30_000],
+    ['45', 45_000],
+    ['60', 60_000],
+  ])('with %s a warm-up starts that rest', async (choice, ms) => {
+    const s = setup();
+    s.settings.set('warmupRest', choice);
+    const t = new RestTimer(s.ctx);
+    await t.start();
+    await s.logSet(120, 'w1', 'warmup');
+    expect(t.view()).toMatchObject({ kind: 'running', remainingMs: ms });
+    t.stop();
+  });
+
+  it('off: a warm-up starts nothing, and a running timer keeps running', async () => {
+    const s = setup();
+    const t = new RestTimer(s.ctx);
+    await t.start();
+    s.settings.set('warmupRest', 'off');
+    await s.logSet(120, 'w1', 'warmup');
+    expect(t.view().kind).toBe('idle');
+    s.settings.set('warmupRest', 'same');
+    await s.logSet(120);
+    s.settings.set('warmupRest', 'off');
+    vi.advanceTimersByTime(20_000);
+    await s.logSet(120, 'w1', 'warmup');
+    expect(t.view()).toMatchObject({ kind: 'running', remainingMs: 100_000 });
+    t.stop();
+  });
+
+  it('working sets are unaffected', async () => {
+    const s = setup();
+    s.settings.set('warmupRest', '45');
+    const t = new RestTimer(s.ctx);
+    await t.start();
+    await s.logSet(120);
+    expect(t.view()).toMatchObject({ remainingMs: 120_000 });
+    t.stop();
+  });
+
+  it('auto-start off still starts nothing after a warm-up', async () => {
+    const s = setup();
+    s.settings.set('autoStart', false);
+    s.settings.set('warmupRest', '45');
+    const t = new RestTimer(s.ctx);
+    await t.start();
+    await s.logSet(120, 'w1', 'warmup');
+    expect(t.view().kind).toBe('idle');
+    expect(s.store.has(STATE_KEY)).toBe(false);
+    t.stop();
+  });
+
+  it('reload mid-rest shows the warm-up rest left', async () => {
+    const s = setup();
+    s.settings.set('warmupRest', '45');
+    const first = new RestTimer(s.ctx);
+    await first.start();
+    await s.logSet(120, 'w1', 'warmup');
+    first.stop();
+    vi.advanceTimersByTime(20_000);
+    const second = new RestTimer(setup(s.store).ctx);
+    await second.start();
+    expect(second.view()).toEqual({ kind: 'running', workoutId: 'w1', remainingMs: 25_000 });
+    second.stop();
   });
 });
 
@@ -299,7 +393,7 @@ describe('RestBar', () => {
 });
 
 describe('plugin', () => {
-  it('registers two settings, with the iPhone note, and one header slot', async () => {
+  it('registers three settings, with the iPhone note, and one header slot', async () => {
     const s = setup();
     const register = vi.fn();
     const registerSlot = vi.fn();
@@ -310,9 +404,14 @@ describe('plugin', () => {
     } as unknown as PluginContext;
     await restTimerPlugin.activate(ctx);
     expect(registerSlot).toHaveBeenCalledWith('workout.header', expect.any(Function));
-    const defs = register.mock.calls[0]?.[0] as { key: string; default: boolean; help?: string }[];
+    const defs = register.mock.calls[0]?.[0] as {
+      key: string;
+      default: boolean | string;
+      help?: string;
+    }[];
     expect(defs.map((d) => [d.key, d.default])).toEqual([
       ['autoStart', true],
+      ['warmupRest', 'same'],
       ['chime', true],
     ]);
     expect(

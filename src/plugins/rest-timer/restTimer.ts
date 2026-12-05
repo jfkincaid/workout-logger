@@ -37,6 +37,18 @@ function isRestState(value: unknown): value is RestState {
   );
 }
 
+/** Seconds to rest after a set. Warm-ups can use a shorter rest or none (the "warmupRest" setting). */
+export function restForSet(
+  kind: 'warmup' | 'working',
+  restSeconds: number,
+  warmupRest: string | undefined,
+): number {
+  if (kind !== 'warmup') return restSeconds;
+  if (warmupRest === 'off') return 0;
+  if (warmupRest === '30' || warmupRest === '45' || warmupRest === '60') return Number(warmupRest);
+  return restSeconds;
+}
+
 /** "0:42" or "12:05". */
 export function formatClock(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000));
@@ -60,7 +72,7 @@ export class RestTimer {
     const { events } = this.ctx;
     this.disposers.push(
       events.on('set.logged', ({ set, restSeconds }) =>
-        this.onSetLogged(set.workoutId, restSeconds),
+        this.onSetLogged(set.workoutId, set.kind, restSeconds),
       ),
       events.on('workout.finished', () => this.clear()),
       events.on('workout.discarded', () => this.clear()),
@@ -127,9 +139,16 @@ export class RestTimer {
     await this.setState(null);
   }
 
-  private async onSetLogged(workoutId: string, restSeconds: number): Promise<void> {
+  private async onSetLogged(
+    workoutId: string,
+    kind: 'warmup' | 'working',
+    setRestSeconds: number,
+  ): Promise<void> {
     const auto = await this.ctx.settings.get<boolean>('autoStart');
-    if (auto === false || restSeconds <= 0) return;
+    if (auto === false) return;
+    const warmupRest = await this.ctx.settings.get<string>('warmupRest');
+    const restSeconds = restForSet(kind, setRestSeconds, warmupRest);
+    if (restSeconds <= 0) return;
     this.notice = null;
     this.wasAway = false;
     await this.setState({
