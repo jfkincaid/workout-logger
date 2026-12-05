@@ -65,6 +65,10 @@ button {
   padding: var(--space-4);
 }
 
+html.sheet-open .app-main {
+  overflow: hidden;
+}
+
 .app-nav {
   display: flex;
   background: var(--color-surface);

@@ -64,6 +64,7 @@ export function ExerciseCardMenu({
         <Button variant="danger" onClick={onRemove}>
           Remove
         </Button>
+        <Button onClick={onClose}>Cancel</Button>
       </Stack>
     </Sheet>
   );

@@ -67,6 +67,7 @@ export function WorkoutHeader({
         >
           Discard workout
         </Button>
+        <Button onClick={() => setMenuOpen(false)}>Cancel</Button>
       </Sheet>
       <Sheet open={renaming} title="Rename workout" onClose={() => setRenaming(false)}>
         <input
