@@ -44,6 +44,7 @@ Builders: change only your task's row, inside your pull request. On `main` a row
 | 37 | [Library screen and custom exercises](docs/tasks/37-library-screen-and-custom-exercises.md) | 8 | 14, 23, 36a | done | #73 |
 | 37c | [Done button on exercise cards](docs/tasks/37c-done-button-on-exercise-cards.md) | 9 | 17, 18, 31, 36a | todo | |
 | 37d | [Rest after warm-up sets](docs/tasks/37d-rest-after-warm-up-sets.md) | 9 | 33, 33a | todo | |
+| 37e | [Swipe from the left edge to go back](docs/tasks/37e-swipe-from-left-edge-to-go-back.md) | 9 | 6, 34a, 37, 37b | todo | |
 | 38 | [Install hint and iOS fit and finish](docs/tasks/38-install-hint-and-ios-fit.md) | 9 | 6, 11 | todo | |
 | 39 | [Keep screen on during workouts](docs/tasks/39-keep-screen-on-during-workouts.md) | 9 | 11, 18 | todo | |
 | 40 | [Content Security Policy and privacy audit](docs/tasks/40-content-security-policy-and-privacy.md) | 9 | 25 | todo | |
