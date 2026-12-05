@@ -131,6 +131,7 @@ const PRESETS: Record<string, { weightMeans?: string; sides?: string }> = {
   'Lunge (Dumbbell)': { weightMeans: 'each', sides: 'unilateral' },
   'Overhead Triceps Extension (Dumbbell)': {},
   'Goblet Squat (Dumbbell)': {},
+  'Hip Thrust (Dumbbell)': {},
   'Crossover (Cable)': { weightMeans: 'each' },
   'Lateral Raise (Cable)': { sides: 'unilateral' },
   'Woodchopper (Cable)': { sides: 'unilateral' },

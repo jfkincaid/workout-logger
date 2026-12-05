@@ -12,6 +12,7 @@ import type {
   WorkoutSummary,
 } from '../../plugin-api';
 import { setLabel } from './format';
+import { ExerciseHistoryScreen } from './ExerciseHistoryScreen';
 import { HistoryScreen } from './HistoryScreen';
 import historyPlugin from './index';
 import { registry } from '../registry';
@@ -163,6 +164,34 @@ describe('History plugin', () => {
     } as unknown as PluginContext);
     expect(tabs).toEqual([expect.objectContaining({ label: 'History', order: 20 })]);
     expect(screens[0]?.title).toBe('Workouts');
+    expect(screens[1]).toMatchObject({
+      id: 'exercise',
+      pathParams: ['exerciseId'],
+    });
+    expect(historyPlugin.manifest.version).toBe('1.2.0');
+  });
+
+  it('shows an exercise\'s sessions from its id, and "Exercise not found" for an unknown id', async () => {
+    const w = workout('b1', '2026-01-25', 'Bench 25');
+    const ctx = {
+      pluginId: 'history',
+      history: {
+        getExercise: async (id: string) =>
+          id === 'bench' ? exercise('bench', 'Bench Press') : null,
+        setsForExercise: async () => [
+          { set: makeSet('b1-s2', w, 1, 'working'), workout: w },
+          { set: makeSet('b1-s1', w, 0, 'warmup'), workout: w },
+        ],
+      },
+      events: { on: () => () => undefined },
+      ui: { linkTo: () => '#/workout/b1' },
+    } as unknown as PluginContext;
+    render(<ExerciseHistoryScreen params={{ exerciseId: 'bench' }} ctx={ctx} />);
+    await screen.findByRole('heading', { name: 'Bench Press' });
+    await screen.findByText(/185/);
+    cleanup();
+    render(<ExerciseHistoryScreen params={{ exerciseId: 'nope' }} ctx={ctx} />);
+    await screen.findByText('Exercise not found');
   });
 
   it('groups workouts by month, newest first, with a link to each', async () => {

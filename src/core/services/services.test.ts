@@ -92,6 +92,43 @@ describe('exerciseService', () => {
     expect(s.log).toEqual([]);
   });
 
+  it('refuses a duplicate name on create and rename, ignoring case, spacing, archived and built-in', async () => {
+    const a = await seedExercise(s, 'Cable Fly');
+    const b = await seedExercise(s, 'Other');
+    const dup = (name: string) => ({
+      name,
+      equipment: 'cable' as const,
+      primaryMuscle: 'chest' as const,
+    });
+    await expect(s.exercises.createCustom(dup('  cable   FLY '))).rejects.toThrow(
+      'You already have an exercise with this name.',
+    );
+    await expect(s.exercises.editCustom(b.id, { name: 'cable fly' })).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    // archived exercises still count
+    await s.exercises.archive(a.id);
+    await expect(s.exercises.createCustom(dup('Cable Fly'))).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    // built-in names count too
+    await s.repo.putExercise({
+      ...a,
+      id: 'builtin-1',
+      name: 'Bench Press (Barbell)',
+      source: 'builtin',
+      archived: false,
+    });
+    await expect(s.exercises.createCustom(dup('bench press (barbell)'))).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    // keeping its own name (even with different case) still saves
+    const kept = await s.exercises.editCustom(b.id, { name: 'Other', notes: 'ok' });
+    expect(kept.notes).toBe('ok');
+    const recased = await s.exercises.editCustom(b.id, { name: 'OTHER' });
+    expect(recased.name).toBe('OTHER');
+  });
+
   it('hides archived exercises from the picker list but can show them', async () => {
     const a = await seedExercise(s, 'A');
     await seedExercise(s, 'B');

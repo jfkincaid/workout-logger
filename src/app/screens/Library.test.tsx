@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { createCore } from '../../core';
 import type { Exercise } from '../../core/model/types';
 import { createMemoryRepository } from '../../core/services/testRepo';
+import { createExtensionPoints, PluginHostContext } from '../../plugin-host/extensionPoints';
 import { ConfirmHost } from '../../ui';
 import { ExercisePicker } from '../components/ExercisePicker';
 import { CoreContext } from '../coreContext';
@@ -60,15 +61,21 @@ describe('Library and exercise screens', () => {
     expect(screen.getByRole('region', { name: 'Custom' })).toBeTruthy();
   });
 
-  it('creates a custom exercise with Each side and One side at a time, warning about a duplicate name', async () => {
+  it('creates a custom exercise with Each side and One side at a time, greying out Create for a duplicate name', async () => {
     const { core, view } = await setup();
     window.location.hash = '#/library/new';
     view(<ExerciseEditScreen />);
     const name = await screen.findByLabelText('Name');
     fireEvent.input(name, { target: { value: 'my curl' } });
     await screen.findByText('You already have an exercise with this name.');
+    expect(
+      (screen.getByRole('button', { name: 'Create exercise' }) as HTMLButtonElement).disabled,
+    ).toBe(true);
     fireEvent.input(name, { target: { value: 'Split Squat (Dumbbell)' } });
     expect(screen.queryByText('You already have an exercise with this name.')).toBeNull();
+    expect(
+      (screen.getByRole('button', { name: 'Create exercise' }) as HTMLButtonElement).disabled,
+    ).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Each side' }));
     fireEvent.click(screen.getByRole('button', { name: 'One side at a time' }));
     fireEvent.click(screen.getByRole('button', { name: 'Create exercise' }));
@@ -162,6 +169,46 @@ describe('Library and exercise screens', () => {
     view(<RoutineEditScreen />);
     const list = await screen.findByLabelText('Exercises in this routine');
     expect(within(list).getByText('My Curl (archived)')).toBeTruthy();
+  });
+
+  it('shows the History link when the History plugin has its exercise screen', async () => {
+    const { core } = await setup();
+    const extensions = createExtensionPoints();
+    window.location.hash = '#/library/a';
+    const { rerender } = render(
+      <CoreContext.Provider value={core}>
+        <PluginHostContext.Provider value={{ extensions, statuses: [] }}>
+          <ExerciseEditScreen />
+        </PluginHostContext.Provider>
+      </CoreContext.Provider>,
+    );
+    await screen.findByRole('heading', { name: 'Bench Press (Barbell)' });
+    expect(screen.queryByRole('link', { name: 'History' })).toBeNull();
+    extensions.screens.add('history', {
+      id: 'exercise',
+      title: 'Exercise history',
+      pathParams: ['exerciseId'],
+      component: () => null,
+    });
+    rerender(
+      <CoreContext.Provider value={core}>
+        <PluginHostContext.Provider value={{ extensions, statuses: [] }}>
+          <ExerciseEditScreen />
+        </PluginHostContext.Provider>
+      </CoreContext.Provider>,
+    );
+    const link = await screen.findByRole('link', { name: 'History' });
+    expect(link.getAttribute('href')).toBe('#/p/history/exercise/a');
+  });
+
+  it('keeps Save enabled when an exercise keeps its own name', async () => {
+    const { view } = await setup();
+    window.location.hash = '#/library/b';
+    view(<ExerciseEditScreen />);
+    await screen.findByLabelText('Name');
+    expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(
+      false,
+    );
   });
 
   it('offers Create custom exercise at the bottom of the picker', async () => {

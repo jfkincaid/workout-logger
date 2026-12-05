@@ -37,6 +37,10 @@ export interface ExerciseServiceDeps {
   clock: Clock;
 }
 
+/** Names match ignoring case and extra spaces. */
+const comparable = (name: string): string =>
+  (normalizeName(name) ?? name).replace(/\s+/g, ' ').toLowerCase();
+
 export function createExerciseService(deps: ExerciseServiceDeps): ExerciseService {
   const { repository, events, clock } = deps;
 
@@ -71,6 +75,14 @@ export function createExerciseService(deps: ExerciseServiceDeps): ExerciseServic
     }
   };
 
+  /** Throws when another exercise (built-in or custom, archived too) already has this name. */
+  const refuseDuplicate = async (name: string, selfId: Id | null): Promise<void> => {
+    const wanted = comparable(name);
+    const all = await repository.listExercises({ includeArchived: true });
+    if (all.some((e) => e.id !== selfId && comparable(e.name) === wanted))
+      throw new ValidationError('You already have an exercise with this name.');
+  };
+
   const setArchived = async (id: Id, archived: boolean): Promise<Exercise> => {
     const current = await require(id);
     const next: Exercise = { ...current, archived, updatedAt: nowIso(clock) };
@@ -92,9 +104,11 @@ export function createExerciseService(deps: ExerciseServiceDeps): ExerciseServic
 
     async createCustom(input) {
       const now = nowIso(clock);
+      const name = cleanName(input.name);
+      await refuseDuplicate(name, null);
       const exercise: Exercise = {
         id: newId(),
-        name: cleanName(input.name),
+        name,
         equipment: input.equipment,
         primaryMuscle: input.primaryMuscle,
         secondaryMuscles: [...(input.secondaryMuscles ?? [])],
@@ -119,7 +133,11 @@ export function createExerciseService(deps: ExerciseServiceDeps): ExerciseServic
         );
       }
       const next: Exercise = { ...current, updatedAt: nowIso(clock) };
-      if (changes.name !== undefined) next.name = cleanName(changes.name);
+      if (changes.name !== undefined) {
+        const name = cleanName(changes.name);
+        if (name !== current.name) await refuseDuplicate(name, id);
+        next.name = name;
+      }
       if (changes.equipment !== undefined) next.equipment = changes.equipment;
       if (changes.primaryMuscle !== undefined) next.primaryMuscle = changes.primaryMuscle;
       if (changes.secondaryMuscles !== undefined)
