@@ -23,6 +23,10 @@ An iPhone lifting logger built as an offline Progressive Web App: Preact + TypeS
 10. No new npm packages beyond the list in section 2 without a reason in the pull request.
 11. If the plan seems wrong, finish what you can, explain in the pull request, and leave the plan alone.
 
+## Guiding principles
+
+Joel's words: "Research based features should be a guiding principle of the project" and "clean and simple is another guiding principle", mostly for the UI. Details in `PLAN.md`, Guiding principles. Raise a conflict in the pull request; don't decide it yourself.
+
 ## Reviews
 
 `/review-milestone N` and `/final-gate` (run on the Fable model) follow `REVIEW.md`. Reviewers change docs and STATUS.md only, never app code; fixes become follow-up rows.
