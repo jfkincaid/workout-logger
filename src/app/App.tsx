@@ -1,4 +1,7 @@
 import type { JSX } from 'preact';
+import { useRef } from 'preact/hooks';
+import { backTarget, type BackTarget } from './back';
+import { useEdgeSwipeBack } from './useEdgeSwipeBack';
 import { useCore } from './coreContext';
 import { useQuery } from './hooks/useQuery';
 import { useUpdatePrompt } from './hooks/useUpdatePrompt';
@@ -19,7 +22,7 @@ import '../ui/styles/tokens.css';
 import '../ui/styles/base.css';
 import '../ui/styles/components.css';
 
-function renderRoute(route: Route): JSX.Element {
+function renderRoute(route: Route, back: BackTarget | null): JSX.Element {
   switch (route.name) {
     case 'log':
       return <LogScreen />;
@@ -38,7 +41,14 @@ function renderRoute(route: Route): JSX.Element {
     case 'more':
       return <MoreScreen />;
     case 'plugin':
-      return <PluginScreen pluginId={route.pluginId} screenId={route.screenId} rest={route.rest} />;
+      return (
+        <PluginScreen
+          pluginId={route.pluginId}
+          screenId={route.screenId}
+          rest={route.rest}
+          back={back}
+        />
+      );
   }
 }
 
@@ -58,13 +68,16 @@ export function App() {
   const { extensions } = usePluginHost();
   const pluginTabs = useExtensionList(extensions.navTabs);
   const { bar: tabs } = layoutTabs(pluginTabs.map(toNavTab));
+  const back = backTarget(route, tabs);
+  const mainRef = useRef<HTMLElement>(null);
+  useEdgeSwipeBack(mainRef, back);
   const path = routePath(route);
   // A screen with no tab of its own (Library, Settings, a plugin screen) lives under More.
   const current = tabs.some((t) => t.path === path) ? path : '/more';
   return (
     <div class="app-shell">
       <h1 class="visually-hidden">Workout Logger</h1>
-      <main class="app-main">
+      <main class="app-main" ref={mainRef}>
         {showUpdate && (
           <div role="status">
             Update ready:{' '}
@@ -73,7 +86,7 @@ export function App() {
             </button>
           </div>
         )}
-        {renderRoute(route)}
+        {renderRoute(route, back)}
       </main>
       <nav class="app-nav" aria-label="Main">
         {tabs.map((tab) => (

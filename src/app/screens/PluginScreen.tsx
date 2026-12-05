@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import { goBack, type BackTarget } from '../back';
 import { PluginErrorBoundary } from '../../plugin-host/Slot';
 import { useExtensionList, usePluginHost } from '../../plugin-host/extensionPoints';
 
@@ -7,10 +8,17 @@ export interface PluginScreenProps {
   screenId: string;
   /** Path text after `#/p/<pluginId>/<screenId>/`. */
   rest: string;
+  /** Where Back goes; null on a tab's own screen, where there is no Back link. */
+  back?: BackTarget | null;
 }
 
 /** Shows one screen a plugin registered, at `#/p/<pluginId>/<screenId>/...`. */
-export function PluginScreen({ pluginId, screenId, rest }: PluginScreenProps): JSX.Element {
+export function PluginScreen({
+  pluginId,
+  screenId,
+  rest,
+  back = null,
+}: PluginScreenProps): JSX.Element {
   const { extensions } = usePluginHost();
   const screens = useExtensionList(extensions.screens);
   const entry = screens.find((s) => s.pluginId === pluginId && s.def.id === screenId);
@@ -33,6 +41,19 @@ export function PluginScreen({ pluginId, screenId, rest }: PluginScreenProps): J
   const Component = entry.def.component;
   return (
     <section>
+      {back && (
+        <a
+          class="back-link"
+          href={`#${back.fallback}`}
+          onClick={(e) => {
+            e.preventDefault();
+            goBack(back);
+          }}
+        >
+          <span aria-hidden="true">‹</span>
+          Back
+        </a>
+      )}
       <PluginErrorBoundary ctx={ctx}>
         <Component params={params} ctx={ctx} />
       </PluginErrorBoundary>
