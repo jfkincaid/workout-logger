@@ -4,6 +4,11 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-05: Done button on exercise cards (37c)
+
+**Decision:** Add task 37c, first in milestone 9 (after milestone 8's follow-up 37b, before task 38). Each open card on the Log screen gets a "Done" button that folds it to one row with its working sets and moves it below the open cards, so the next exercise is at the top. Tapping a folded card reopens it. Done is display only: the saved exercise order never changes, so it doesn't set off "Save changes to this routine?". It is kept in a new core setting, `core.doneExercises`, so it survives a reload mid-workout and needs no schema change; it is cleared on Finish or Discard.
+**Why:** Joel's idea (Dec 5): a finished exercise sits in the way of the next one. Numbered 37c rather than renumbering tasks 38 to 41. Joel asked for it to be written as a task on Dec 5.
+
 ## 2026-12-05: Milestone 7 third review (calendar)
 
 **Decision:** PASS. Tag `m7`.
