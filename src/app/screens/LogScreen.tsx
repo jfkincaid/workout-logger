@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type {
   Exercise,
   Routine,
@@ -9,6 +9,8 @@ import type {
 } from '../../core/model/types';
 import { isRoutineDiffEmpty, type RoutineDiff } from '../../core/services/routineService';
 import { Button, confirm, showToast } from '../../ui';
+import { displayOrder, markDone, reopen } from '../doneOrder';
+import { DoneCard } from '../components/DoneCard';
 import { ExerciseCard } from '../components/ExerciseCard';
 import { ExercisePicker } from '../components/ExercisePicker';
 import { Slot } from '../../plugin-host/Slot';
@@ -24,6 +26,8 @@ interface ActiveData {
   routines: Routine[];
   items: WorkoutExercise[];
   exercises: Map<string, Exercise>;
+  /** Ids of cards marked Done for this workout, in the order marked. */
+  doneIds: string[];
 }
 
 function targetOf(
@@ -56,6 +60,7 @@ export function LogScreen(): JSX.Element {
           routines: await core.routines.list(),
           items: [],
           exercises: new Map(),
+          doneIds: [],
         };
       }
       const routine =
@@ -68,7 +73,12 @@ export function LogScreen(): JSX.Element {
         const found = await core.repository.getExercise(item.exerciseId);
         if (found) exercises.set(item.exerciseId, found);
       }
-      return { workout, routine, routines: [], items, exercises };
+      const stored = await core.settings.get('doneExercises');
+      const doneIds =
+        stored && stored.workoutId === workout.id
+          ? stored.workoutExerciseIds.filter((id) => items.some((i) => i.id === id))
+          : [];
+      return { workout, routine, routines: [], items, exercises, doneIds };
     },
     [version],
     {
@@ -93,6 +103,21 @@ export function LogScreen(): JSX.Element {
     { routineId: string; workoutId: string; routineName: string; diff: RoutineDiff } | undefined
   >(undefined);
 
+  // Set when Done was tapped, so the next render scrolls the first open card into view.
+  const scrollPending = useRef(false);
+  const doneQueue = useRef<Promise<void>>(Promise.resolve());
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!scrollPending.current || !data) return;
+    scrollPending.current = false;
+    const first = listRef.current?.querySelector<HTMLElement>('section.card');
+    if (!first || typeof first.scrollIntoView !== 'function') return;
+    const rect = first.getBoundingClientRect();
+    const header = document.querySelector('.workout-header')?.getBoundingClientRect().bottom ?? 0;
+    const inView = rect.top >= header && rect.bottom <= window.innerHeight;
+    if (!inView) first.scrollIntoView({ block: 'start' });
+  }, [data]);
+
   const run = (action: () => Promise<unknown>): void => {
     action().catch((e: unknown) =>
       showToast(e instanceof Error ? e.message : 'Something went wrong'),
@@ -107,6 +132,37 @@ export function LogScreen(): JSX.Element {
   const countSets = async (workoutId: string): Promise<WorkoutSet[]> =>
     core.repository.listSets({ workoutId });
 
+  const clearDone = (): Promise<void> => core.settings.set('doneExercises', null);
+
+  // Reads the saved list fresh, one change at a time, so two quick taps on Done both count.
+  const saveDone = (w: Workout, change: (ids: string[]) => string[]): Promise<void> => {
+    const next = doneQueue.current.then(async () => {
+      const stored = await core.settings.get('doneExercises');
+      const current = stored && stored.workoutId === w.id ? stored.workoutExerciseIds : [];
+      await core.settings.set('doneExercises', {
+        workoutId: w.id,
+        workoutExerciseIds: change(current),
+      });
+      setVersion((v) => v + 1);
+    });
+    doneQueue.current = next.catch(() => undefined);
+    return next;
+  };
+
+  // Move among the open cards as shown, passing over folded ones in the saved order.
+  const moveOpen = async (item: WorkoutExercise, direction: 'up' | 'down'): Promise<void> => {
+    const saved = data.items;
+    const open = saved.filter((i) => !data.doneIds.includes(i.id));
+    const at = open.findIndex((i) => i.id === item.id);
+    const neighbour = open[direction === 'up' ? at - 1 : at + 1];
+    if (!neighbour) return;
+    const steps = Math.abs(
+      saved.findIndex((i) => i.id === neighbour.id) - saved.findIndex((i) => i.id === item.id),
+    );
+    for (let n = 0; n < steps; n += 1) await core.workouts.moveExercise(item.id, direction);
+    setVersion((v) => v + 1);
+  };
+
   const finish = async (w: Workout): Promise<void> => {
     const sets = await countSets(w.id);
     if (sets.length === 0) {
@@ -116,7 +172,10 @@ export function LogScreen(): JSX.Element {
         confirmLabel: 'Discard empty workout',
         destructive: true,
       });
-      if (ok) await core.workouts.discardWorkout(w.id);
+      if (ok) {
+        await core.workouts.discardWorkout(w.id);
+        await clearDone();
+      }
       return;
     }
     const ok = await confirm({
@@ -135,6 +194,7 @@ export function LogScreen(): JSX.Element {
       }
     }
     await core.workouts.finishWorkout(w.id);
+    await clearDone();
     if (changes) setRoutineChanges(changes);
     const working = sets.filter((s) => s.kind === 'working').length;
     const exercises = new Set(sets.map((s) => s.workoutExerciseId)).size;
@@ -151,7 +211,10 @@ export function LogScreen(): JSX.Element {
       confirmLabel: 'Discard',
       destructive: true,
     });
-    if (ok) await core.workouts.discardWorkout(w.id);
+    if (ok) {
+      await core.workouts.discardWorkout(w.id);
+      await clearDone();
+    }
   };
 
   // Finish a stale workout at the time of its last set (or its start if it has none).
@@ -159,6 +222,7 @@ export function LogScreen(): JSX.Element {
     const sets = await countSets(w.id);
     if (sets.length === 0) {
       await core.workouts.discardWorkout(w.id);
+      await clearDone();
       showToast('Empty workout discarded');
       return;
     }
@@ -170,6 +234,7 @@ export function LogScreen(): JSX.Element {
     await core.workouts.finishWorkout(w.id, {
       finishedAt: last < w.startedAt ? w.startedAt : last,
     });
+    await clearDone();
   };
 
   const routineDialog = routineChanges ? (
@@ -231,15 +296,46 @@ export function LogScreen(): JSX.Element {
           })
         }
       />
-      {data.items.map((item) => (
-        <ExerciseCard
-          key={item.id}
-          item={item}
-          exercise={data.exercises.get(item.exerciseId)}
-          target={targetOf(data.routine, item)}
-          onChanged={() => setVersion((v) => v + 1)}
-        />
-      ))}
+      <div ref={listRef}>
+        {displayOrder(data.items, data.doneIds).map((item) => {
+          const exercise = data.exercises.get(item.exerciseId);
+          if (data.doneIds.includes(item.id)) {
+            return (
+              <DoneCard
+                key={item.id}
+                item={item}
+                exercise={exercise}
+                onReopen={() => run(() => saveDone(workout, (ids) => reopen(ids, item.id)))}
+              />
+            );
+          }
+          const open = data.items.filter((i) => !data.doneIds.includes(i.id));
+          const at = open.findIndex((i) => i.id === item.id);
+          return (
+            <ExerciseCard
+              key={item.id}
+              item={item}
+              exercise={exercise}
+              target={targetOf(data.routine, item)}
+              onChanged={() => setVersion((v) => v + 1)}
+              onDone={() =>
+                run(async () => {
+                  scrollPending.current = true;
+                  await saveDone(workout, (ids) => markDone(ids, item.id));
+                })
+              }
+              onMove={(direction) => moveOpen(item, direction)}
+              canMoveUp={at > 0}
+              canMoveDown={at < open.length - 1}
+              onRemoved={() => {
+                if (data.doneIds.includes(item.id)) {
+                  run(() => saveDone(workout, (ids) => reopen(ids, item.id)));
+                }
+              }}
+            />
+          );
+        })}
+      </div>
       <Button onClick={() => setPicking(true)}>Add exercise</Button>
       <StaleWorkoutDialog
         open={stale}
