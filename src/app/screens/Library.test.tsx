@@ -93,6 +93,20 @@ describe('Library and exercise screens', () => {
     expect(saved).not.toHaveProperty('sides');
   });
 
+  it('changes the help text with the selected option', async () => {
+    const { view } = await setup();
+    window.location.hash = '#/library/new';
+    view(<ExerciseEditScreen />);
+    await screen.findByText(/^Total: the weight you enter/);
+    fireEvent.click(screen.getByRole('button', { name: 'Each side' }));
+    expect(screen.queryByText(/^Total: the weight you enter/)).toBeNull();
+    expect(screen.getByText(/^Each side: one dumbbell/)).toBeTruthy();
+    expect(screen.getByText(/^Both sides together: both arms/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'One side at a time' }));
+    expect(screen.getByText('Reps count per side.')).toBeTruthy();
+    expect(screen.queryByText(/^Both sides together: both arms/)).toBeNull();
+  });
+
   it('shows built-ins read-only with their loading choices', async () => {
     const { core, view } = await setup();
     const bench = (await core.exercises.get('a'))!;

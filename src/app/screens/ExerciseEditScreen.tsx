@@ -68,8 +68,7 @@ const BACK = (
 function Segmented<T extends string>(props: {
   legend: string;
   value: T;
-  options: { value: T; label: string }[];
-  help: string;
+  options: { value: T; label: string; help: string }[];
   onChange: (value: T) => void;
 }): JSX.Element {
   return (
@@ -85,7 +84,7 @@ function Segmented<T extends string>(props: {
           />
         ))}
       </div>
-      <small>{props.help}</small>
+      <small>{props.options.find((o) => o.value === props.value)?.help}</small>
     </fieldset>
   );
 }
@@ -297,20 +296,34 @@ export function ExerciseEditScreen(): JSX.Element {
             legend="Weight is"
             value={draft.weightMeans}
             options={[
-              { value: 'total', label: 'Total' },
-              { value: 'each', label: 'Each side' },
+              {
+                value: 'total',
+                label: 'Total',
+                help: 'Total: the weight you enter is everything you lift, such as the bar plus all plates.',
+              },
+              {
+                value: 'each',
+                label: 'Each side',
+                help: 'Each side: one dumbbell, one cable stack or one side of a plate-loaded machine.',
+              },
             ]}
-            help="Each side: one dumbbell, one cable stack or one side of a plate-loaded machine."
             onChange={(v) => set('weightMeans', v)}
           />
           <Segmented<Sides>
-            legend="Done"
+            legend="How you do it"
             value={draft.sides}
             options={[
-              { value: 'bilateral', label: 'Both sides together' },
-              { value: 'unilateral', label: 'One side at a time' },
+              {
+                value: 'bilateral',
+                label: 'Both sides together',
+                help: 'Both sides together: both arms or legs work at once, so each rep counts once.',
+              },
+              {
+                value: 'unilateral',
+                label: 'One side at a time',
+                help: 'Reps count per side.',
+              },
             ]}
-            help="Reps count per side."
             onChange={(v) => set('sides', v)}
           />
           {data.hasSets && <small>This changes how this exercise's past sets read.</small>}
