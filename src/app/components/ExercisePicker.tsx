@@ -1,11 +1,12 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Equipment, Exercise, Id, Muscle } from '../../core/model/types';
-import { Chip, Sheet } from '../../ui';
+import { Button, Chip, Sheet } from '../../ui';
 import { useCore } from '../coreContext';
 import { useQuery } from '../hooks/useQuery';
+import { navigate } from '../router';
 
-const EQUIPMENT: Equipment[] = [
+export const EQUIPMENT: Equipment[] = [
   'barbell',
   'dumbbell',
   'machine',
@@ -17,7 +18,7 @@ const EQUIPMENT: Equipment[] = [
   'other',
 ];
 
-const MUSCLES: Muscle[] = [
+export const MUSCLES: Muscle[] = [
   'chest',
   'back',
   'lats',
@@ -39,7 +40,7 @@ const MUSCLES: Muscle[] = [
   'other',
 ];
 
-const label = (value: string): string => {
+export const label = (value: string): string => {
   const text = value.replace(/_/g, ' ');
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
@@ -166,6 +167,14 @@ export function ExercisePicker({ open, onClose, onPick }: ExercisePickerProps): 
         ))}
       </ul>
       {data && shown.length === 0 && <p>No exercises match.</p>}
+      <Button
+        onClick={() => {
+          close();
+          navigate('/library/new');
+        }}
+      >
+        Create custom exercise
+      </Button>
     </Sheet>
   );
 }

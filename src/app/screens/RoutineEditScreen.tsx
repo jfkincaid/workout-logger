@@ -23,7 +23,10 @@ export function RoutineEditScreen() {
     async () => {
       const routine = await core.routines.get(id);
       const exercises = await core.exercises.list({ includeArchived: true });
-      return { routine, names: new Map(exercises.map((e) => [e.id, e.name])) };
+      return {
+        routine,
+        names: new Map(exercises.map((e) => [e.id, e.archived ? `${e.name} (archived)` : e.name])),
+      };
     },
     [id],
     { events: ['routine.changed', 'exercise.changed', 'data.restored'] },
