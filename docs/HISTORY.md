@@ -4,6 +4,14 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-05: Milestone 7 third review (calendar)
+
+**Decision:** PASS. Tag `m7`.
+**What changed since the second review:** fix 36c made the tab bar take its icons from the app's one icon list, so the Calendar tab shows a calendar page and History a clock, with a test so a new icon can't be missed again. Fix 36d stopped the app tests failing at random after a test file ends.
+**Why:** all checks, CI and deploy pass, 15 full test runs in a row came back clean, the calendar imports only what a plugin may, and Joel confirmed on his iPhone that both tabs now show their own icons. The grid already fit the width in light and dark mode at the second review.
+**Plan changes:** none.
+**Tag:** `m7`, made by Joel as a GitHub release on `main` after this review merges.
+
 ## 2026-12-04: Milestone 7 second review (calendar)
 
 **Decision:** CHANGES NEEDED (36c, 36d). No tag yet; milestone 7 is reviewed a third time after both merge.
