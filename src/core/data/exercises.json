@@ -283,8 +283,7 @@
     "name": "Hip Thrust (Dumbbell)",
     "equipment": "dumbbell",
     "primaryMuscle": "glutes",
-    "secondaryMuscles": ["hamstrings"],
-    "weightMeans": "each"
+    "secondaryMuscles": ["hamstrings"]
   },
   {
     "key": "wrist-curl-dumbbell",
