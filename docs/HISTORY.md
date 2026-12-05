@@ -4,6 +4,11 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-05: Sheets over the whole screen (fix 33c)
+
+**Decision:** Add follow-up fix 33c, built in milestone 9 right after 37d and before 37e. Every sheet renders into `document.body` through a portal, so its dimmed backdrop covers the whole screen, including the workout header, rest bar and tab bar. The page behind stops scrolling while a sheet is open, and the Workout and exercise card menus get a Cancel button. No data or plugin API change.
+**Why:** Joel's iPhone screenshot while checking 37d showed the Workout menu with the header and rest bar undimmed and the tab bar covering its buttons. The sheet is drawn inside the workout header, which fix 33b made sticky with `z-index: 10`, inside the scrolling `.app-main`; on iPhone Safari the overlay then stays with the scrolling area instead of covering the screen. The other sheets also sit inside `.app-main`; confirms already render outside it. Reviewer lesson: a change that adds a sticky or layered element should include an iPhone check of any sheet opened from inside it.
+
 ## 2026-12-05: Save exercises in the order done (37f)
 
 **Decision:** Add task 37f, in milestone 9 after 37e, before 38. Finishing a workout (the Finish button or the 12-hour dialog) rewrites its exercises' saved order to the order they were done, by the time each one's first set was logged; exercises with no sets follow in planned order. Nothing changes during the workout, and past workouts keep their order. "Save changes to this routine?" still compares against the planned order as it stands at Finish, so a deliberate Move up or Move down still asks and an order forced by equipment doesn't; Save gives the routine the planned order. No new UI and no migration.

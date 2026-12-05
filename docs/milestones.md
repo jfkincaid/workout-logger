@@ -111,6 +111,7 @@ A Done button on exercise cards, an optional shorter rest after warm-up sets, sw
 |---|---|---|
 | 37c | [Done button on exercise cards](tasks/37c-done-button-on-exercise-cards.md) | 17, 18, 31, 36a |
 | 37d | [Rest after warm-up sets](tasks/37d-rest-after-warm-up-sets.md) | 33, 33a |
+| 33c | [Fix: sheets over the whole screen](tasks/33c-sheets-over-the-whole-screen.md) | 6, 33b |
 | 37e | [Swipe from the left edge to go back](tasks/37e-swipe-from-left-edge-to-go-back.md) | 6, 34a, 37, 37b |
 | 37f | [Save exercises in the order you did them](tasks/37f-save-exercises-in-the-order-done.md) | 18a, 31, 37c |
 | 38 | [Install hint and iOS fit and finish](tasks/38-install-hint-and-ios-fit.md) | 6, 11 |
