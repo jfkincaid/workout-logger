@@ -4,7 +4,11 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
-## 2026-12-05: Sheets over the whole screen (fix 33c)
+## 2026-12-06: Session and week summary cards (37g)
+
+**Decision:** Add task 37g, in milestone 9 after 37f, before 38. A session card at the top of a finished workout's detail screen (duration, exercise and working set counts, Hard sets, Total volume, hard sets by muscle) and a week card at the top of History's Workouts view (this week's Hard sets and Total volume beside last week's, workout count and time, a bar per muscle). Weeks follow the Week starts on setting. Working sets only. Hard sets are working sets at RIR 3 or less (no RIR means not hard), counted toward the exercise's main muscle. Volume is load × reps in lb, using the each-side and one-side rule already in the data model. Built inside the History plugin, with one new core slot (`workoutDetail.summary`); no data change, no settings.
+**Why:** Joel asked for a session card and a week card that track totals and approved the mockups on Dec 6. Growth research counts hard sets per muscle per week (Schoenfeld and colleagues 2017; closer to failure helps, Robinson and colleagues 2024), so Hard sets leads and the muscle bars sit on the week card. The RIR 3 cut-off is a common convention, not a research line, and the task says so. A separate plugin can't put a card on History's screen, so History holds both.
+
 
 **Decision:** Add follow-up fix 33c, built in milestone 9 right after 37d and before 37e. Every sheet renders into `document.body` through a portal, so its dimmed backdrop covers the whole screen, including the workout header, rest bar and tab bar. The page behind stops scrolling while a sheet is open, and the Workout and exercise card menus get a Cancel button. No data or plugin API change.
 **Why:** Joel's iPhone screenshot while checking 37d showed the Workout menu with the header and rest bar undimmed and the tab bar covering its buttons. The sheet is drawn inside the workout header, which fix 33b made sticky with `z-index: 10`, inside the scrolling `.app-main`; on iPhone Safari the overlay then stays with the scrolling area instead of covering the screen. The other sheets also sit inside `.app-main`; confirms already render outside it. Reviewer lesson: a change that adds a sticky or layered element should include an iPhone check of any sheet opened from inside it.
