@@ -328,6 +328,10 @@ export function SettingsScreen(): JSX.Element {
   return (
     <section>
       <h2>Settings</h2>
+      <a class="back-link" href="#/more">
+        <span aria-hidden="true">‹</span>
+        More
+      </a>
       <CoreSettingsSection />
       <PluginSettingsSections />
       <Slot name="settings.section" />
