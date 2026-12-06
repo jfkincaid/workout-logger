@@ -100,7 +100,14 @@ export function LogScreen(): JSX.Element {
 
   // Asked after finishing a routine workout whose exercise list changed.
   const [routineChanges, setRoutineChanges] = useState<
-    { routineId: string; workoutId: string; routineName: string; diff: RoutineDiff } | undefined
+    | {
+        routineId: string;
+        workoutId: string;
+        routineName: string;
+        diff: RoutineDiff;
+        plannedOrder: string[];
+      }
+    | undefined
   >(undefined);
 
   // Set when Done was tapped, so the next render scrolls the first open card into view.
@@ -190,7 +197,17 @@ export function LogScreen(): JSX.Element {
       const routine = await core.routines.get(w.routineId);
       const diff = await core.routines.diffWithWorkout(w.routineId, w.id);
       if (routine && !isRoutineDiffEmpty(diff)) {
-        changes = { routineId: routine.id, workoutId: w.id, routineName: routine.name, diff };
+        // Finishing saves the order done; the routine gets the planned order kept here.
+        const plannedOrder = (await core.repository.listWorkoutExercises(w.id))
+          .sort((a, b) => a.order - b.order)
+          .map((r) => r.id);
+        changes = {
+          routineId: routine.id,
+          workoutId: w.id,
+          routineName: routine.name,
+          diff,
+          plannedOrder,
+        };
       }
     }
     await core.workouts.finishWorkout(w.id);
@@ -243,10 +260,12 @@ export function LogScreen(): JSX.Element {
       routineName={routineChanges.routineName}
       diff={routineChanges.diff}
       onSave={() => {
-        const { routineId, workoutId } = routineChanges;
+        const { routineId, workoutId, plannedOrder } = routineChanges;
         setRoutineChanges(undefined);
         run(async () => {
-          await core.routines.applyWorkoutToRoutine(routineId, workoutId);
+          await core.routines.applyWorkoutToRoutine(routineId, workoutId, {
+            order: plannedOrder,
+          });
           showToast('Routine updated');
         });
       }}

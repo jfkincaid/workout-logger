@@ -141,6 +141,27 @@ describe('workoutService on the real Dexie repository', () => {
     expect(await s.repo.listSets({ workoutId: w.id })).toEqual([]);
   });
 
+  it('saves the exercises in the order done on finish', async () => {
+    const w = await s.workouts.startWorkout();
+    const rows = [];
+    for (const name of ['A', 'B', 'C']) {
+      const ex = await s.exercises.createCustom({
+        name,
+        equipment: 'barbell',
+        primaryMuscle: 'quads',
+      });
+      rows.push(await s.workouts.addExercise(w.id, ex.id));
+    }
+    const [a, b, c] = rows as [(typeof rows)[number], (typeof rows)[number], (typeof rows)[number]];
+    await s.workouts.logSet(c.id, input);
+    await s.workouts.logSet(a.id, input);
+    await s.workouts.logSet(b.id, input);
+    await s.workouts.finishWorkout(w.id);
+    const saved = (await s.repo.listWorkoutExercises(w.id)).sort((x, y) => x.order - y.order);
+    expect(saved.map((r) => r.id)).toEqual([c.id, a.id, b.id]);
+    expect(saved.map((r) => r.order)).toEqual([0, 1, 2]);
+  });
+
   it('keeps nothing and fires nothing when a write fails', async () => {
     const ex = await s.exercises.createCustom({
       name: 'Squat',

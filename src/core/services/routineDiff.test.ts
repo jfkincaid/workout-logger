@@ -155,4 +155,16 @@ describe('routine diff with a workout', () => {
       isRoutineDiffEmpty(await c.core.routines.diffWithWorkout(c.routineId, c.workoutId)),
     ).toBe(true);
   });
+
+  it('applying with an order saves that order, skips unknown ids, and appends the rest', async () => {
+    await c.core.workouts.addExercise(c.workoutId, 'c');
+    const [first, second, third] = await c.rows();
+    const ordered = await c.core.routines.applyWorkoutToRoutine(c.routineId, c.workoutId, {
+      order: [third!.id, 'nope', first!.id],
+    });
+    expect(ordered.items.map((i) => i.exerciseId)).toEqual(['c', 'a', 'b']);
+    expect(second!.exerciseId).toBe('b');
+    const plain = await c.core.routines.applyWorkoutToRoutine(c.routineId, c.workoutId);
+    expect(plain.items.map((i) => i.exerciseId)).toEqual(['a', 'b', 'c']);
+  });
 });
