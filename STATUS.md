@@ -49,7 +49,7 @@ Builders: change only your task's row, inside your pull request. On `main` a row
 | 37g | [Session and week summary cards](docs/tasks/37g-session-and-week-summary-cards.md) | 9 | 34a, 35, 36a, 37b, 37f | done | #88 |
 | 38 | [Install hint and iOS fit and finish](docs/tasks/38-install-hint-and-ios-fit.md) | 9 | 6, 11 | done | #89 |
 | 39 | [Keep screen on during workouts](docs/tasks/39-keep-screen-on-during-workouts.md) | 9 | 11, 18 | done | #90 |
-| 40 | [Content Security Policy and privacy audit](docs/tasks/40-content-security-policy-and-privacy.md) | 9 | 25 | done | |
+| 40 | [Content Security Policy and privacy audit](docs/tasks/40-content-security-policy-and-privacy.md) | 9 | 25 | done | #91 |
 | 41 | [User guide and version 1.0.0](docs/tasks/41-user-guide-and-version-1.md) | 9 | all earlier tasks | todo | |
 
 ## Milestone tags
