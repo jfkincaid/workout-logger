@@ -2,6 +2,7 @@ import type { JSX } from 'preact';
 import { useRef } from 'preact/hooks';
 import { backTarget, type BackTarget } from './back';
 import { useEdgeSwipeBack } from './useEdgeSwipeBack';
+import { InstallHint } from './components/InstallHint';
 import { useCore } from './coreContext';
 import { useQuery } from './hooks/useQuery';
 import { useUpdatePrompt } from './hooks/useUpdatePrompt';
@@ -78,6 +79,7 @@ export function App() {
     <div class="app-shell">
       <h1 class="visually-hidden">Workout Logger</h1>
       <main class="app-main" ref={mainRef}>
+        <InstallHint />
         {showUpdate && (
           <div role="status">
             Update ready:{' '}

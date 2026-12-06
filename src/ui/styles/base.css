@@ -11,6 +11,12 @@ body,
   margin: 0;
 }
 
+html,
+body {
+  overflow-x: hidden;
+  overscroll-behavior: none; /* pull-to-refresh bounce must not hide the header */
+}
+
 body {
   background: var(--color-bg);
   color: var(--color-text);
@@ -62,6 +68,8 @@ button {
 .app-main {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
   padding: var(--space-4);
 }
 
