@@ -18,6 +18,7 @@ import { SaveRoutineChangesDialog } from '../components/SaveRoutineChangesDialog
 import { StaleWorkoutDialog } from '../components/StaleWorkoutDialog';
 import { WorkoutHeader } from '../components/WorkoutHeader';
 import { useCore } from '../coreContext';
+import { useKeepAwake } from '../hooks/useKeepAwake';
 import { useQuery } from '../hooks/useQuery';
 
 interface ActiveData {
@@ -94,6 +95,8 @@ export function LogScreen(): JSX.Element {
       ],
     },
   );
+
+  useKeepAwake(data?.workout !== undefined);
 
   // Set once the owner answers the 12-hour question, so it isn't asked again.
   const [staleAnswered, setStaleAnswered] = useState(false);
