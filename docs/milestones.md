@@ -105,7 +105,7 @@ Exercises know whether the weight is each side and whether reps are per side; br
 
 ## Milestone 9: iPhone polish and version 1.0
 
-A Done button on exercise cards, an optional shorter rest after warm-up sets, swipe from the left edge to go back, fit and finish on iPhone, privacy lock-down, user guide, version 1.0.0.
+A Done button on exercise cards, an optional shorter rest after warm-up sets, swipe from the left edge to go back, exercises saved in the order done, session and week summary cards in History, fit and finish on iPhone, privacy lock-down, user guide, version 1.0.0.
 
 | Task | Title | Depends on |
 |---|---|---|
@@ -114,6 +114,7 @@ A Done button on exercise cards, an optional shorter rest after warm-up sets, sw
 | 33c | [Fix: sheets over the whole screen](tasks/33c-sheets-over-the-whole-screen.md) | 6, 33b |
 | 37e | [Swipe from the left edge to go back](tasks/37e-swipe-from-left-edge-to-go-back.md) | 6, 34a, 37, 37b |
 | 37f | [Save exercises in the order you did them](tasks/37f-save-exercises-in-the-order-done.md) | 18a, 31, 37c |
+| 37g | [Session and week summary cards](tasks/37g-session-and-week-summary-cards.md) | 34a, 35, 36a, 37b, 37f |
 | 38 | [Install hint and iOS fit and finish](tasks/38-install-hint-and-ios-fit.md) | 6, 11 |
 | 39 | [Keep screen on during workouts](tasks/39-keep-screen-on-during-workouts.md) | 11, 18 |
 | 40 | [Content Security Policy and privacy audit](tasks/40-content-security-policy-and-privacy.md) | 25 |
