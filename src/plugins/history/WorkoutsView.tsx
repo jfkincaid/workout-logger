@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import type { PluginContext, WorkoutSummary } from '../../plugin-api';
 import { dayLabel, durationLabel, groupBy, monthKey, monthLabel } from './format';
+import { WeekCard } from './WeekCard';
 
 /** How far the row slides to show the Delete button (matches `.history__delete` in history.css). */
 const OPEN_PX = 88;
@@ -182,6 +183,7 @@ export function WorkoutsView({
 
   return (
     <div>
+      <WeekCard ctx={ctx} version={version} />
       {groupBy(rows, (row) => monthKey(row.workout.localDate)).map(([key, items]) => (
         <section key={key} class="history__month">
           <h2>{monthLabel(key)}</h2>

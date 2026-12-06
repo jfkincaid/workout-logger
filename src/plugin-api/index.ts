@@ -22,6 +22,7 @@ export type {
   WorkoutSet,
   SetKind,
   WeightUnit,
+  Muscle,
 } from '../core/model/types';
 export type { CoreEvents, CoreEventName, Disposer } from '../core/events/types';
 
@@ -105,6 +106,7 @@ export type SlotName =
   | 'home.banner' // top of the Log start screen (backup nudge)
   | 'workout.header' // sticky area at the top of the active workout (rest timer)
   | 'workoutExercise.footer' // under each exercise card in the active workout
+  | 'workoutDetail.summary' // top of a finished workout's detail screen, under Edit (task 37g)
   | 'workoutDetail.footer' // bottom of the workout detail screen
   | 'settings.section'; // a section on the Settings screen
 

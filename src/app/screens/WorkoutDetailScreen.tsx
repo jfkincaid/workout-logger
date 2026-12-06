@@ -162,6 +162,8 @@ export function WorkoutDetailScreen(): JSX.Element {
         </div>
       )}
 
+      {finished && !editing ? <Slot name="workoutDetail.summary" workoutId={workout.id} /> : null}
+
       {editing ? (
         <Stack>
           <label for="wd-name">Name</label>
