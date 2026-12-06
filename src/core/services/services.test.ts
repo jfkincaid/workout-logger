@@ -439,6 +439,60 @@ describe('workoutService', () => {
     expect(s.log).toEqual([['workout.finished', { workoutId: w.id, at }]]);
   });
 
+  describe('saving exercises in the order done', () => {
+    const orderOf = async (workoutId: string) =>
+      (await s.repo.listWorkoutExercises(workoutId))
+        .sort((x, y) => x.order - y.order)
+        .map((r) => r.id);
+
+    async function threeExercises() {
+      const w = await s.workouts.startWorkout();
+      const [a, b, c] = [
+        await s.workouts.addExercise(w.id, (await seedExercise(s, 'A')).id),
+        await s.workouts.addExercise(w.id, (await seedExercise(s, 'B')).id),
+        await s.workouts.addExercise(w.id, (await seedExercise(s, 'C')).id),
+      ] as const;
+      await s.workouts.logSet(c.id, input);
+      await s.workouts.logSet(a.id, input);
+      await s.workouts.logSet(b.id, input);
+      return { w, a, b, c };
+    }
+
+    it('keeps the planned order until Finish, then saves C, A, B', async () => {
+      const { w, a, b, c } = await threeExercises();
+      expect(await orderOf(w.id)).toEqual([a.id, b.id, c.id]);
+      await s.workouts.finishWorkout(w.id);
+      expect(await orderOf(w.id)).toEqual([c.id, a.id, b.id]);
+    });
+
+    it('does the same through finishedAt (the 12-hour path)', async () => {
+      const { w, a, b, c } = await threeExercises();
+      await s.workouts.finishWorkout(w.id, {
+        finishedAt: new Date(Date.parse(w.startedAt) + 1000).toISOString(),
+      });
+      expect(await orderOf(w.id)).toEqual([c.id, a.id, b.id]);
+    });
+
+    it('changes no order when the finish fails', async () => {
+      const { w, a, b, c } = await threeExercises();
+      await expect(
+        s.workouts.finishWorkout(w.id, { finishedAt: '2020-01-01T00:00:00.000Z' }),
+      ).rejects.toBeInstanceOf(ValidationError);
+      expect(await orderOf(w.id)).toEqual([a.id, b.id, c.id]);
+      await s.workouts.finishWorkout(w.id);
+      await expect(s.workouts.finishWorkout(w.id)).rejects.toThrow();
+      expect(await orderOf(w.id)).toEqual([c.id, a.id, b.id]);
+    });
+
+    it('does not reorder when a finished workout is edited', async () => {
+      const { w, a, b, c } = await threeExercises();
+      await s.workouts.finishWorkout(w.id);
+      await s.workouts.logSet(c.id, input);
+      await s.workouts.logSet(a.id, input);
+      expect(await orderOf(w.id)).toEqual([c.id, a.id, b.id]);
+    });
+  });
+
   it('announces edits to a finished workout', async () => {
     const ex = await seedExercise(s);
     const w = await s.workouts.startWorkout();

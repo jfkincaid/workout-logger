@@ -63,9 +63,11 @@ export interface RoutineService {
   diffWithWorkout(routineId: Id, workoutId: Id): Promise<RoutineDiff>;
   /**
    * Rebuilds the routine's items from the workout's exercise list. Items that stayed (matched by
-   * `routineItemId`) keep their id, targets and rest; new exercises get no targets.
+   * `routineItemId`) keep their id, targets and rest; new exercises get no targets. With
+   * `opts.order` (workout exercise ids), those rows come first in that order, then any others in
+   * their stored order; ids not in the workout are skipped.
    */
-  applyWorkoutToRoutine(routineId: Id, workoutId: Id): Promise<Routine>;
+  applyWorkoutToRoutine(routineId: Id, workoutId: Id, opts?: { order?: Id[] }): Promise<Routine>;
 }
 
 export interface RoutineServiceDeps {
@@ -284,9 +286,18 @@ export function createRoutineService(deps: RoutineServiceDeps): RoutineService {
       return diff;
     },
 
-    async applyWorkoutToRoutine(routineId, workoutId) {
+    async applyWorkoutToRoutine(routineId, workoutId, opts) {
       const current = await require(routineId);
-      const rows = await workoutRows(workoutId);
+      let rows = await workoutRows(workoutId);
+      if (opts?.order) {
+        const byId = new Map(rows.map((r) => [r.id, r]));
+        const listed = opts.order.flatMap((id) => {
+          const row = byId.get(id);
+          byId.delete(id);
+          return row ? [row] : [];
+        });
+        rows = [...listed, ...rows.filter((r) => byId.has(r.id))];
+      }
       const itemById = new Map(current.items.map((i) => [i.id, i]));
       const items: RoutineItem[] = rows.map((row, order) => {
         const old = row.routineItemId === null ? undefined : itemById.get(row.routineItemId);

@@ -19,6 +19,7 @@ import {
   ValidationError,
   WorkoutNotInProgress,
 } from './errors';
+import { actualOrder } from './actualOrder';
 import type { SettingsService } from './settingsService';
 import type { Platform } from '../../platform/platform';
 
@@ -67,7 +68,8 @@ export interface WorkoutService {
   renameWorkout(workoutId: Id, name: string): Promise<void>;
   /**
    * `finishedAt` defaults to now. It may not be before the workout started or after now
-   * (`ValidationError`).
+   * (`ValidationError`). The exercises are saved in the order they were done (by each one's
+   * first logged set); exercises with no sets follow in planned order.
    */
   finishWorkout(workoutId: Id, opts?: { finishedAt?: IsoDateTime }): Promise<Workout>;
   discardWorkout(workoutId: Id): Promise<void>;
@@ -462,6 +464,9 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
             throw new ValidationError('A workout cannot finish in the future');
           }
         }
+        const rows = await repo.listWorkoutExercises(workoutId);
+        const sets = await repo.listSets({ workoutId });
+        await renumberExercises(actualOrder(rows, sets));
         const next: Workout = { ...workout, status: 'finished', finishedAt: at, updatedAt: now };
         await repo.putWorkout(next);
         emit('workout.finished', { workoutId, at });

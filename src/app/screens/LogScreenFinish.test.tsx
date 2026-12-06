@@ -205,3 +205,119 @@ describe('save changes to this routine', () => {
     expect(screen.queryByRole('dialog', { name: 'Save changes to this routine?' })).toBeNull();
   });
 });
+
+describe('exercises are saved in the order done', () => {
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  async function setupThree(): Promise<{ core: Core; routineId: string; workoutId: string }> {
+    const core = await setup('2026-12-01T10:00:00Z');
+    await core.repository.putExercise({ ...exercise, id: 'b', name: 'Row (Cable)' });
+    await core.repository.putExercise({ ...exercise, id: 'c', name: 'Curl (Dumbbell)' });
+    await core.repository.putExercise({ ...exercise, id: 'd', name: 'Squat (Barbell)' });
+    const routine = await core.routines.create('Push Day');
+    for (const id of ['a', 'b', 'c']) await core.routines.addItem(routine.id, id);
+    const w = await core.workouts.startWorkout({ routineId: routine.id });
+    return { core, routineId: routine.id, workoutId: w.id };
+  }
+
+  const rowFor = async (core: Core, workoutId: string, exerciseId: string) =>
+    (await core.repository.listWorkoutExercises(workoutId)).find(
+      (r) => r.exerciseId === exerciseId,
+    )!;
+
+  async function logOn(core: Core, workoutId: string, exerciseIds: string[]): Promise<void> {
+    for (const id of exerciseIds) {
+      vi.advanceTimersByTime(1000);
+      const row = await rowFor(core, workoutId, id);
+      await core.workouts.logSet(row.id, { kind: 'working', weight: 100, reps: 5, rir: null });
+    }
+  }
+
+  const savedOrder = async (core: Core, workoutId: string) =>
+    (await core.repository.listWorkoutExercises(workoutId))
+      .sort((x, y) => x.order - y.order)
+      .map((r) => r.exerciseId);
+
+  async function finishUi(): Promise<void> {
+    fireEvent.click(await screen.findByRole('button', { name: 'Finish' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Finish workout?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Finish' }));
+  }
+
+  const question = () => screen.queryByRole('dialog', { name: 'Save changes to this routine?' });
+
+  it('an order forced by equipment saves C, A, B and asks nothing', async () => {
+    const { core, workoutId } = await setupThree();
+    await logOn(core, workoutId, ['c', 'a', 'b']);
+    mount(core);
+    await finishUi();
+    await waitFor(async () => expect(await core.workouts.getActive()).toBeUndefined());
+    expect(question()).toBeNull();
+    expect(await savedOrder(core, workoutId)).toEqual(['c', 'a', 'b']);
+  });
+
+  it('a deliberate move asks, and Save gives the routine the planned order', async () => {
+    const { core, routineId, workoutId } = await setupThree();
+    const c = await rowFor(core, workoutId, 'c');
+    await core.workouts.moveExercise(c.id, 'up');
+    await core.workouts.moveExercise(c.id, 'up');
+    await logOn(core, workoutId, ['a', 'b', 'c']);
+    mount(core);
+    await finishUi();
+    const ask = await screen.findByRole('dialog', { name: 'Save changes to this routine?' });
+    fireEvent.click(within(ask).getByRole('button', { name: 'Save to routine' }));
+    await waitFor(async () =>
+      expect((await core.routines.get(routineId))!.items.map((i) => i.exerciseId)).toEqual([
+        'c',
+        'a',
+        'b',
+      ]),
+    );
+    expect(await savedOrder(core, workoutId)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('an added exercise asks, and Save puts it last in the routine', async () => {
+    const { core, routineId, workoutId } = await setupThree();
+    await core.workouts.addExercise(workoutId, 'd');
+    await logOn(core, workoutId, ['d', 'a', 'b', 'c']);
+    mount(core);
+    await finishUi();
+    const ask = await screen.findByRole('dialog', { name: 'Save changes to this routine?' });
+    fireEvent.click(within(ask).getByRole('button', { name: 'Save to routine' }));
+    await waitFor(async () =>
+      expect((await core.routines.get(routineId))!.items.map((i) => i.exerciseId)).toEqual([
+        'a',
+        'b',
+        'c',
+        'd',
+      ]),
+    );
+  });
+
+  it('an exercise with no sets goes last and does not ask', async () => {
+    const { core, workoutId } = await setupThree();
+    await logOn(core, workoutId, ['c', 'b']);
+    mount(core);
+    await finishUi();
+    await waitFor(async () => expect(await core.workouts.getActive()).toBeUndefined());
+    expect(question()).toBeNull();
+    expect(await savedOrder(core, workoutId)).toEqual(['c', 'b', 'a']);
+  });
+
+  it('the 12-hour path saves the order done and asks nothing', async () => {
+    const { core, workoutId } = await setupThree();
+    await logOn(core, workoutId, ['c', 'a']);
+    vi.setSystemTime(new Date('2026-12-02T08:00:00Z'));
+    mount(core);
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Finish this workout or keep going?',
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Finish' }));
+    await waitFor(async () => expect(await core.workouts.getActive()).toBeUndefined());
+    expect(question()).toBeNull();
+    expect(await savedOrder(core, workoutId)).toEqual(['c', 'a', 'b']);
+  });
+});
