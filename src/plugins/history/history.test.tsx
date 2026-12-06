@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import type {
+  SlotProps,
+  WorkoutDetail,
   CoreEventName,
   CoreEvents,
   Exercise,
@@ -16,6 +18,7 @@ import { ExerciseHistoryScreen } from './ExerciseHistoryScreen';
 import { HistoryScreen } from './HistoryScreen';
 import historyPlugin from './index';
 import { registry } from '../registry';
+import { SessionCard } from './SessionCard';
 
 // Made-up fixture: workouts in two months, one exercise with 25 sessions.
 function workout(id: string, localDate: string, name: string): Workout {
@@ -158,6 +161,7 @@ describe('History plugin', () => {
     const screens: { id: string; title: string }[] = [];
     historyPlugin.activate({
       ui: {
+        registerSlot: () => () => undefined,
         registerNavTab: (d: unknown) => (tabs.push(d), () => undefined),
         registerScreen: (d: { id: string; title: string }) => (screens.push(d), () => undefined),
       },
@@ -168,7 +172,7 @@ describe('History plugin', () => {
       id: 'exercise',
       pathParams: ['exerciseId'],
     });
-    expect(historyPlugin.manifest.version).toBe('1.2.0');
+    expect(historyPlugin.manifest.version).toBe('1.3.0');
   });
 
   it('shows an exercise\'s sessions from its id, and "Exercise not found" for an unknown id', async () => {
@@ -349,5 +353,244 @@ describe('setLabel', () => {
     expect(setLabel(working, { weightMeans: 'each', sides: 'unilateral' })).toBe(
       '185 each × 8 each side RIR 2',
     );
+  });
+});
+
+// ---------- Summary cards (task 37g) ----------
+const NOW = new Date(2026, 11, 9, 12).getTime(); // Wed 2026-12-09, phone's local time
+
+function detailOf(
+  id: string,
+  localDate: string,
+  rows: {
+    muscle: 'chest' | 'back' | 'quads';
+    weightMeans?: 'each';
+    sets: [number, number, number | null][];
+  }[],
+  status: 'finished' | 'in_progress' = 'finished',
+  minutes = 60,
+): WorkoutDetail {
+  const start = `${localDate}T15:00:00.000Z`;
+  const end = new Date(Date.parse(start) + minutes * 60000).toISOString();
+  const w: Workout = {
+    ...workout(id, localDate, id),
+    status,
+    startedAt: start,
+    finishedAt: status === 'finished' ? end : null,
+  };
+  return {
+    workout: w,
+    exercises: rows.map((row, i) => ({
+      workoutExercise: {
+        id: `${id}-we${i}`,
+        workoutId: id,
+        exerciseId: `${id}-e${i}`,
+        order: i,
+        routineItemId: null,
+      },
+      exercise: {
+        ...exercise(`${id}-e${i}`, `Ex ${i}`),
+        primaryMuscle: row.muscle,
+        ...(row.weightMeans ? { weightMeans: row.weightMeans } : {}),
+      },
+      sets: row.sets.map(([weight, reps, rir], j) => ({
+        ...makeSet(`${id}-${i}-${j}`, w, j, 'working'),
+        weight,
+        reps,
+        rir,
+      })),
+    })),
+  };
+}
+
+function summaryCtx(initial: WorkoutDetail[], weekStartsOn: 0 | 1 = 0) {
+  let details = initial;
+  const handlers = new Map<string, Array<() => void>>();
+  const ctx = {
+    pluginId: 'history',
+    platform: { now: () => NOW },
+    settings: { core: async () => ({ weekStartsOn }) },
+    history: {
+      listWorkouts: async (opts: { from?: string; to?: string } = {}) =>
+        details
+          .filter(
+            (d) =>
+              d.workout.status === 'finished' &&
+              (!opts.from || d.workout.localDate >= opts.from) &&
+              (!opts.to || d.workout.localDate <= opts.to),
+          )
+          .map((d) => summary(d.workout)),
+      getWorkout: async (id: string) => details.find((d) => d.workout.id === id) ?? null,
+      convertWeight: (v: number) => v,
+    },
+    events: {
+      on: (name: string, fn: () => void) => {
+        handlers.set(name, [...(handlers.get(name) ?? []), fn]);
+        return () =>
+          handlers.set(
+            name,
+            (handlers.get(name) ?? []).filter((h) => h !== fn),
+          );
+      },
+    },
+    ui: { linkTo: () => '#/workout/x' },
+  } as unknown as PluginContext;
+  const emit = async (name: string): Promise<void> => {
+    await act(async () => {
+      for (const h of handlers.get(name) ?? []) h();
+    });
+  };
+  return { ctx, emit, set: (d: WorkoutDetail[]) => (details = d) };
+}
+
+describe('Week card', () => {
+  afterEach(cleanup);
+  const card = (): HTMLElement => screen.getByLabelText('Week summary');
+
+  const thisWeek = detailOf('t1', '2026-12-07', [
+    {
+      muscle: 'chest',
+      sets: [
+        [185, 8, 2],
+        [185, 8, 3],
+      ],
+    },
+    {
+      muscle: 'back',
+      weightMeans: 'each',
+      sets: [
+        [50, 8, 1],
+        [50, 8, null],
+      ],
+    },
+  ]);
+  const lastWeek = detailOf('l1', '2026-12-02', [{ muscle: 'quads', sets: [[100, 10, 0]] }]);
+
+  it('shows both weeks, the workout count and time, and muscle bars in order', async () => {
+    const { ctx } = summaryCtx([thisWeek, lastWeek]);
+    render(<HistoryScreen params={{}} ctx={ctx} />);
+    await screen.findByLabelText('Week summary');
+    const text = card().textContent ?? '';
+    expect(text).toContain('Dec 6 to Dec 12');
+    expect(text).toContain('Hard sets3last week 1');
+    expect(text).toContain('Total volume'); // 1480 + 1480 + 800 + 800 = 4,560
+    expect(text).toContain('4,560 lb');
+    expect(text).toContain('last week 1,000 lb');
+    expect(text).toContain('1 workout · 1 h 00 min');
+    const labels = [...card().querySelectorAll('.summary__bar-label')].map((e) => e.textContent);
+    expect(labels).toEqual(['Chest', 'Back']);
+  });
+
+  it('puts the boundary days in the right week under both week starts', async () => {
+    const sat = detailOf('s', '2026-12-05', [{ muscle: 'chest', sets: [[100, 10, 1]] }]); // 1,000 lb
+    const sun = detailOf('u', '2026-12-06', [{ muscle: 'chest', sets: [[200, 10, 1]] }]); // 2,000 lb
+    const sunday = summaryCtx([sat, sun], 0);
+    render(<HistoryScreen params={{}} ctx={sunday.ctx} />);
+    await screen.findByLabelText('Week summary');
+    expect(card().textContent).toContain('2,000 lb');
+    expect(card().textContent).toContain('last week 1,000 lb');
+    cleanup();
+    const monday = summaryCtx([sat, sun], 1); // this week starts Mon 12-07: both are last week
+    render(<HistoryScreen params={{}} ctx={monday.ctx} />);
+    await screen.findByLabelText('Week summary');
+    expect(card().textContent).toContain('0 lb');
+    expect(card().textContent).toContain('last week 3,000 lb');
+  });
+
+  it('ignores in-progress workouts and hides when neither week has a finished one', async () => {
+    const running = detailOf(
+      'r',
+      '2026-12-08',
+      [{ muscle: 'chest', sets: [[100, 10, 1]] }],
+      'in_progress',
+    );
+    const old = detailOf('o', '2026-11-10', [{ muscle: 'chest', sets: [[100, 10, 1]] }]);
+    const { ctx } = summaryCtx([running, old]);
+    render(<HistoryScreen params={{}} ctx={ctx} />);
+    await screen.findByText('o'); // the list loaded
+    expect(screen.queryByLabelText('Week summary')).toBeNull();
+  });
+
+  it('shows 0 this week when only last week has workouts, and a dash without RIR', async () => {
+    const { ctx } = summaryCtx([
+      detailOf('l', '2026-12-02', [{ muscle: 'chest', sets: [[100, 10, 1]] }]),
+    ]);
+    render(<HistoryScreen params={{}} ctx={ctx} />);
+    await screen.findByLabelText('Week summary');
+    expect(card().textContent).toContain('–no RIR logged');
+    expect(card().textContent).toContain('last week 1');
+    expect(card().textContent).toContain('0 workouts');
+    expect(card().textContent).toContain('0 lb');
+    expect(card().querySelectorAll('.summary__bar')).toHaveLength(0);
+  });
+
+  it('updates after an edit, a delete and a restore', async () => {
+    const s = summaryCtx([thisWeek]);
+    render(<HistoryScreen params={{}} ctx={s.ctx} />);
+    await screen.findByLabelText('Week summary');
+    expect(card().textContent).toContain('4,560 lb');
+    s.set([detailOf('t1', '2026-12-07', [{ muscle: 'chest', sets: [[200, 8, 2]] }])]);
+    await s.emit('workout.edited');
+    await waitFor(() => expect(card().textContent).toContain('1,600 lb'));
+    s.set([thisWeek, lastWeek]);
+    await s.emit('data.restored');
+    await waitFor(() => expect(card().textContent).toContain('last week 1,000 lb'));
+    s.set([lastWeek]);
+    await s.emit('workout.deleted');
+    await waitFor(() => expect(card().textContent).toContain('0 workouts'));
+  });
+});
+
+describe('Session card', () => {
+  afterEach(cleanup);
+
+  it('registers on workoutDetail.summary', () => {
+    const slots: string[] = [];
+    historyPlugin.activate({
+      ui: {
+        registerSlot: (name: string) => (slots.push(name), () => undefined),
+        registerNavTab: () => () => undefined,
+        registerScreen: () => () => undefined,
+      },
+    } as unknown as PluginContext);
+    expect(slots).toEqual(['workoutDetail.summary']);
+  });
+
+  it('shows time, counts, both tiles and the muscle line', async () => {
+    const d = detailOf(
+      'x',
+      '2026-12-01',
+      [
+        {
+          muscle: 'quads',
+          sets: [
+            [100, 10, 1],
+            [100, 10, 2],
+            [100, 10, 5],
+          ],
+        },
+        { muscle: 'chest', weightMeans: 'each', sets: [[50, 8, 0]] },
+      ],
+      'finished',
+      58,
+    );
+    const { ctx } = summaryCtx([d]);
+    const props: SlotProps = { ctx, workoutId: 'x' };
+    render(<SessionCard {...props} />);
+    const card = await screen.findByLabelText('Session summary');
+    const text = card.textContent ?? '';
+    expect(text).toContain('58 min · 2 exercises · 4 working sets');
+    expect(text).toContain('Hard sets3');
+    expect(text).toContain('Total volume');
+    expect(text).toContain('3,800 lb');
+    expect(text).toContain('Quads 2 · Chest 1');
+  });
+
+  it('shows nothing for an in-progress workout', async () => {
+    const d = detailOf('x', '2026-12-01', [{ muscle: 'chest', sets: [[1, 1, 1]] }], 'in_progress');
+    const { ctx } = summaryCtx([d]);
+    const { container } = render(<SessionCard ctx={ctx} workoutId="x" />);
+    await act(async () => undefined);
+    expect(container.textContent).toBe('');
   });
 });

@@ -5,6 +5,7 @@ import type { Exercise } from '../../core/model/types';
 import { createMemoryRepository } from '../../core/services/testRepo';
 import { ConfirmHost, ToastHost } from '../../ui';
 import { CoreContext } from '../coreContext';
+import { createExtensionPoints, PluginHostContext } from '../../plugin-host/extensionPoints';
 import { hasAppHistory, resetAppHistory } from '../router';
 import { WorkoutDetailScreen } from './WorkoutDetailScreen';
 
@@ -190,5 +191,43 @@ describe('workout detail screen', () => {
     window.location.hash = '#/workout/nope';
     mount(core);
     await screen.findByText(/was not found/);
+  });
+
+  describe('summary slot', () => {
+    function mountWithSlot(core: Core): void {
+      const extensions = createExtensionPoints();
+      extensions.contexts.set('t', {} as never);
+      extensions.slots.add('t', {
+        slot: 'workoutDetail.summary',
+        order: 0,
+        component: () => <p>Summary card</p>,
+      });
+      render(
+        <PluginHostContext.Provider value={{ extensions, statuses: [] }}>
+          <CoreContext.Provider value={core}>
+            <WorkoutDetailScreen />
+          </CoreContext.Provider>
+        </PluginHostContext.Provider>,
+      );
+    }
+
+    it('shows for a finished workout, hides while editing and comes back on Done', async () => {
+      const { core } = await setup();
+      mountWithSlot(core);
+      await screen.findByText('Summary card');
+      fireEvent.click(screen.getByText('Edit'));
+      await waitFor(() => expect(screen.queryByText('Summary card')).toBeNull());
+      fireEvent.click(screen.getByText('Done'));
+      await screen.findByText('Summary card');
+    });
+
+    it('does not show for a workout still in progress', async () => {
+      const { core } = await setup();
+      const running = await core.workouts.startWorkout();
+      window.location.hash = `#/workout/${running.id}`;
+      mountWithSlot(core);
+      await screen.findByText(/still in progress/);
+      expect(screen.queryByText('Summary card')).toBeNull();
+    });
   });
 });
