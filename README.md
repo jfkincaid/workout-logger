@@ -8,6 +8,8 @@ Note: if a GitHub Pages user site is ever published at the root of the same doma
 
 ## User guide
 
+You can read this guide in the app too: More, then Help. Its text is in `src/app/help/helpContent.ts`; when you change one, change the other.
+
 ### Install on iPhone
 
 1. Open https://jfkincaid.github.io/workout-logger/ in **Safari** (it must be Safari, not another browser).
@@ -20,7 +22,7 @@ The copy in a Safari tab and the copy on the home screen are separate, and each 
 
 ### Log a workout
 
-1. On the Log tab, tap **Start workout** (or start from a routine).
+1. On the Log tab, tap **Start empty workout** (or start from a routine).
 2. Tap **Add exercise** and pick from the library. Search by name, or add your own in the Library tab.
 3. Enter weight and reps (RIR, reps in reserve, is optional) and tap **Log set**. Each set is saved the moment you tap. The "Last time" line shows your previous numbers, and the next set starts filled in.
 4. Tap the `⋯` menu on an exercise to move, swap or remove it, or set its rest time. Tap a logged set to edit or delete it. Tap **Done** on an exercise when you finish it.
@@ -42,7 +44,7 @@ Limits on iPhone: web apps cannot send an alert while the phone is locked or the
 
 Go to More, then **Backup & export**.
 
-- **Export a backup** makes one file, `workout-logger-backup-YYYY-MM-DD.json`, with all of your data. Save it to Files or iCloud Drive, or send it to yourself. The app cannot upload it for you.
+- **Back up now (JSON)** makes one file, `workout-logger-backup-YYYY-MM-DD.json`, with all of your data. Save it to Files or iCloud Drive, or send it to yourself. The app cannot upload it for you.
 - Back up regularly: your data lives only on this phone. The app reminds you after the number of days set in Settings, and asks iOS to keep its storage, but neither is a guarantee.
 - **Restore** reads a backup file and shows a preview (what is in the file against what is on the phone). Only **Replace all my data** changes anything. The previous data is kept so you can use **Undo last restore**.
 - A backup from a newer version of the app is refused: update the app first. Older backups are upgraded automatically.
@@ -50,7 +52,7 @@ Go to More, then **Backup & export**.
 
 ### Export to a spreadsheet (CSV)
 
-Backup & export also makes `workout-logger-sets-YYYY-MM-DD.csv`: one row per set, finished workouts only, oldest first. It is for spreadsheets, R or Python, and cannot be restored. Columns:
+**Export sets (CSV)**, also on Backup & export, makes `workout-logger-sets-YYYY-MM-DD.csv`: one row per set, finished workouts only, oldest first. It is for spreadsheets, R or Python, and cannot be restored. Columns:
 
 `date, workout_start, time_zone, workout_name, exercise, equipment, primary_muscle, exercise_order, set_order, set_kind, weight, weight_unit, weight_means, sides, reps, rir, completed_at, logged_at, workout_id, exercise_id, set_id`
 
@@ -61,7 +63,7 @@ Backup & export also makes `workout-logger-sets-YYYY-MM-DD.csv`: one row per set
 
 ### Update the app
 
-When a new version is ready, a small **Update ready: Reload** toast appears. Tap **Reload**. The app never reloads by itself, and during a workout the toast waits until you are on the start screen. The version number is at the bottom of Settings.
+When a new version is ready, a small **Update ready: Reload** toast appears. Tap **Reload**. The app never reloads by itself, and during a workout the toast waits until you are on the start screen. The version number is at the bottom of Settings and Help.
 
 ## Privacy
 

@@ -23,6 +23,7 @@ export function backTarget(route: Route, barTabs: readonly NavTab[]): BackTarget
       return { fallback: '/routines', useHistory: false };
     case 'library':
     case 'settings':
+    case 'help':
       return { fallback: '/more', useHistory: false };
     case 'plugin': {
       const path = `/p/${encodeURIComponent(route.pluginId)}/${encodeURIComponent(route.screenId)}`;

@@ -1,0 +1,140 @@
+// The in-app Help text. It mirrors the "User guide" in README.md: when the app
+// changes, update both together (same facts, same button names). README has the
+// full detail; Help is the short version for reading on a phone between sets.
+
+export type HelpBlock =
+  | { kind: 'text'; text: string }
+  | { kind: 'steps'; items: readonly string[] } // numbered
+  | { kind: 'list'; items: readonly string[] }; // bulleted
+
+export interface HelpSection {
+  id: string;
+  title: string;
+  blocks: readonly HelpBlock[];
+}
+
+export const HELP_SECTIONS: readonly HelpSection[] = [
+  {
+    id: 'install',
+    title: 'Install',
+    blocks: [
+      {
+        kind: 'steps',
+        items: [
+          'Open jfkincaid.github.io/workout-logger in Safari. It must be Safari.',
+          'Tap Share, then Add to Home Screen, then Add.',
+          'Always open the app from the new home screen icon.',
+        ],
+      },
+      {
+        kind: 'list',
+        items: [
+          'A Safari tab and the home screen app keep separate data.',
+          'After one visit the app works offline, even in airplane mode.',
+          'Deleting the home screen icon deletes your data, and iOS can clear it when the phone is short on space. Back up often.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'log',
+    title: 'Log a workout',
+    blocks: [
+      {
+        kind: 'steps',
+        items: [
+          'On Log, tap Start empty workout, or start from a routine.',
+          'Tap Add exercise and pick one. Add your own in Library.',
+          'Enter weight and reps, and RIR (reps in reserve) if you like. Tap Log set. Each set is saved the moment you tap.',
+          'The ⋯ menu moves, swaps or removes an exercise or sets its rest. Tap a logged set to edit or delete it. Tap Done when an exercise is finished.',
+          'Tap Finish at the top to save the workout.',
+        ],
+      },
+      {
+        kind: 'text',
+        text: 'History and Calendar show finished workouts. Tap one to see it or fix a number. In History, swipe a workout left to delete it.',
+      },
+    ],
+  },
+  {
+    id: 'routines',
+    title: 'Routines',
+    blocks: [
+      {
+        kind: 'text',
+        text: 'A routine is a saved list of exercises. Make one on the Routines tab, then tap Start. If you change the exercises during the workout, the app asks whether to save the changes to the routine.',
+      },
+    ],
+  },
+  {
+    id: 'rest',
+    title: 'Rest timer',
+    blocks: [
+      {
+        kind: 'text',
+        text: 'The timer starts when you log a set. Set the default in Settings, and a different time for any exercise from its ⋯ menu.',
+      },
+      {
+        kind: 'text',
+        text: "iPhone web apps can't alert you while the phone is locked or the app is in the background, so the timer chimes only while the app is on screen. When you come back, it shows how long ago rest ended.",
+      },
+    ],
+  },
+  {
+    id: 'backup',
+    title: 'Backup and restore',
+    blocks: [
+      {
+        kind: 'text',
+        text: 'Your data lives only on this phone. Go to More, then Backup & export.',
+      },
+      {
+        kind: 'list',
+        items: [
+          'Back up now (JSON) makes one file with all your data. Save it to Files or iCloud Drive.',
+          'Back up regularly. The app reminds you after the days set in Settings.',
+          'To restore, tap Choose a backup file. You see a preview first. Only Replace all my data changes anything, and Undo last restore puts your old data back.',
+          'A backup from a newer version is refused: update the app first.',
+          'New phone: export on the old one, restore on the new one.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'csv',
+    title: 'CSV export',
+    blocks: [
+      {
+        kind: 'text',
+        text: "Export sets (CSV), also on Backup & export, makes a spreadsheet file: one row per set, finished workouts only. It is for spreadsheets, R or Python, and can't be restored.",
+      },
+      {
+        kind: 'list',
+        items: [
+          "rir is empty when you didn't enter it.",
+          'When weight_means is each, the total is weight × 2.',
+          'When sides is unilateral, reps are per side.',
+          'logged_at is when the set was first logged and never changes.',
+        ],
+      },
+      {
+        kind: 'text',
+        text: "The full column list is in the user guide in the project's README on GitHub.",
+      },
+    ],
+  },
+  {
+    id: 'update',
+    title: 'Update the app',
+    blocks: [
+      {
+        kind: 'text',
+        text: "When a new version is ready, an Update ready: Reload message appears. Tap Reload. The app never reloads by itself, and during a workout the message waits until you're back on the start screen.",
+      },
+      {
+        kind: 'text',
+        text: 'The version number is at the bottom of Help and of Settings.',
+      },
+    ],
+  },
+];

@@ -335,6 +335,42 @@
   color: var(--color-muted);
 }
 
+/* Help */
+.help-section {
+  border-bottom: 1px solid var(--color-border);
+}
+.help-section summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tap);
+  cursor: pointer;
+  list-style: none;
+}
+.help-section summary::-webkit-details-marker {
+  display: none;
+}
+.help-section summary::after {
+  content: '›';
+  color: var(--color-muted);
+}
+.help-section[open] > summary::after {
+  transform: rotate(90deg);
+}
+.help-section > :last-child {
+  margin-bottom: var(--space-3);
+}
+.help-section p,
+.help-section li {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.help-version {
+  color: var(--color-muted);
+  text-align: center;
+  margin-top: var(--space-4);
+}
+
 /* Routine editor */
 .routine-edit__back {
   display: inline-block;

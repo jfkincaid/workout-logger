@@ -8,6 +8,7 @@ export type Route =
   | { name: 'library' }
   | { name: 'exercise'; id: string }
   | { name: 'settings' }
+  | { name: 'help' }
   | { name: 'more' }
   | { name: 'plugin'; pluginId: string; screenId: string; rest: string };
 
@@ -41,6 +42,8 @@ export function parseHash(hash: string): Route {
       return count === 2 && second ? { name: 'exercise', id: second } : FALLBACK;
     case 'settings':
       return count === 1 ? { name: 'settings' } : FALLBACK;
+    case 'help':
+      return count === 1 ? { name: 'help' } : FALLBACK;
     case 'more':
       return count === 1 ? { name: 'more' } : FALLBACK;
     case 'p':
