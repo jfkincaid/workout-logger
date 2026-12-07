@@ -121,7 +121,7 @@ export interface MetaRecord { key: string; value: unknown; }         // e.g. "re
 
 Each-side weights and one-side reps belong to the exercise, never to a set (task 36a). A set's `weight` and `reps` are stored exactly as typed. Records leave `weightMeans` and `sides` out when they are the defaults (`'total'`, `'bilateral'`), so data saved before task 36a already reads correctly. Built-ins take them from `exercises.json` (seeding keeps them in line; built-ins can't be edited); custom exercises set them in the library (task 37). Anything that needs totals (a later chart, volume) works them out: the load moved per rep is `weight × 2` when `weightMeans` is `'each'`, otherwise `weight`; total reps are `reps × 2` when `sides` is `'unilateral'`, otherwise `reps`; volume is the two multiplied.
 
-Validation limits (enforced in services, not only the UI): weight 0 to 2000, reps 0 to 999, RIR integer 0 to 10 or null, names 1 to 80 characters after trimming. A custom exercise name can't match another exercise's name ignoring case and spacing (follow-up 37b), and each word's first letter is capitalized when it is created or renamed (follow-up 37h); names already stored, in the app or in a backup, are never rewritten.
+Validation limits (enforced in services, not only the UI): weight 0 to 2000, reps 0 to 999, RIR integer 0 to 10 or null, names 1 to 80 characters after trimming. A custom exercise name can't match another exercise's name ignoring case and spacing (follow-up 37b), and each word's first letter, except small words like "and" and "of" that aren't first, is capitalized when it is created or renamed (follow-up 37h); names already stored, in the app or in a backup, are never rewritten.
 
 ### 4.3 Core settings (`core.*` keys, defaults)
 
