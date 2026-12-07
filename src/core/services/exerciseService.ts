@@ -4,7 +4,7 @@ import type { CoreEvents } from '../events/types';
 import { newId } from '../model/ids';
 import { nowIso, type Clock } from '../model/time';
 import type { Equipment, Exercise, Id, Muscle, Sides, WeightMeans } from '../model/types';
-import { normalizeName } from '../model/validation';
+import { capitalizeWords, normalizeName } from '../model/validation';
 import { BuiltinExerciseLocked, NotFoundError, ValidationError } from './errors';
 
 export interface NewExercise {
@@ -104,7 +104,7 @@ export function createExerciseService(deps: ExerciseServiceDeps): ExerciseServic
 
     async createCustom(input) {
       const now = nowIso(clock);
-      const name = cleanName(input.name);
+      const name = capitalizeWords(cleanName(input.name));
       await refuseDuplicate(name, null);
       const exercise: Exercise = {
         id: newId(),
@@ -134,9 +134,13 @@ export function createExerciseService(deps: ExerciseServiceDeps): ExerciseServic
       }
       const next: Exercise = { ...current, updatedAt: nowIso(clock) };
       if (changes.name !== undefined) {
-        const name = cleanName(changes.name);
-        if (name !== current.name) await refuseDuplicate(name, id);
-        next.name = name;
+        const typed = cleanName(changes.name);
+        if (typed !== current.name) {
+          const name = capitalizeWords(typed);
+          // A capitals-only rename can't make a new duplicate.
+          if (comparable(name) !== comparable(current.name)) await refuseDuplicate(name, id);
+          next.name = name;
+        }
       }
       if (changes.equipment !== undefined) next.equipment = changes.equipment;
       if (changes.primaryMuscle !== undefined) next.primaryMuscle = changes.primaryMuscle;

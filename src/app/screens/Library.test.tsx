@@ -85,6 +85,28 @@ describe('Library and exercise screens', () => {
     });
   });
 
+  it('capitalizes a new custom name and shows the saved name after an edit', async () => {
+    const { core, view } = await setup();
+    window.location.hash = '#/library/new';
+    const first = view(<ExerciseEditScreen />);
+    fireEvent.input(await screen.findByLabelText('Name'), { target: { value: 'cable curl' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create exercise' }));
+    let id = '';
+    await waitFor(async () => {
+      const made = (await core.exercises.list()).find((e) => e.name === 'Cable Curl');
+      expect(made).toBeTruthy();
+      id = made?.id ?? '';
+    });
+    first.unmount();
+    window.location.hash = `#/library/${id}`;
+    view(<ExerciseEditScreen />);
+    const field = (await screen.findByLabelText('Name')) as HTMLInputElement;
+    fireEvent.input(field, { target: { value: 'cable curl two' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(field.value).toBe('Cable Curl Two'));
+    expect(screen.getByRole('heading', { name: 'Cable Curl Two' })).toBeTruthy();
+  });
+
   it('edits a custom exercise and returning to the defaults removes the stored fields', async () => {
     const { core, view } = await setup();
     await core.exercises.editCustom('b', { weightMeans: 'each', sides: 'unilateral' });

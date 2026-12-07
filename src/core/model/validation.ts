@@ -30,3 +30,38 @@ export function normalizeName(name: string): string | null {
 export function isValidName(name: string): boolean {
   return normalizeName(name) !== null;
 }
+
+const SMALL_WORDS = new Set([
+  'a',
+  'an',
+  'and',
+  'as',
+  'at',
+  'by',
+  'for',
+  'in',
+  'of',
+  'on',
+  'or',
+  'the',
+  'to',
+  'with',
+]);
+
+/**
+ * Upper-cases the first letter of each word, never lowercasing anything.
+ * A word starts at the beginning, or right after a space, "(" or "/"; a hyphen or
+ * apostrophe does not start one. Small words ("and", "of", ...) stay as typed unless
+ * they are the first word of the name or the first word inside parentheses.
+ */
+export function capitalizeWords(name: string): string {
+  return name.replace(/[^ (/]+/g, (word, index: number) => {
+    const first = index === 0 || name[index - 1] === '(';
+    const bare = word.replace(/[^\p{L}\p{N}'-]+$/u, '').toLowerCase();
+    if (!first && SMALL_WORDS.has(bare)) return word;
+    const head = Array.from(word)[0] ?? '';
+    const upper = head.toUpperCase();
+    if (head === upper || upper.length !== head.length) return word;
+    return upper + word.slice(head.length);
+  });
+}

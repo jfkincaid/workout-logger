@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { isValidName, isValidReps, isValidRir, isValidWeight, normalizeName } from './validation';
+import {
+  capitalizeWords,
+  isValidName,
+  isValidReps,
+  isValidRir,
+  isValidWeight,
+  normalizeName,
+} from './validation';
 
 describe('weight limits (0 to 2000)', () => {
   it('accepts the edges and decimals', () => {
@@ -53,5 +60,32 @@ describe('name limits (1 to 80 characters after trimming)', () => {
     expect(normalizeName('   ')).toBeNull();
     expect(normalizeName('x'.repeat(81))).toBeNull();
     expect(isValidName('x'.repeat(81))).toBe(false);
+  });
+});
+
+describe('capitalizeWords', () => {
+  it.each([
+    ['cable fly', 'Cable Fly'],
+    ['bench press (dumbbell)', 'Bench Press (Dumbbell)'],
+    ['lat pulldown (wide/close)', 'Lat Pulldown (Wide/Close)'],
+    ['hammer strength iso-lateral row', 'Hammer Strength Iso-lateral Row'],
+    ['t-bar row', 'T-bar Row'],
+    ['RDL', 'RDL'],
+    ['EZ-bar curl', 'EZ-bar Curl'],
+    ["farmer's walk", "Farmer's Walk"],
+    ['1-arm row', '1-arm Row'],
+    ['Hammer Strength', 'Hammer Strength'],
+    ['ß row', 'ß Row'],
+    ['clean and press', 'Clean and Press'],
+    ['and row', 'And Row'],
+    ['row with band (in or out)', 'Row with Band (In or Out)'],
+    ['push up on bench', 'Push Up on Bench'],
+    ['Clean And Press', 'Clean And Press'],
+    ['toe raise', 'Toe Raise'],
+    ['inverted row', 'Inverted Row'],
+    ['squat (to box)', 'Squat (To Box)'],
+    ['walk of the farmer', 'Walk of the Farmer'],
+  ])('%s -> %s', (input, expected) => {
+    expect(capitalizeWords(input)).toBe(expected);
   });
 });

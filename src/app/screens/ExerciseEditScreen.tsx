@@ -129,13 +129,13 @@ export function ExerciseEditScreen(): JSX.Element {
     }
   }, [isNew, data, loadedFor]);
 
-  const run = async (action: () => Promise<unknown>): Promise<boolean> => {
+  /** Runs the action; returns its result, or null (after a toast) when it failed. */
+  const run = async <T extends object>(action: () => Promise<T>): Promise<T | null> => {
     try {
-      await action();
-      return true;
+      return await action();
     } catch (e) {
       showToast(e instanceof Error ? e.message : 'Something went wrong');
-      return false;
+      return null;
     }
   };
 
@@ -203,7 +203,7 @@ export function ExerciseEditScreen(): JSX.Element {
   const cleanName = normalizeName(draft.name);
   const duplicate =
     cleanName !== null &&
-    cleanName !== exercise?.name &&
+    (exercise === null || comparable(cleanName) !== comparable(exercise.name)) &&
     data.others.some((o) => comparable(o.name) === comparable(cleanName));
   const set = <K extends keyof Draft>(key: K, value: Draft[K]): void =>
     setDraft((d) => ({ ...d, [key]: value }));
@@ -225,12 +225,13 @@ export function ExerciseEditScreen(): JSX.Element {
       sides: draft.sides,
       notes: draft.notes,
     };
-    const ok = await run(() =>
+    const saved = await run(() =>
       exercise ? core.exercises.editCustom(exercise.id, input) : core.exercises.createCustom(input),
     );
-    if (ok) {
+    if (saved) {
       showToast('Saved');
-      if (!exercise) goBack();
+      if (exercise) setDraft(toDraft(saved));
+      else goBack();
     }
   };
 
