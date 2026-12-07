@@ -74,6 +74,14 @@ If Claude says it's blocked, it tells you why. Usually a previous pull request i
    - **CHANGES NEEDED:** not tagged. Fixes are listed in STATUS.md. Run `/next-task` until they're done, then run the same review again.
 4. The review writes a short entry in STATUS.md and a fuller one in `docs/HISTORY.md`, and updates this manual.
 
+**Review screenshots with Playwright (after fix 3a).** Playwright is free, open-source browser software from Microsoft. Fix 3a adds a project setting (`.mcp.json`) that lets a review on your computer open the live app in Safari's engine at iPhone size and take its own screenshots of the screens that milestone changed. To use it, run the review in the Claude desktop app's Code tab (section 4), not in Claude Duet, whose computer can't download browsers. One-time setup:
+
+1. Open the project in the Code tab and type `pull the latest from main`.
+2. Start a fresh session. If Claude asks whether to use the "playwright" server from this project's `.mcp.json`, choose to allow it. If it doesn't ask, type `/mcp`, pick "playwright" and enable it.
+3. The first review that uses it may say WebKit isn't installed. Let it run the install it offers (one download, roughly 100 MB), or type `npm run e2e:install` in the terminal yourself.
+
+Without this setup the review works as before: it asks you for screenshots. Either way, it still asks you for the iPhone checks, because a computer can't test the installed app, the screen lock or the timer chime.
+
 ## 7. The final gate with Fable (after milestone 9)
 
 1. Start a fresh session and type `/model`. Choose **Fable** from the list. (If it isn't listed, your plan doesn't include it.)
@@ -130,5 +138,6 @@ Nothing is lost. Everything is in the repo. Do sections 3 and 4, then carry on w
 ## 13. When something goes wrong
 
 - **A check fails on a pull request:** tell the build session "the checks failed, please fix", or start a fresh session and type `/next-task 14` (with that task number).
+- **"Browser tests" fails on a pull request (after fix 3a):** don't merge it. Tell the build session "the browser tests failed, please fix". If a test fails once and passes when re-run with nothing changed, tell the next review: that test is flaky and needs a fix.
 - **The site didn't update:** on github.com open the repo, **Actions**, and look for a red mark on "Deploy". Tell Claude what it says.
 - **Claude wants to read a blocked file:** say no unless you know why it needs it.

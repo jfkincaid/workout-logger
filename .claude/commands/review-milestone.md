@@ -10,7 +10,8 @@ You are reviewing milestone $ARGUMENTS of the Workout Logger. You change docs an
 3. Run `git checkout main && git pull`. The base is tag `m<N-1>` for milestone N (for milestone 0, the first commit: `git rev-list --max-parents=0 HEAD`). If the base tag is missing, say so and ask the owner whether to review from the first commit instead.
 4. Run `npm ci`, `npm run check` and `npm run build`. Then `git diff --stat <base>..main`.
 5. Read the "Done when" and "iPhone check" parts of this milestone's task files only. Open changed files in REVIEW.md's risk order (section 4), reading only what you need to decide each check. Use the `git grep` commands in REVIEW.md section 3 rather than reading files to look for problems.
-6. Go through REVIEW.md section 3 (general) and this milestone's list in section 5. Ask the owner to do the iPhone checks you list, in plain numbered steps, and wait for the answers before deciding. If they can't be done now, record them as pending and give PASS WITH FOLLOW-UPS at most.
-7. Decide the verdict per REVIEW.md section 2.
-8. Record it exactly as REVIEW.md section 6 says: STATUS.md review log entry (include the model you are running on), follow-up rows, a new entry at the top of docs/HISTORY.md, updates to the docs/MANUAL.md sections this milestone unlocks, then commit to `main`, push, and on a pass tag `m$ARGUMENTS` and push the tag.
-9. Tell the owner in plain words: the verdict, any fixes and that they come next, and what to type to continue (a fresh session, then /next-task).
+6. Look at the screens this milestone changed, as REVIEW.md section 3, item 13 says: with Playwright MCP if its tools are listed, otherwise by asking the owner for screenshots in step 7.
+7. Go through REVIEW.md section 3 (general) and this milestone's list in section 5. Ask the owner to do the iPhone checks you list, in plain numbered steps, and wait for the answers before deciding. If they can't be done now, record them as pending and give PASS WITH FOLLOW-UPS at most.
+8. Decide the verdict per REVIEW.md section 2.
+9. Record it exactly as REVIEW.md section 6 says: STATUS.md review log entry (include the model you are running on), follow-up rows, a new entry at the top of docs/HISTORY.md, updates to the docs/MANUAL.md sections this milestone unlocks, then commit to `main`, push, and on a pass tag `m$ARGUMENTS` and push the tag.
+10. Tell the owner in plain words: the verdict, any fixes and that they come next, and what to type to continue (a fresh session, then /next-task).

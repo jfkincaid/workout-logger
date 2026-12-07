@@ -9,6 +9,7 @@ What `/review-milestone N` and `/final-gate` check, and how they record it. Revi
 - Don't read `node_modules/`, `dist/`, `coverage/`, `package-lock.json` or the exercise list. Don't read `docs/HISTORY.md` except to add the new entry at the top.
 - Let tools do the wide checks (lint, tests, `git grep`) instead of reading files to look for problems.
 - Stop reading a file once you know whether it passes.
+- Screenshots cost a lot of context. Take them only of the screens this milestone changed (section 3, item 13).
 
 ## 2. Verdicts
 
@@ -30,6 +31,10 @@ What `/review-milestone N` and `/final-gate` check, and how they record it. Revi
 10. **No personal data:** `git ls-files | grep -iE "\.csv$|backup.*\.json$"` lists only made-up fixtures under `__fixtures__/`. No real names, emails, phone numbers or workout logs anywhere in the diff.
 11. **Dependencies:** `git diff <tag>..main -- package.json` adds nothing beyond the allowed list in section 2, or the pull request gives a reason the reviewer accepts.
 12. **iPhone checks:** list this milestone's iPhone checks for the owner, and record the answers. A failed iPhone check is CHANGES NEEDED.
+13. **Screens:** before asking for the iPhone checks, look at the screens this milestone's tasks changed, and only those. Wait until the Deploy run for the last merge is green, so the live site (https://jfkincaid.github.io/workout-logger/) matches `main`.
+    - **With Playwright MCP** (its `browser_` tools are in your tool list; the repository's `.mcp.json`, added by fix 3a, sets WebKit at iPhone size in light mode): open the live site, use made-up data only, and take one screenshot of each changed screen. Look for anything cut off, overlapping, hidden behind the tab bar or scrolling sideways. Don't use `browser_run_code_unsafe`. If the milestone changed colors or styles, also ask the owner for a dark mode screenshot of those screens. Never save screenshots into the repository.
+    - **Without it** (for example a review run in a Claude Duet thread, whose computer can't download browsers): skip the screenshots and ask the owner for screenshots of the same screens with the iPhone checks, as before.
+    - Screenshots never replace the owner's iPhone checks: desktop WebKit can't test the installed app, the screen lock, the wake lock or the chime. Say in the review log entry which way the screens were checked.
 
 ## 4. Risk order for reading changed files
 
@@ -108,6 +113,7 @@ What `/review-milestone N` and `/final-gate` check, and how they record it. Revi
 - CSP is in place with no console errors through a full log, backup, restore cycle.
 - README user guide covers install, logging, routines, timer limits, backup, restore, CSV, updates.
 - Version shows in Settings and `package.json` is `1.0.0`.
+- Browser tests (fix 3a): the "Browser tests" CI job ran on the last merges and passed; the tests use web-first waits (`git grep -n "waitForTimeout" e2e` finds nothing); `retries` is 0; `e2e/` imports nothing from `src/`.
 
 ## 6. Recording the review
 

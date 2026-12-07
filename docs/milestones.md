@@ -105,7 +105,7 @@ Exercises know whether the weight is each side and whether reps are per side; br
 
 ## Milestone 9: iPhone polish and version 1.0
 
-A Done button on exercise cards, an optional shorter rest after warm-up sets, swipe from the left edge to go back, exercises saved in the order done, session and week summary cards in History, fit and finish on iPhone, privacy lock-down, user guide, version 1.0.0.
+A Done button on exercise cards, an optional shorter rest after warm-up sets, swipe from the left edge to go back, exercises saved in the order done, session and week summary cards in History, fit and finish on iPhone, privacy lock-down, browser tests in CI, user guide, version 1.0.0.
 
 | Task | Title | Depends on |
 |---|---|---|
@@ -118,4 +118,5 @@ A Done button on exercise cards, an optional shorter rest after warm-up sets, sw
 | 38 | [Install hint and iOS fit and finish](tasks/38-install-hint-and-ios-fit.md) | 6, 11 |
 | 39 | [Keep screen on during workouts](tasks/39-keep-screen-on-during-workouts.md) | 11, 18 |
 | 40 | [Content Security Policy and privacy audit](tasks/40-content-security-policy-and-privacy.md) | 25 |
+| 3a | [Fix: browser tests in CI](tasks/3a-browser-tests-in-ci.md) | 3, 33c, 36c, 37h, 39a, 40 |
 | 41 | [User guide and version 1.0.0](tasks/41-user-guide-and-version-1.md) | all earlier tasks |
