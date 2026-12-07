@@ -4,6 +4,11 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-06: Capitalize custom exercise names (37h)
+
+**Decision:** Add follow-up fix 37h, built before task 41. When a custom exercise is created or renamed, the first letter of each word is capitalized and no letter is ever lowercased, so "cable fly (rope)" saves as "Cable Fly (Rope)" while "RDL", "EZ-bar" and "Hammer Strength" stay as typed. A word starts after a space, `(` or `/`, not after a hyphen or apostrophe, and short words like "and" are capitalized too. The name field shows what was typed until Save. Names already saved, and names in old backups, are left as they are; saving other changes never rewrites them. The duplicate check stays case-insensitive.
+**Why:** Joel asked for it on Dec 6 so his custom names look like the built-in ones, which already use title case. An exercise name isn't a proper noun in a sentence, but as a label in the app title case is a normal style choice. Capitalizing every word keeps the rule simple; it means a word can't be made to start with a small letter. No training research bears on this; it's about looks.
+
 ## 2026-12-06: Choose how long the screen stays on (39a)
 
 **Decision:** Add follow-up fix 39a, built before task 41. Settings' "Keep screen on" becomes a choice of Off, During workout, or 2, 5 or 10 minutes after the last tap. A timed choice lets the phone's own Auto-Lock take over that long after the last tap, and any tap starts the count again. It is a new core setting, `core.screenAwake`, defaulting to Off like today's checkbox. A phone or backup that had the old checkbox on reads as During workout, so nobody's behavior changes until they pick something else. No data schema change, since settings are plain key and value pairs.
