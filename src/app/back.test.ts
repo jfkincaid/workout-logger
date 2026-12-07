@@ -35,6 +35,7 @@ describe('backTarget', () => {
     });
     expect(backTarget({ name: 'library' }, bar)).toEqual({ fallback: '/more', useHistory: false });
     expect(backTarget({ name: 'settings' }, bar)).toEqual({ fallback: '/more', useHistory: false });
+    expect(backTarget({ name: 'help' }, bar)).toEqual({ fallback: '/more', useHistory: false });
   });
 
   it('is null on a plugin screen that is a bar tab, but not when it has a rest path', () => {

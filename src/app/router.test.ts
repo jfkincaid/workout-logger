@@ -20,6 +20,7 @@ describe('parseHash', () => {
     expect(parseHash('#/routines')).toEqual({ name: 'routines' });
     expect(parseHash('#/library')).toEqual({ name: 'library' });
     expect(parseHash('#/settings')).toEqual({ name: 'settings' });
+    expect(parseHash('#/help')).toEqual({ name: 'help' });
     expect(parseHash('#/more')).toEqual({ name: 'more' });
   });
 
@@ -48,6 +49,7 @@ describe('parseHash', () => {
     expect(parseHash('')).toEqual({ name: 'log' });
     expect(parseHash('#/')).toEqual({ name: 'log' });
     expect(parseHash('#/nope')).toEqual({ name: 'log' });
+    expect(parseHash('#/help/x')).toEqual({ name: 'log' });
     expect(parseHash('#/workout')).toEqual({ name: 'log' });
     expect(parseHash('#/routines/a/b')).toEqual({ name: 'log' });
     expect(parseHash('#/p/history')).toEqual({ name: 'log' });
@@ -56,6 +58,7 @@ describe('parseHash', () => {
   it('maps routes to the tab they belong under', () => {
     expect(routePath(parseHash('#/routines/r1'))).toBe('/routines');
     expect(routePath(parseHash('#/settings'))).toBe('/more');
+    expect(routePath(parseHash('#/help'))).toBe('/more');
     expect(routePath(parseHash('#/workout/w1'))).toBe('/log');
   });
 });

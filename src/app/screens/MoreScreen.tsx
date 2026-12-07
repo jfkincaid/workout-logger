@@ -2,7 +2,7 @@ import type { JSX } from 'preact';
 import { useExtensionList, usePluginHost } from '../../plugin-host/extensionPoints';
 import { layoutTabs, pluginScreenPath, toNavTab } from '../nav';
 
-/** Library, Settings, and plugin screens that have no tab in the bottom bar. */
+/** Library, Settings, plugin screens that have no tab in the bottom bar, and Help. */
 export function MoreScreen(): JSX.Element {
   const { extensions } = usePluginHost();
   const screens = useExtensionList(extensions.screens);
@@ -36,6 +36,11 @@ export function MoreScreen(): JSX.Element {
             </a>
           </li>
         ))}
+        <li>
+          <a class="more-list__row" href="#/help">
+            Help<span aria-hidden="true">›</span>
+          </a>
+        </li>
       </ul>
     </section>
   );

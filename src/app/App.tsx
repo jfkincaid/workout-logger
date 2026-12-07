@@ -10,6 +10,7 @@ import { layoutTabs, toNavTab } from './nav';
 import { useExtensionList, usePluginHost } from '../plugin-host/extensionPoints';
 import { routePath, useRoute, type Route } from './router';
 import { ExerciseEditScreen } from './screens/ExerciseEditScreen';
+import { HelpScreen } from './help/HelpScreen';
 import { LibraryScreen } from './screens/LibraryScreen';
 import { LogScreen } from './screens/LogScreen';
 import { MoreScreen } from './screens/MoreScreen';
@@ -39,6 +40,8 @@ function renderRoute(route: Route, back: BackTarget | null): JSX.Element {
       return <ExerciseEditScreen />;
     case 'settings':
       return <SettingsScreen />;
+    case 'help':
+      return <HelpScreen />;
     case 'more':
       return <MoreScreen />;
     case 'plugin':
