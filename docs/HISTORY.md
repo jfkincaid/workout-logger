@@ -4,6 +4,12 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-07: Milestone 9 review, PASS WITH FOLLOW-UPS (3b)
+
+**What milestone 9 built:** the iPhone polish for version 1.0. Exercise cards get a Done button that folds them to the bottom (37c); a separate rest time after warm-up sets (37d); sheets drawn over the whole screen (33c); a swipe in from the left edge goes back (37e); a finished workout keeps its exercises in the order they were done, so a forced change of order no longer asks to change the routine (37f); session and week summary cards in History (37g); the install hint and iOS fit (38); Keep screen on, with timed choices (39, 39a); a Content Security Policy and privacy note (40); custom names in title case (37h); the README user guide and version 1.0.0 (41); a built-in offline Help screen (41a); and browser tests in CI (3a).
+**Verdict and why:** every check passes (544 unit tests, build, browser tests, greps, no stored data change) and Joel's iPhone checks all passed on Dec 7. One small gap becomes follow-up 3b: task 38 hides sideways overflow on the page and the main area, so the 320 px browser test can't see a too-wide card, which would be cut off rather than scroll. That's a test fix with no risk to data, so the milestone passes. The screens were checked on Joel's phone, without screenshots, since a Claude Duet thread can't run Playwright MCP.
+**Plan change:** none. Next comes 3b with `/next-task`, then `/final-gate` on Fable, which tags `v1.0.0`.
+
 ## 2026-12-07: Browser tests in CI and review screenshots (3a)
 
 **Decision:** Add follow-up fix 3a, with its own task file, built before task 41 so the milestone 9 review can use it. Six Playwright tests run the built app in WebKit (Safari's engine) at iPhone size in a new "Browser tests" CI job on every pull request: the app loads with no console errors, a workout is logged, finished and shown in History and the Calendar, tab icons are distinct, a sheet covers the tab bar, nothing scrolls sideways at 320 px, and light and dark both load. `@playwright/test` joins the allowed dev dependencies (architecture section 2). A pinned Playwright MCP setting (`.mcp.json`) lets a review on Joel's computer take its own iPhone-size screenshots of only the screens a milestone changed (REVIEW.md section 3, item 13); without it, reviews ask Joel for screenshots as before. `/next-task` now waits for a pull request's CI checks and fixes failures.
