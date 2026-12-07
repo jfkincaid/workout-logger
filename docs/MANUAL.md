@@ -88,6 +88,7 @@ Without this setup the review works as before: it asks you for screenshots. Eith
 2. Type `/final-gate`. It reads the plan, the review log and the riskiest code, and asks you to confirm a few things on your iPhone, including one full backup and restore.
 3. **PASS** tags version `v1.0.0`. **FAIL** lists each reason as a fix task; do them with `/next-task`, then run the gate again.
 4. Switch back to a cheaper model with `/model` afterwards.
+5. Milestone 9 passed on 2026-12-07, so the gate can run now. Run it in a **brand-new** session in the desktop app's Code tab (not `/clear`), with effort set to High. Have your iPhone ready.
 
 ## 8. Keeping cost down
 
@@ -107,6 +108,7 @@ Without this setup the review works as before: it asks you for screenshots. Eith
 5. When the app shows "Update ready: Reload", tap it on the start screen (it never shows during a workout).
 6. Logging works from milestone 2: Log tab, **Start empty workout**, **Add exercise**, then **Log set** for each set. Each set is saved the moment you tap. Back up after each workout or two (section 10).
 7. The exercise library works from milestone 8: More, **Library**. Search and filter, open an exercise to see it, or tap **Create custom exercise** (also at the bottom of the Add exercise picker). A custom exercise sets **Weight is** (Total or Each side) and **How you do it** (Both sides together or One side at a time); these only change the words, like `50 each × 8`. Built-in exercises can be archived but not changed. Archiving hides an exercise from the picker; past workouts and routines keep it.
+8. Version 1.0 works from milestone 9. **More, Help** has the user guide, works offline, and shows the version at the bottom (also at the bottom of Settings). **Done** on an exercise card folds it to the bottom; a finished workout keeps the order you did the exercises in. History shows a week card, and each finished workout a session card. Swipe in from the left edge to go back. Settings has **Keep screen on** and **Rest after warm-up sets**.
 
 ## 10. Backing up and restoring your data (after milestone 3)
 
