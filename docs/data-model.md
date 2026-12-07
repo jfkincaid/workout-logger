@@ -134,7 +134,8 @@ Validation limits (enforced in services, not only the UI): weight 0 to 2000, rep
 | `core.lastBackupAt` | IsoDateTime or null | `null` |
 | `core.backupNudgeDays` | number | `7` |
 | `core.weekStartsOn` | `0 \| 1` | `0` (Sunday) |
-| `core.keepScreenOn` | boolean | `false` |
+| `core.keepScreenOn` | boolean | `false` (written before fix 39a; now read only when `core.screenAwake` is unset: `true` means `'workout'`) |
+| `core.screenAwake` | `'off' \| 'workout' \| '2min' \| '5min' \| '10min'` | `'off'` (how long the screen stays on during a workout; timed choices count from the last tap; fix 39a) |
 | `core.doneExercises` | `{ workoutId: Id; workoutExerciseIds: Id[] }` or null | `null` (cards marked Done on the Log screen, in the order marked; ignored unless `workoutId` is the workout in progress; task 37c) |
 
 ### 4.4 Built-in exercise library (`src/core/data/exercises.json`)
