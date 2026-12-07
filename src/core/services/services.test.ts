@@ -129,6 +129,37 @@ describe('exerciseService', () => {
     expect(recased.name).toBe('OTHER');
   });
 
+  it('capitalizes custom names on save but never rewrites a stored name', async () => {
+    const dup = (name: string) => ({
+      name,
+      equipment: 'cable' as const,
+      primaryMuscle: 'chest' as const,
+    });
+    const made = await s.exercises.createCustom(dup('cable fly'));
+    expect(made.name).toBe('Cable Fly');
+    await s.repo.putExercise({
+      ...made,
+      id: 'builtin-2',
+      name: 'Bench Press (Barbell)',
+      source: 'builtin',
+    });
+    await expect(s.exercises.createCustom(dup('bench press (barbell)'))).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    const renamed = await s.exercises.editCustom(made.id, { name: 'row (one)' });
+    expect(renamed.name).toBe('Row (One)');
+    // a name saved before this fix stays as stored when only other fields change
+    const old = { ...made, id: 'old-row', name: 'old row' };
+    await s.repo.putExercise(old);
+    const notesOnly = await s.exercises.editCustom(old.id, { name: 'old row', notes: 'hi' });
+    expect(notesOnly.name).toBe('old row');
+    // a duplicate saved before 37b can still have its capitals fixed
+    const twin = { ...made, id: 'twin', name: 'row (one)' };
+    await s.repo.putExercise(twin);
+    const fixed = await s.exercises.editCustom(twin.id, { name: 'Row (One)' });
+    expect(fixed.name).toBe('Row (One)');
+  });
+
   it('hides archived exercises from the picker list but can show them', async () => {
     const a = await seedExercise(s, 'A');
     await seedExercise(s, 'B');
