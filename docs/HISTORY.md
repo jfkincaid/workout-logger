@@ -4,6 +4,11 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-06: Choose how long the screen stays on (39a)
+
+**Decision:** Add follow-up fix 39a, built before task 41. Settings' "Keep screen on" becomes a choice of Off, During workout, or 2, 5 or 10 minutes after the last tap. A timed choice lets the phone's own Auto-Lock take over that long after the last tap, and any tap starts the count again. It is a new core setting, `core.screenAwake`, defaulting to Off like today's checkbox. A phone or backup that had the old checkbox on reads as During workout, so nobody's behavior changes until they pick something else. No data schema change, since settings are plain key and value pairs.
+**Why:** Joel asked for it on Dec 6 after task 39 merged, from a builder's draft he pasted. Checking the draft against `main` found the old setting is an on/off switch that starts off, so the default stays Off (the draft had During workout) and the old value carries over. Once the app lets go of the screen, iOS's own Auto-Lock still has to run out, so the iPhone check expects the screen to dim at about the chosen time plus Auto-Lock, not at the chosen time. No training research bears on this; it's a convenience setting.
+
 ## 2026-12-06: Session and week summary cards (37g)
 
 **Decision:** Add task 37g, in milestone 9 after 37f, before 38. A session card at the top of a finished workout's detail screen (duration, exercise and working set counts, Hard sets, Total volume, hard sets by muscle) and a week card at the top of History's Workouts view (this week's Hard sets and Total volume beside last week's, workout count and time, a bar per muscle). Weeks follow the Week starts on setting. Working sets only. Hard sets are working sets at RIR 3 or less (no RIR means not hard), counted toward the exercise's main muscle. Volume is load × reps in lb, using the each-side and one-side rule already in the data model. Built inside the History plugin, with one new core slot (`workoutDetail.summary`); no data change, no settings.
