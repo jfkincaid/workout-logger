@@ -3,6 +3,7 @@ import type { Repository } from '../../storage/repository';
 
 export type WeightUnit = 'lb' | 'kg';
 export type WeekStart = 0 | 1;
+export type ScreenAwake = 'off' | 'workout' | '2min' | '5min' | '10min';
 
 /** Core settings and their defaults (docs/data-model.md section 4.3). */
 export interface CoreSettings {
@@ -13,7 +14,9 @@ export interface CoreSettings {
   lastBackupAt: string | null;
   backupNudgeDays: number;
   weekStartsOn: WeekStart;
+  /** Old on/off choice. Nothing writes it now; it only seeds `screenAwake` when that is unset. */
   keepScreenOn: boolean;
+  screenAwake: ScreenAwake;
   doneExercises: { workoutId: Id; workoutExerciseIds: Id[] } | null;
 }
 
@@ -26,6 +29,7 @@ export const CORE_SETTING_DEFAULTS: Readonly<CoreSettings> = {
   backupNudgeDays: 7,
   weekStartsOn: 0,
   keepScreenOn: false,
+  screenAwake: 'off',
   doneExercises: null,
 };
 
@@ -48,6 +52,8 @@ const validators: { [K in CoreSettingName]: (v: unknown) => v is CoreSettings[K]
   backupNudgeDays: (v): v is number => isFiniteNumber(v) && v >= 0,
   weekStartsOn: (v): v is WeekStart => v === 0 || v === 1,
   keepScreenOn: (v): v is boolean => typeof v === 'boolean',
+  screenAwake: (v): v is ScreenAwake =>
+    v === 'off' || v === 'workout' || v === '2min' || v === '5min' || v === '10min',
   doneExercises: (v): v is { workoutId: Id; workoutExerciseIds: Id[] } | null =>
     v === null ||
     (typeof v === 'object' &&
@@ -89,6 +95,11 @@ export function createSettingsService(
   const get = async <K extends CoreSettingName>(name: K): Promise<CoreSettings[K]> => {
     const stored = await repo.getSetting(storedKey(name));
     if (validators[name](stored)) return stored;
+    if (name === 'screenAwake') {
+      // A phone that had the old checkbox on keeps its behavior.
+      const old = await repo.getSetting(storedKey('keepScreenOn'));
+      return (old === true ? 'workout' : 'off') as CoreSettings[K];
+    }
     const fallback = CORE_SETTING_DEFAULTS[name];
     return (Array.isArray(fallback) ? [...fallback] : fallback) as CoreSettings[K];
   };
