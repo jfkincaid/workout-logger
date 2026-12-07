@@ -6,6 +6,63 @@ Live app: https://jfkincaid.github.io/workout-logger/
 
 Note: if a GitHub Pages user site is ever published at the root of the same domain, its service worker must not claim `/workout-logger/`.
 
+## User guide
+
+### Install on iPhone
+
+1. Open https://jfkincaid.github.io/workout-logger/ in **Safari** (it must be Safari, not another browser).
+2. Tap the Share button, then **Add to Home Screen**, then **Add**.
+3. Open the app from the new home screen icon, and always use it from there.
+
+The copy in a Safari tab and the copy on the home screen are separate, and each keeps its own data. If you open the app in a Safari tab, a banner reminds you to use the home screen icon. After one visit the app works offline, including in airplane mode.
+
+**Deleting the home screen icon deletes the app's data.** iOS can also clear a web app's storage when the phone is short on space. Make backups (below).
+
+### Log a workout
+
+1. On the Log tab, tap **Start workout** (or start from a routine).
+2. Tap **Add exercise** and pick from the library. Search by name, or add your own in the Library tab.
+3. Enter weight and reps (RIR, reps in reserve, is optional) and tap **Log set**. Each set is saved the moment you tap. The "Last time" line shows your previous numbers, and the next set starts filled in.
+4. Tap the `⋯` menu on an exercise to move, swap or remove it, or set its rest time. Tap a logged set to edit or delete it. Tap **Done** on an exercise when you finish it.
+5. Tap **Finish** at the top to save the workout. If you leave a workout open for more than 12 hours, the app asks whether to finish it or keep going.
+
+History and Calendar show finished workouts. Tap one to see it or fix a number. In History, swipe a workout left to delete it.
+
+### Routines
+
+A routine is a saved list of exercises. Make one in the Routines tab, then tap **Start** to begin a workout from it. When you change the exercises during a workout, the app asks whether to save the changes to the routine.
+
+### Rest timer
+
+The rest timer starts when you log a set. Set the default in Settings and a different time for any exercise from its `⋯` menu. The timer is based on the clock, so the time is right when you come back to the app.
+
+Limits on iPhone: web apps cannot send an alert while the phone is locked or the app is in the background, and `navigator.vibrate` does nothing on iOS. The timer chimes only while the app is on screen. If the rest ended while you were away, it shows "Rest ended … ago".
+
+### Back up and restore
+
+Go to More, then **Backup & export**.
+
+- **Export a backup** makes one file, `workout-logger-backup-YYYY-MM-DD.json`, with all of your data. Save it to Files or iCloud Drive, or send it to yourself. The app cannot upload it for you.
+- Back up regularly: your data lives only on this phone. The app reminds you after the number of days set in Settings, and asks iOS to keep its storage, but neither is a guarantee.
+- **Restore** reads a backup file and shows a preview (what is in the file against what is on the phone). Only **Replace all my data** changes anything. The previous data is kept so you can use **Undo last restore**.
+- A backup from a newer version of the app is refused: update the app first. Older backups are upgraded automatically.
+- To move to a new phone, export on the old one and restore on the new one.
+
+### Export to a spreadsheet (CSV)
+
+Backup & export also makes `workout-logger-sets-YYYY-MM-DD.csv`: one row per set, finished workouts only, oldest first. It is for spreadsheets, R or Python, and cannot be restored. Columns:
+
+`date, workout_start, time_zone, workout_name, exercise, equipment, primary_muscle, exercise_order, set_order, set_kind, weight, weight_unit, weight_means, sides, reps, rir, completed_at, logged_at, workout_id, exercise_id, set_id`
+
+- `date` is the local date. Times are ISO UTC. `time_zone` is the workout's own time zone.
+- `completed_at` can be edited later; `logged_at` is when the set was first logged and never changes.
+- `rir` is empty when you didn't enter it.
+- `weight_means` is `total` or `each`, and `sides` is `bilateral` or `unilateral`. `weight` and `reps` are as you typed them: when `weight_means` is `each`, the total is `weight` times 2, and when `sides` is `unilateral`, reps are per side.
+
+### Update the app
+
+When a new version is ready, a small **Update ready: Reload** toast appears. Tap **Reload**. The app never reloads by itself, and during a workout the toast waits until you are on the start screen. The version number is at the bottom of Settings.
+
 ## Privacy
 
 - Your workouts stay on your phone. They are stored in the browser's own database on the device, and the app never sends them anywhere.
