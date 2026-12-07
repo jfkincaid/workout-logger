@@ -4,6 +4,20 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-07: Version 1.0.0 withdrawn for testing; fix 38a planned
+
+**What happened:** Joel used the app at the gym on his iPhone 18 Pro. A swipe up that starts on the tab bar, or on the strip below it, drags the whole app, and a grey strip shows under the tab bar even at rest. A swipe at the end of the list of cards bounces and springs back, the normal iPhone behaviour. The iPhone SE 2 doesn't show the strip.
+
+**Cause:** a known iPhone bug (WebKit bug 301994, since iOS 26.1, still open) makes a home screen app's page about 62 points shorter than the screen on phones with a Dynamic Island. The app's frame was sized to that page and not pinned, so the strip shows the page background and the whole page can be dragged. The `overscroll-behavior` rules from task 38 didn't stop it.
+
+**Decision:** keep the in-list bounce (Apple's own apps keep it; it shows you've reached the end). Pin the frame so only the cards scroll, paint any strip iOS leaves in the tab bar's colour, and tidy the bounce rules that pinning makes unneeded (Joel asked for the tidy-up). Fix 38a.
+
+**Decision:** Joel withdraws version 1.0.0 until friends and family have tested the app. The app reads 0.9.0 from fix 38a (Joel picked 0.9.0 over 0.5.0: "nearly done, in testing"), so testers never see the number go backward. Joel deletes the `v1.0.0` release and tag on GitHub. After testing, a small task sets `package.json` to 1.0.0; Joel then decides whether to run `/final-gate` again (suggested, since code has changed since the gate) and makes the `v1.0.0` release.
+
+**Plan change:** none to PLAN.md. `/final-gate` and REVIEW.md section 7 still tag `v1.0.0` on a pass.
+
+---
+
 ## 2026-12-07: Final gate, PASS (version 1.0.0)
 
 **What the gate checked:** an independent last look on the Fable model, on `main` at 06e21df, after fix 3b merged. Every milestone from `m0` to `m9` is tagged and every task and follow-up row is `done`. `npm ci`, `npm run check` (544 tests) and `npm run build` pass; CI, the browser tests and the deploy are green on the last merge; every `git grep` check in REVIEW.md section 3 is clean across the whole repository. The gate then read the riskiest code in REVIEW.md section 7's order: restore, migrations and the backup format; the Dexie repository; the plugin host and context; `logSet`, `finishWorkout` and `discardWorkout`; the Rest timer and Backup plugins end to end; and the files earlier reviews flagged (`LogScreen.tsx`'s stale finish, the Calendar's imports, `nav.ts`).

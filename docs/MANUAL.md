@@ -92,7 +92,13 @@ Without this setup the review works as before: it asks you for screenshots. Eith
    1. Merge the gate's pull request ("Review: final gate PASS").
    2. On github.com open the repo, **Releases**, **Draft a new release**. Under **Choose a tag** type `v1.0.0` (lowercase) and pick **Create new tag: v1.0.0 on publish**. Target: `main`. Title: `Version 1.0.0`. Press **Publish release**. This is the same as the milestone tags, with a different name.
    3. Nothing changes on your phone: the app you've been using is already version 1.0.0.
-6. After version 1.0.0, a new feature or fix is planned as a new task (ask Claude to "plan a task for ..."), built with `/next-task` and merged the same way. `docs/HISTORY.md`'s final gate entry lists three small ideas the gate noted. Keep backing up (section 10).
+6. **Version 1.0.0 is on hold (2026-12-07).** You chose to let friends and family test first, so the app reads 0.9.0 once fix 38a merges. To take the `v1.0.0` release and tag off GitHub (your code and the live app don't change):
+   1. On github.com open the repo and click **Releases** (right-hand side of the repo's front page).
+   2. Click **Version 1.0.0**. Click the trash-can icon (**Delete**) at the top right of the release and confirm. If there is no release, skip to step 3.
+   3. Deleting a release leaves its tag behind. On the Releases page click the **Tags** tab. Find `v1.0.0`, click the **...** to its right, choose **Delete tag** and confirm.
+   4. Optional, after fix 38a merges: make a `v0.9.0` release the same way as in step 5 above, with tag `v0.9.0` and title `Version 0.9.0`, and tick **Set as a pre-release**.
+   5. After testing: ask Claude to plan "version 1.0.0" (a small task that changes the number), build it with `/next-task`, run `/final-gate` again if you want a fresh check (suggested), and make the `v1.0.0` release as in step 5.
+7. After version 1.0.0, a new feature or fix is planned as a new task (ask Claude to "plan a task for ..."), built with `/next-task` and merged the same way. `docs/HISTORY.md`'s final gate entry lists three small ideas the gate noted. Keep backing up (section 10).
 
 ## 8. Keeping cost down
 
