@@ -17,7 +17,7 @@ An iPhone lifting logger built as an offline Progressive Web App: Preact + TypeS
 4. Touch only the files your task lists, plus your STATUS.md row. Never edit `PLAN.md`, `REVIEW.md`, `docs/` or `.claude/`.
 5. Respect the import boundaries (section 3.3): plugins see only `src/plugin-api` and `src/ui`; the core never imports plugins; only `src/storage/dexie` imports Dexie. Lint enforces this; never silence it.
 6. TypeScript strict, no `any`, no skipped or deleted tests. Changing stored data shapes needs the migration steps in section 6.4.
-7. Before opening the pull request: `npm run check` and `npm run build` must pass.
+7. Before opening the pull request: `npm run check` and `npm run build` must pass. CI also runs the browser tests (`npm run e2e`, WebKit at iPhone size). Run them locally if your task changes a screen (`npm run e2e:install` once first).
 8. Never commit real workout data, backups, CSV exports or personal details. Test data is made up.
 9. Set your row to `done`, commit with a plain message, push, and open a pull request titled `Task NN: <title>`. Its description: what you built, how you checked it, anything left undone, and the task's iPhone check steps. Then put the PR number in your row and push once more. The row reads `done` on `main` only after the owner merges.
 10. No new npm packages beyond the list in section 2 without a reason in the pull request.
