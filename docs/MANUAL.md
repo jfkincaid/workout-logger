@@ -88,7 +88,11 @@ Without this setup the review works as before: it asks you for screenshots. Eith
 2. Type `/final-gate`. It reads the plan, the review log and the riskiest code, and asks you to confirm a few things on your iPhone, including one full backup and restore.
 3. **PASS** tags version `v1.0.0`. **FAIL** lists each reason as a fix task; do them with `/next-task`, then run the gate again.
 4. Switch back to a cheaper model with `/model` afterwards.
-5. Milestone 9 passed on 2026-12-07, so the gate can run now. Run it in a **brand-new** session in the desktop app's Code tab (not `/clear`), with effort set to High. Have your iPhone ready.
+5. The final gate **passed on 2026-12-07**. To finish version 1.0.0:
+   1. Merge the gate's pull request ("Review: final gate PASS").
+   2. On github.com open the repo, **Releases**, **Draft a new release**. Under **Choose a tag** type `v1.0.0` (lowercase) and pick **Create new tag: v1.0.0 on publish**. Target: `main`. Title: `Version 1.0.0`. Press **Publish release**. This is the same as the milestone tags, with a different name.
+   3. Nothing changes on your phone: the app you've been using is already version 1.0.0.
+6. After version 1.0.0, a new feature or fix is planned as a new task (ask Claude to "plan a task for ..."), built with `/next-task` and merged the same way. `docs/HISTORY.md`'s final gate entry lists three small ideas the gate noted. Keep backing up (section 10).
 
 ## 8. Keeping cost down
 
