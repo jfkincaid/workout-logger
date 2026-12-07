@@ -47,11 +47,19 @@ test('no sideways scroll at 320 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await openApp(page);
   const fits = async (): Promise<void> => {
-    const widths = await page.evaluate(() => ({
-      scroll: document.documentElement.scrollWidth,
-      client: document.documentElement.clientWidth,
-    }));
+    // `.app-main` hides sideways overflow, so the page alone never grows; measure it too.
+    const widths = await page.evaluate(() => {
+      const main = document.querySelector('.app-main');
+      return {
+        scroll: document.documentElement.scrollWidth,
+        client: document.documentElement.clientWidth,
+        mainScroll: main === null ? -1 : main.scrollWidth,
+        mainClient: main === null ? -1 : main.clientWidth,
+      };
+    });
     expect(widths.scroll).toBeLessThanOrEqual(widths.client);
+    expect(widths.mainClient).toBeGreaterThan(0);
+    expect(widths.mainScroll).toBeLessThanOrEqual(widths.mainClient);
   };
 
   await startWorkoutWith(page, 'bench');
