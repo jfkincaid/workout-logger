@@ -6,6 +6,7 @@ import { Button } from '../../ui';
 import { Slot } from '../../plugin-host/Slot';
 import { useExtensionList, usePluginHost } from '../../plugin-host/extensionPoints';
 import { useCore } from '../coreContext';
+import { version as appVersion } from '../../../package.json';
 
 /** One setting as a labelled control. `value` is what is stored (or the default). */
 export function SettingControl(props: {
@@ -344,6 +345,9 @@ export function SettingsScreen(): JSX.Element {
       <PluginSettingsSections />
       <Slot name="settings.section" />
       <PluginsSection />
+      <p class="settings-version">
+        <small>Workout Logger version {appVersion}</small>
+      </p>
     </section>
   );
 }
