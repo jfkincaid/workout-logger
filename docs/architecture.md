@@ -13,6 +13,7 @@ Section numbers are shared across the docs: 2, 3 and 9 are in architecture.md; 4
 | Storage | IndexedDB through Dexie 4 | Reliable wrapper; used only inside `src/storage/` |
 | Validation | `zod` | Checks backup files before restore |
 | Tests | Vitest, `fake-indexeddb`, `@testing-library/preact`, `jsdom` | Unit and component tests in Node |
+| Browser tests | `@playwright/test`, WebKit only | A few tests of the built app in Safari's engine at iPhone size, run in CI (fix 3a). `@playwright/mcp` is not a dependency: `.mcp.json` runs a pinned version through `npx` for review screenshots |
 | Lint/format | ESLint with `typescript-eslint`, Prettier | Enforces import boundaries (section 3.3) |
 | Icons | `@vite-pwa/assets-generator` | Makes PWA and Apple icons from one SVG |
 | Hosting | GitHub Pages via GitHub Actions | Free, deploys on push to `main` |
