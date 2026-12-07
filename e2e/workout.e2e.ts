@@ -1,0 +1,46 @@
+import { expect, test } from '@playwright/test';
+import { collectErrors, goToTab, openApp, startWorkoutWith } from './helpers';
+
+test('log a workout', async ({ page }) => {
+  const errors = collectErrors(page);
+  await openApp(page);
+  await startWorkoutWith(page, 'bench');
+
+  const card = page.getByRole('region').filter({ has: page.getByRole('heading', { level: 3 }) });
+  const exerciseName = (await card.getByRole('heading', { level: 3 }).innerText()).trim();
+
+  // A warm-up set, then a working set.
+  await card.getByRole('textbox', { name: 'Weight' }).fill('40');
+  await card.getByRole('textbox', { name: 'Reps' }).fill('10');
+  await card.getByRole('button', { name: 'Warm-up' }).click();
+  await card.getByRole('button', { name: 'Log set' }).click();
+  await expect(card.getByRole('list').getByRole('listitem')).toHaveCount(1);
+
+  await card.getByRole('textbox', { name: 'Weight' }).fill('60');
+  await card.getByRole('textbox', { name: 'Reps' }).fill('8');
+  await card
+    .getByRole('group', { name: 'Reps in reserve' })
+    .getByRole('button', { name: '2' })
+    .click();
+  await card.getByRole('button', { name: 'Log set' }).click();
+  await expect(card.getByRole('list').getByRole('listitem')).toHaveCount(2);
+
+  await page.getByRole('button', { name: 'Finish', exact: true }).click();
+  await page.getByRole('button', { name: 'Finish', exact: true }).last().click();
+  await expect(page.getByRole('button', { name: 'Start empty workout' })).toBeVisible();
+
+  // History lists it and opens it.
+  await goToTab(page, 'History');
+  const row = page.getByRole('link', { name: /1 exercise · 1 set/ });
+  await expect(row).toBeVisible();
+  await row.click();
+  await expect(page.getByRole('heading', { name: exerciseName })).toBeVisible();
+  await expect(page.locator('main')).toContainText('40');
+  await expect(page.locator('main')).toContainText('60');
+
+  // Calendar shows today with a workout.
+  await goToTab(page, 'Calendar');
+  await expect(page.getByRole('gridcell', { name: /, workout$/ })).toHaveCount(1);
+
+  expect(errors).toEqual([]);
+});

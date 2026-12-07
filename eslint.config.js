@@ -12,9 +12,37 @@ const NETWORK_GLOBALS = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'].
 }));
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'node_modules'] },
+  {
+    ignores: [
+      'dist',
+      'coverage',
+      'node_modules',
+      'playwright-report',
+      'test-results',
+      'blob-report',
+      '.playwright-mcp',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+
+  // Browser tests drive the built app through its UI only.
+  {
+    files: ['e2e/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            banned(
+              ['../src', '../src/**', '**/src/**'],
+              "Browser tests drive the UI only; don't import app code.",
+            ),
+          ],
+        },
+      ],
+    },
+  },
 
   // Plugins: only src/plugin-api, src/ui, own folder, preact.
   {
