@@ -29,6 +29,7 @@ describe('settingsService', () => {
     expect(await svc.get('backupNudgeDays')).toBe(7);
     expect(await svc.get('weekStartsOn')).toBe(0);
     expect(await svc.get('keepScreenOn')).toBe(false);
+    expect(await svc.get('screenAwake')).toBe('off');
     expect(await svc.get('doneExercises')).toBeNull();
   });
 
@@ -49,6 +50,7 @@ describe('settingsService', () => {
     backupNudgeDays: 14,
     weekStartsOn: 1,
     keepScreenOn: true,
+    screenAwake: '5min',
     doneExercises: { workoutId: 'w1', workoutExerciseIds: ['a', 'b'] },
   };
 
@@ -67,6 +69,22 @@ describe('settingsService', () => {
     const svc = createSettingsService(repo);
     expect(await svc.get('weightUnit')).toBe('lb');
     expect(await svc.get('keepScreenOn')).toBe(false);
+  });
+
+  it('maps the old keepScreenOn setting to screenAwake until screenAwake is saved', async () => {
+    const repo = fakeRepo();
+    const svc = createSettingsService(repo);
+    expect(await svc.get('screenAwake')).toBe('off');
+    repo.store.set('core.keepScreenOn', false);
+    expect(await svc.get('screenAwake')).toBe('off');
+    repo.store.set('core.keepScreenOn', true);
+    expect(await svc.get('screenAwake')).toBe('workout');
+    repo.store.set('core.screenAwake', 'bogus');
+    expect(await svc.get('screenAwake')).toBe('workout');
+    repo.store.set('core.screenAwake', '2min');
+    expect(await svc.get('screenAwake')).toBe('2min');
+    repo.store.set('core.screenAwake', 'off');
+    expect(await svc.get('screenAwake')).toBe('off');
   });
 
   it('refuses to save a value with the wrong shape', async () => {

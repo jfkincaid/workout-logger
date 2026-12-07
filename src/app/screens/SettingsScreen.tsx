@@ -135,12 +135,20 @@ const CORE_ROWS: readonly CoreRow[] = [
     },
   },
   {
-    name: 'keepScreenOn',
+    name: 'screenAwake',
     def: {
-      key: 'keepScreenOn',
-      label: 'Keep screen on during workouts',
-      type: 'boolean',
-      default: false,
+      key: 'screenAwake',
+      label: 'Keep screen on',
+      type: 'select',
+      default: 'off',
+      options: [
+        { value: 'off', label: 'Off' },
+        { value: 'workout', label: 'During workout' },
+        { value: '2min', label: '2 min after last tap' },
+        { value: '5min', label: '5 min after last tap' },
+        { value: '10min', label: '10 min after last tap' },
+      ],
+      help: "Timed choices let your phone's own Auto-Lock take over after that long with no taps.",
     },
   },
   {

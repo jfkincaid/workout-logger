@@ -116,6 +116,21 @@ describe('plugin UI', () => {
     await waitFor(async () => expect(await core.settings.getRaw('plugin.dummy.loud')).toBe(true));
   });
 
+  it('offers five screen-on choices and saves the one picked', async () => {
+    const { core } = await mount([]);
+    window.location.hash = '#/settings';
+    const select = (await screen.findByLabelText('Keep screen on')) as HTMLSelectElement;
+    expect([...select.options].map((o) => o.label)).toEqual([
+      'Off',
+      'During workout',
+      '2 min after last tap',
+      '5 min after last tap',
+      '10 min after last tap',
+    ]);
+    fireEvent.change(select, { target: { value: '5min' } });
+    await waitFor(async () => expect(await core.settings.get('screenAwake')).toBe('5min'));
+  });
+
   it('shows core settings and saves a change', async () => {
     const { core } = await mount([]);
     window.location.hash = '#/settings';
@@ -126,7 +141,7 @@ describe('plugin UI', () => {
     for (const label of [
       'Weight step',
       'Week starts on',
-      'Keep screen on during workouts',
+      'Keep screen on',
       'Remind me to back up after',
     ]) {
       expect(screen.getByLabelText(new RegExp(label))).toBeTruthy();
