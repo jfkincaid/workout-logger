@@ -94,3 +94,39 @@ test('light and dark', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Log', level: 2 })).toBeVisible();
   await expect.poll(background).not.toBe(light);
 });
+
+// A home screen app on iPhone could be dragged as a whole, with a grey strip under the tab bar (fixed in task 38a).
+test('the frame is pinned', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 });
+  await openApp(page);
+  await startWorkoutWith(page, 'bench');
+  await expect(page.getByRole('heading', { level: 3 })).toBeVisible();
+
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await expect(tabBar(page)).toBeVisible();
+
+    const frame = await page.evaluate(async () => {
+      const main = document.querySelector('.app-main');
+      const nav = document.querySelector('nav[aria-label="Main"]');
+      if (main === null || nav === null) throw new Error('app frame not found');
+      window.scrollTo(0, 500);
+      main.scrollTop = 300;
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      return {
+        position: getComputedStyle(document.body).position,
+        scrollY: window.scrollY,
+        navBottom: nav.getBoundingClientRect().bottom,
+        innerHeight: window.innerHeight,
+        mainScrollTop: main.scrollTop,
+        htmlBackground: getComputedStyle(document.documentElement).backgroundColor,
+        navBackground: getComputedStyle(nav).backgroundColor,
+      };
+    });
+    expect(frame.position).toBe('fixed');
+    expect(frame.scrollY).toBe(0);
+    expect(Math.abs(frame.navBottom - frame.innerHeight)).toBeLessThanOrEqual(1);
+    expect(frame.mainScrollTop).toBeGreaterThan(0);
+    expect(frame.htmlBackground).toBe(frame.navBackground);
+  }
+});

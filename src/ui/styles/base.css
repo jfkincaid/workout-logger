@@ -5,19 +5,23 @@
 }
 
 html,
-body,
-#app {
-  height: 100%;
+body {
   margin: 0;
 }
 
-html,
-body {
-  overflow-x: hidden;
-  overscroll-behavior: none; /* pull-to-refresh bounce must not hide the header */
+#app {
+  height: 100%;
+}
+
+html {
+  overscroll-behavior: none; /* the page itself must never rubber-band */
+  background: var(--color-surface); /* a strip iOS leaves under the frame reads as tab bar */
 }
 
 body {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
   background: var(--color-bg);
   color: var(--color-text);
   font:
