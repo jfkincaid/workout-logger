@@ -4,6 +4,18 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-09: Pause, Finish at the bottom and resume planned (fixes 18b, 18c, 18d)
+
+**What happened:** after real workouts, Joel asked to pause a workout (a phone call, or a machine taken for longer than a normal rest), to carry on after tapping Finish too early, and to move Finish away from the first card's Done button, which sits just below it.
+
+**Decision:** three follow-ups, built in this order. 18b adds Pause workout to the header menu; pauses are saved on the workout and left out of workout time, which also keeps the session load measure Joel chose for a future calendar (average effort × minutes, after Foster's session-RPE) honest. It changes the stored shape (schema version 3, with migration) and adds a last CSV column. 18c moves Finish to a full-width button below Add exercise. 18d lets a workout finished in the last 12 hours be resumed from the finished message or its detail screen, with the gap saved as a pause.
+
+**Note:** a one-tap session effort rating after Finish is being planned separately; 18c and 18d say how it fits.
+
+**Plan change:** none to PLAN.md. Section 10, the `Workout` type (section 4.2) and the CSV header (section 6.5) are updated ahead of the builds.
+
+---
+
 ## 2026-12-07: Version 1.0.0 withdrawn for testing; fix 38a planned
 
 **What happened:** Joel used the app at the gym on his iPhone 18 Pro. A swipe up that starts on the tab bar, or on the strip below it, drags the whole app, and a grey strip shows under the tab bar even at rest. A swipe at the end of the list of cards bounces and springs back, the normal iPhone behaviour. The iPhone SE 2 doesn't show the strip.

@@ -83,7 +83,14 @@ export interface Workout {
   localDate: LocalDate;
   timeZone: string;             // IANA zone at start, e.g. "America/New_York"
   notes?: string;
+  pauses: WorkoutPause[];       // oldest first; [] when never paused (schema version 3, fix 18b)
   updatedAt: IsoDateTime;
+}
+
+export interface WorkoutPause {
+  startedAt: IsoDateTime;
+  endedAt: IsoDateTime | null;  // null while paused; at most one open, only while in progress
+  reason: 'paused' | 'reopened'; // 'reopened': the gap between Finish and Resume (fix 18d)
 }
 
 export interface WorkoutExercise {
