@@ -231,3 +231,56 @@ describe('workout detail screen', () => {
     });
   });
 });
+
+describe('Resume workout on the detail screen', () => {
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    window.location.hash = '';
+  });
+
+  /** A workout finished `hoursAgo` hours before the fake "now" (2026-12-03 12:00 UTC). */
+  async function finishedAgo(hoursAgo: number): Promise<{ core: Core; workoutId: string }> {
+    const now = Date.parse('2026-12-03T12:00:00Z');
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(now - hoursAgo * 3_600_000 - 60_000));
+    const { repo } = createMemoryRepository();
+    await repo.putExercise(exercise);
+    const core = createCore({
+      repository: repo as never,
+      platform: {} as never,
+      clock: () => new Date(),
+    });
+    const w = await core.workouts.startWorkout();
+    const we = await core.workouts.addExercise(w.id, 'a');
+    await core.workouts.logSet(we.id, { kind: 'working', weight: 185, reps: 8, rir: 2 });
+    vi.setSystemTime(new Date(now - hoursAgo * 3_600_000));
+    await core.workouts.finishWorkout(w.id);
+    vi.setSystemTime(new Date(now));
+    window.location.hash = `#/workout/${w.id}`;
+    return { core, workoutId: w.id };
+  }
+
+  it('shows for a workout finished an hour ago, and opens the Log tab on it when tapped', async () => {
+    const { core, workoutId } = await finishedAgo(1);
+    mount(core);
+    fireEvent.click(await screen.findByRole('button', { name: 'Resume workout' }));
+    await waitFor(async () => expect((await core.workouts.getActive())?.id).toBe(workoutId));
+    expect(window.location.hash).toBe('#/log');
+  });
+
+  it('does not show for a workout finished 13 hours ago', async () => {
+    const { core } = await finishedAgo(13);
+    mount(core);
+    await screen.findByText('Bench Press (Barbell)');
+    expect(screen.queryByRole('button', { name: 'Resume workout' })).toBeNull();
+  });
+
+  it('does not show while another workout is in progress', async () => {
+    const { core } = await finishedAgo(1);
+    await core.workouts.startWorkout();
+    mount(core);
+    await screen.findByText('Bench Press (Barbell)');
+    expect(screen.queryByRole('button', { name: 'Resume workout' })).toBeNull();
+  });
+});

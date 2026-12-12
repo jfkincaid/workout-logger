@@ -64,7 +64,13 @@ export function App() {
     async () => (await core.workouts.getActive()) !== undefined,
     [],
     {
-      events: ['workout.started', 'workout.finished', 'workout.discarded', 'data.restored'],
+      events: [
+        'workout.started',
+        'workout.finished',
+        'workout.reopened',
+        'workout.discarded',
+        'data.restored',
+      ],
     },
   );
   const showUpdate = updateReady && active === false;

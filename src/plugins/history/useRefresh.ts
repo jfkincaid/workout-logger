@@ -8,6 +8,7 @@ export function useRefresh(ctx: PluginContext): number {
     const bump = (): void => setVersion((v) => v + 1);
     const disposers = [
       ctx.events.on('workout.finished', bump),
+      ctx.events.on('workout.reopened', bump),
       ctx.events.on('workout.edited', bump),
       ctx.events.on('workout.deleted', bump),
       ctx.events.on('data.restored', bump),

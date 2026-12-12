@@ -1,5 +1,6 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
+import { REOPEN_WITHIN_MS } from '../../core/services/workoutService';
 import { formatDuration, formatLocalDate, formatTimeOfDay } from '../../core/model/time';
 import { activeMs } from '../../core/model/pauses';
 import type { WorkoutDetail } from '../../core/services/historyService';
@@ -10,7 +11,7 @@ import { ExercisePicker } from '../components/ExercisePicker';
 import { useCore } from '../coreContext';
 import { useQuery } from '../hooks/useQuery';
 import { goBack as goBackTo, type BackTarget } from '../back';
-import { useRoute } from '../router';
+import { navigate, useRoute } from '../router';
 import { fromLocalInput, toLocalInput } from './localTime';
 
 const WORKOUT_BACK: BackTarget = { fallback: '/log', useHistory: true };
@@ -51,6 +52,7 @@ export function WorkoutDetailScreen(): JSX.Element {
         'workout.edited',
         'workout.deleted',
         'workout.finished',
+        'workout.reopened',
         'workoutExercise.added',
         'workoutExercise.removed',
         'workoutExercise.swapped',
@@ -62,6 +64,17 @@ export function WorkoutDetailScreen(): JSX.Element {
       ],
     },
   );
+
+  // Resume workout shows only while nothing else is in progress.
+  const { data: busy } = useQuery(async () => (await core.workouts.getActive()) !== undefined, [], {
+    events: [
+      'workout.started',
+      'workout.finished',
+      'workout.reopened',
+      'workout.discarded',
+      'data.restored',
+    ],
+  });
 
   const run = (action: () => Promise<unknown>): void => {
     action().catch((e: unknown) =>
@@ -81,6 +94,19 @@ export function WorkoutDetailScreen(): JSX.Element {
     workout.finishedAt !== null
       ? formatDuration(Math.round(activeMs(workout, Date.parse(workout.finishedAt)) / 1000))
       : null;
+
+  const canResume =
+    finished &&
+    workout.finishedAt !== null &&
+    Date.now() - Date.parse(workout.finishedAt) < REOPEN_WITHIN_MS &&
+    busy === false;
+
+  const resume = (): void => {
+    run(async () => {
+      await core.workouts.reopenWorkout(workout.id);
+      navigate('/log');
+    });
+  };
 
   const startEditing = (): void => {
     setDraft({
@@ -154,6 +180,7 @@ export function WorkoutDetailScreen(): JSX.Element {
             >
               {editing ? 'Done' : 'Edit'}
             </Button>
+            {canResume ? <Button onClick={resume}>Resume workout</Button> : null}
           </Stack>
         </div>
       )}

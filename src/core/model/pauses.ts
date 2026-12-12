@@ -8,6 +8,11 @@ export function isPaused(workout: Pick<Workout, 'pauses'>): boolean {
   return last !== undefined && last.endedAt === null;
 }
 
+/** True when the workout was finished and then resumed (it has a `reopened` pause). */
+export function isReopened(workout: Pick<Workout, 'pauses'>): boolean {
+  return workout.pauses.some((p) => p.reason === 'reopened');
+}
+
 /** Total paused time in ms. An open pause counts up to `now`. */
 export function pausedMs(workout: Pick<Workout, 'pauses'>, now: Date | number): number {
   const nowMs = typeof now === 'number' ? now : now.getTime();

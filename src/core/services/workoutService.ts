@@ -74,6 +74,13 @@ export interface WorkoutService {
   /** Ends the open pause (`WorkoutNotInProgress` if the workout is not paused). Emits `workout.unpaused`. */
   unpauseWorkout(workoutId: Id): Promise<Workout>;
 
+  /**
+   * Puts a workout finished less than 12 hours ago back in progress. The time between Finish and
+   * now is saved as a `reopened` pause. Refuses (`ActiveWorkoutExists`) while another workout is in
+   * progress. Emits `workout.reopened`.
+   */
+  reopenWorkout(workoutId: Id): Promise<Workout>;
+
   renameWorkout(workoutId: Id, name: string): Promise<void>;
   /**
    * `finishedAt` defaults to now. It may not be before the workout started or after now
@@ -126,6 +133,9 @@ export interface WorkoutServiceDeps {
   /** Used for the workout's time zone. Tests pass a fixed one. */
   timeZone?: () => string;
 }
+
+/** A finished workout can be resumed for this long after Finish. */
+export const REOPEN_WITHIN_MS = 12 * 60 * 60 * 1000;
 
 type Pending = { [K in keyof CoreEvents]: [K, CoreEvents[K]] }[keyof CoreEvents];
 
@@ -533,6 +543,34 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
         };
         await repo.putWorkout(next);
         emit('workout.unpaused', { workoutId, at });
+        return next;
+      });
+    },
+
+    reopenWorkout(workoutId) {
+      return commit(async (emit) => {
+        const workout = await requireWorkout(workoutId);
+        if (workout.status !== 'finished' || workout.finishedAt === null) {
+          throw new ValidationError('Only a finished workout can be resumed');
+        }
+        const at = nowIso(clock);
+        if (Date.parse(at) - Date.parse(workout.finishedAt) >= REOPEN_WITHIN_MS) {
+          throw new ValidationError('A workout can be resumed within 12 hours of finishing');
+        }
+        const active = await repo.getActiveWorkout();
+        if (active && active.id !== workout.id) throw new ActiveWorkoutExists();
+        const next: Workout = {
+          ...workout,
+          status: 'in_progress',
+          finishedAt: null,
+          pauses: [
+            ...workout.pauses,
+            { startedAt: workout.finishedAt, endedAt: at, reason: 'reopened' },
+          ],
+          updatedAt: at,
+        };
+        await repo.putWorkout(next);
+        emit('workout.reopened', { workoutId, at });
         return next;
       });
     },

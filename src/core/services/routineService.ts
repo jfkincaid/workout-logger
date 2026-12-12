@@ -59,8 +59,13 @@ export interface RoutineService {
   /**
    * Compares the workout's exercise list with its routine's items, matching by `routineItemId`.
    * Returns an empty diff when the routine was deleted or archived, or the workout has none.
+   * With `ignoreOrder` the diff never reports a reorder.
    */
-  diffWithWorkout(routineId: Id, workoutId: Id): Promise<RoutineDiff>;
+  diffWithWorkout(
+    routineId: Id,
+    workoutId: Id,
+    opts?: { ignoreOrder?: boolean },
+  ): Promise<RoutineDiff>;
   /**
    * Rebuilds the routine's items from the workout's exercise list. Items that stayed (matched by
    * `routineItemId`) keep their id, targets and rest; new exercises get no targets. With
@@ -79,6 +84,7 @@ export interface RoutineServiceDeps {
     | 'getExercise'
     | 'getWorkout'
     | 'listWorkoutExercises'
+    | 'putWorkoutExercise'
   >;
   events: EventBus<CoreEvents>;
   clock: Clock;
@@ -255,7 +261,7 @@ export function createRoutineService(deps: RoutineServiceDeps): RoutineService {
       return copy;
     },
 
-    async diffWithWorkout(routineId, workoutId) {
+    async diffWithWorkout(routineId, workoutId, opts) {
       const rows = await workoutRows(workoutId);
       const routine = await repository.getRoutine(routineId);
       const diff: RoutineDiff = { added: [], removed: [], swapped: [], reordered: false };
@@ -282,7 +288,7 @@ export function createRoutineService(deps: RoutineServiceDeps): RoutineService {
         if (!kept.has(item.id)) diff.removed.push(await describe(item.exerciseId));
       }
       const routineOrder = items.filter((i) => kept.has(i.id)).map((i) => i.id);
-      diff.reordered = routineOrder.some((id, i) => id !== keptIds[i]);
+      diff.reordered = !opts?.ignoreOrder && routineOrder.some((id, i) => id !== keptIds[i]);
       return diff;
     },
 
@@ -299,11 +305,16 @@ export function createRoutineService(deps: RoutineServiceDeps): RoutineService {
         rows = [...listed, ...rows.filter((r) => byId.has(r.id))];
       }
       const itemById = new Map(current.items.map((i) => [i.id, i]));
+      const linked: WorkoutExercise[] = [];
       const items: RoutineItem[] = rows.map((row, order) => {
         const old = row.routineItemId === null ? undefined : itemById.get(row.routineItemId);
         if (old) return { ...old, exerciseId: row.exerciseId, order };
-        return { id: newId(), exerciseId: row.exerciseId, order };
+        const item: RoutineItem = { id: newId(), exerciseId: row.exerciseId, order };
+        linked.push({ ...row, routineItemId: item.id });
+        return item;
       });
+      // Tie new exercises to their new items, so a resumed workout's second Finish doesn't ask again.
+      for (const row of linked) await repository.putWorkoutExercise(row);
       return save({ ...current, items });
     },
   };

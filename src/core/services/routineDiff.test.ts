@@ -106,6 +106,26 @@ describe('routine diff with a workout', () => {
     expect(diff.reordered).toBe(true);
   });
 
+  it('with ignoreOrder, a reorder gives an empty diff but an added exercise still shows', async () => {
+    const [first] = await c.rows();
+    await c.core.workouts.moveExercise(first!.id, 'down');
+    const opts = { ignoreOrder: true };
+    const reordered = await c.core.routines.diffWithWorkout(c.routineId, c.workoutId, opts);
+    expect(isRoutineDiffEmpty(reordered)).toBe(true);
+    await c.core.workouts.addExercise(c.workoutId, 'd');
+    const added = await c.core.routines.diffWithWorkout(c.routineId, c.workoutId, opts);
+    expect(added.added.map((e) => e.name)).toEqual(['Squat']);
+    expect(added.reordered).toBe(false);
+  });
+
+  it('after applying the workout, its new exercises are no longer reported as added', async () => {
+    await c.core.workouts.addExercise(c.workoutId, 'c');
+    await c.core.routines.applyWorkoutToRoutine(c.routineId, c.workoutId);
+    expect(
+      isRoutineDiffEmpty(await c.core.routines.diffWithWorkout(c.routineId, c.workoutId)),
+    ).toBe(true);
+  });
+
   it('is empty when the routine was archived or deleted meanwhile', async () => {
     await c.core.workouts.addExercise(c.workoutId, 'c');
     await c.core.routines.archive(c.routineId);
