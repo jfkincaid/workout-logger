@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto';
+import Dexie from 'dexie';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { EventBus } from '../core/events/eventBus';
 import type { CoreEvents } from '../core/events/types';
@@ -19,6 +20,8 @@ function setup() {
   for (const name of [
     'workout.started',
     'workout.finished',
+    'workout.paused',
+    'workout.unpaused',
     'workout.discarded',
     'workout.edited',
     'workoutExercise.added',
@@ -175,5 +178,76 @@ describe('workoutService on the real Dexie repository', () => {
     await expect(s.workouts.startWorkout()).rejects.toThrow();
     expect(await s.repo.listSets({ workoutExerciseId: we.id })).toEqual([]);
     expect(s.names).toEqual([]);
+  });
+});
+
+describe('pausing on the real Dexie repository', () => {
+  it('saves a pause, ends it by logging a set, and keeps it after Finish', async () => {
+    const s = setup();
+    const squat = await s.exercises.createCustom({
+      name: 'Squat',
+      equipment: 'barbell',
+      primaryMuscle: 'quads',
+    });
+    const w = await s.workouts.startWorkout();
+    const we = await s.workouts.addExercise(w.id, squat.id);
+    await s.workouts.pauseWorkout(w.id);
+    expect((await s.repo.getWorkout(w.id))?.pauses[0]).toMatchObject({ endedAt: null });
+    const set = await s.workouts.logSet(we.id, input);
+    const after = await s.repo.getWorkout(w.id);
+    expect(after?.pauses).toHaveLength(1);
+    expect(after?.pauses[0]?.endedAt).toBe(set.createdAt);
+    await s.workouts.pauseWorkout(w.id);
+    const done = await s.workouts.finishWorkout(w.id);
+    expect(done.pauses).toHaveLength(2);
+    expect(done.pauses[1]?.endedAt).toBe(done.finishedAt);
+    expect(s.names).toContain('workout.paused');
+    expect(s.names).toContain('workout.unpaused');
+  });
+});
+
+describe('opening a version 2 database', () => {
+  it('upgrades to version 3 with pauses: [] on every workout', async () => {
+    const name = `upgrade-test-${++dbCount}`;
+    const old = new Dexie(name);
+    old.version(2).stores({
+      exercises: 'id, &builtinKey, name, archived',
+      routines: 'id, name, archived',
+      workouts: 'id, status, localDate, startedAt',
+      workoutExercises: 'id, workoutId, exerciseId, [workoutId+order]',
+      sets: 'id, workoutId, workoutExerciseId, exerciseId, completedAt, [exerciseId+completedAt]',
+      settings: 'key',
+      pluginData: '[pluginId+key], pluginId',
+      pluginMeta: 'pluginId',
+      meta: 'key',
+    });
+    await old.table('workouts').bulkPut([
+      {
+        id: 'old-1',
+        status: 'finished',
+        routineId: null,
+        startedAt: '2026-11-01T12:00:00.000Z',
+        finishedAt: '2026-11-01T13:00:00.000Z',
+        localDate: '2026-11-01',
+        timeZone: 'America/New_York',
+        updatedAt: '2026-11-01T13:00:00.000Z',
+      },
+      {
+        id: 'old-2',
+        status: 'in_progress',
+        routineId: null,
+        startedAt: '2026-11-02T12:00:00.000Z',
+        finishedAt: null,
+        localDate: '2026-11-02',
+        timeZone: 'America/New_York',
+        updatedAt: '2026-11-02T12:00:00.000Z',
+      },
+    ]);
+    old.close();
+    const db = new WorkoutLoggerDb(name);
+    const workouts = await db.workouts.toArray();
+    expect(workouts).toHaveLength(2);
+    expect(workouts.every((w) => Array.isArray(w.pauses) && w.pauses.length === 0)).toBe(true);
+    db.close();
   });
 });

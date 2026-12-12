@@ -338,7 +338,7 @@ describe('RestTimer', () => {
     t.stop();
   });
 
-  it.each(['workout.finished', 'workout.discarded', 'data.restored'] as const)(
+  it.each(['workout.finished', 'workout.paused', 'workout.discarded', 'data.restored'] as const)(
     'clears on %s',
     async (name) => {
       const s = setup();
@@ -347,6 +347,7 @@ describe('RestTimer', () => {
       await s.logSet(60);
       const payload = {
         'workout.finished': { workoutId: 'w1', at: '' },
+        'workout.paused': { workoutId: 'w1', at: '' },
         'workout.discarded': { workoutId: 'w1' },
         'data.restored': { at: '' },
       }[name];

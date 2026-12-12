@@ -12,6 +12,7 @@ function workout(id: string, startedAt: string, status: Workout['status'] = 'fin
     finishedAt: status === 'finished' ? startedAt : null,
     localDate: startedAt.slice(0, 10),
     timeZone: 'America/New_York',
+    pauses: [],
     updatedAt: startedAt,
   };
 }
@@ -368,5 +369,24 @@ describe('historyService results are copies', () => {
     expect(Object.isFrozen(a)).toBe(import.meta.env.DEV);
     const detail = await history.getWorkout('w00');
     expect(Object.isFrozen(detail?.exercises[0]?.sets[0])).toBe(import.meta.env.DEV);
+  });
+});
+
+describe('historyService.listWorkouts durationSeconds', () => {
+  it('leaves paused time out', async () => {
+    const { repo, history } = await setup();
+    await repo.putWorkout({
+      ...workout('w1', '2026-11-10T12:00:00.000Z'),
+      finishedAt: '2026-11-10T13:00:00.000Z',
+      pauses: [
+        {
+          startedAt: '2026-11-10T12:20:00.000Z',
+          endedAt: '2026-11-10T12:30:00.000Z',
+          reason: 'paused',
+        },
+      ],
+    });
+    const [summary] = await history.listWorkouts({});
+    expect(summary?.durationSeconds).toBe(50 * 60);
   });
 });

@@ -35,6 +35,7 @@ const workout = (id: string, over: Partial<Workout> = {}): Workout => ({
   finishedAt: T,
   localDate: '2026-01-01',
   timeZone: 'America/New_York',
+  pauses: [],
   updatedAt: T,
   ...over,
 });

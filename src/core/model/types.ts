@@ -79,6 +79,12 @@ export interface Routine {
 
 export type WorkoutStatus = 'in_progress' | 'finished';
 
+export interface WorkoutPause {
+  startedAt: IsoDateTime;
+  endedAt: IsoDateTime | null; // null while the workout is paused
+  reason: 'paused' | 'reopened'; // 'reopened' is written by fix 18d
+}
+
 export interface Workout {
   id: Id;
   status: WorkoutStatus;
@@ -89,6 +95,7 @@ export interface Workout {
   localDate: LocalDate;
   timeZone: string; // IANA zone at start, e.g. "America/New_York"
   notes?: string;
+  pauses: WorkoutPause[]; // oldest first, never overlapping; [] when never paused
   updatedAt: IsoDateTime;
 }
 

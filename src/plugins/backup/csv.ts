@@ -22,7 +22,21 @@ export const SETS_CSV_HEADER = [
   'workout_id',
   'exercise_id',
   'set_id',
+  'workout_paused_seconds',
 ] as const;
+
+/** Total paused time of a workout in whole seconds; 0 when never paused. */
+function pausedSeconds(workout: {
+  finishedAt: string | null;
+  pauses: ReadonlyArray<{ startedAt: string; endedAt: string | null }>;
+}): number {
+  let ms = 0;
+  for (const p of workout.pauses) {
+    const end = p.endedAt ?? workout.finishedAt;
+    if (end !== null) ms += Math.max(0, Date.parse(end) - Date.parse(p.startedAt));
+  }
+  return Math.round(ms / 1000);
+}
 
 /** One CSV field, quoted per RFC 4180 only when it needs it. */
 export function csvField(value: string | number | null | undefined): string {
@@ -73,6 +87,7 @@ export async function buildSetsCsv(args: {
             workout.id,
             exercise.id,
             set.id,
+            pausedSeconds(workout),
           ]),
         );
       }

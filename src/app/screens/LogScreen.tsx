@@ -86,6 +86,8 @@ export function LogScreen(): JSX.Element {
       events: [
         'workout.started',
         'workout.finished',
+        'workout.paused',
+        'workout.unpaused',
         'workout.discarded',
         'workoutExercise.added',
         'workoutExercise.removed',
@@ -311,6 +313,8 @@ export function LogScreen(): JSX.Element {
         workout={workout}
         onFinish={() => run(() => finish(workout))}
         onDiscard={() => run(() => discard(workout))}
+        onPause={() => run(() => core.workouts.pauseWorkout(workout.id))}
+        onResume={() => run(() => core.workouts.unpauseWorkout(workout.id))}
         onRename={(name) =>
           run(async () => {
             await core.workouts.renameWorkout(workout.id, name);

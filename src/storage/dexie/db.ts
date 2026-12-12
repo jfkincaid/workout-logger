@@ -51,5 +51,26 @@ export class WorkoutLoggerDb extends Dexie {
       pluginMeta: 'pluginId',
       meta: 'key',
     });
+    // Version 3 adds `pauses` to workouts (fix 18b): every existing workout gets none.
+    this.version(3)
+      .stores({
+        exercises: 'id, &builtinKey, name, archived',
+        routines: 'id, name, archived',
+        workouts: 'id, status, localDate, startedAt',
+        workoutExercises: 'id, workoutId, exerciseId, [workoutId+order]',
+        sets: 'id, workoutId, workoutExerciseId, exerciseId, completedAt, [exerciseId+completedAt]',
+        settings: 'key',
+        pluginData: '[pluginId+key], pluginId',
+        pluginMeta: 'pluginId',
+        meta: 'key',
+      })
+      .upgrade((tx) =>
+        tx
+          .table('workouts')
+          .toCollection()
+          .modify((workout: { pauses?: unknown[] }) => {
+            workout.pauses = [];
+          }),
+      );
   }
 }

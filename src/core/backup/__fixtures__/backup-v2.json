@@ -1,0 +1,805 @@
+{
+  "format": "workout-logger-backup",
+  "schemaVersion": 2,
+  "appVersion": "0.0.0",
+  "exportedAt": "2026-04-10T12:00:00.000Z",
+  "data": {
+    "exercises": [
+      {
+        "id": "ex-bench",
+        "name": "Bench Press (Barbell)",
+        "equipment": "barbell",
+        "primaryMuscle": "chest",
+        "secondaryMuscles": [],
+        "source": "builtin",
+        "builtinKey": "key-bench",
+        "archived": false,
+        "createdAt": "2026-03-02T17:00:00.000Z",
+        "updatedAt": "2026-03-02T17:00:00.000Z"
+      },
+      {
+        "id": "ex-squat",
+        "name": "Squat (Barbell)",
+        "equipment": "barbell",
+        "primaryMuscle": "quads",
+        "secondaryMuscles": [],
+        "source": "builtin",
+        "builtinKey": "key-squat",
+        "archived": false,
+        "createdAt": "2026-03-02T17:00:00.000Z",
+        "updatedAt": "2026-03-02T17:00:00.000Z"
+      },
+      {
+        "id": "ex-old",
+        "name": "Old Machine Press",
+        "equipment": "machine",
+        "primaryMuscle": "chest",
+        "secondaryMuscles": [],
+        "source": "builtin",
+        "builtinKey": "key-old",
+        "archived": true,
+        "createdAt": "2026-03-02T17:00:00.000Z",
+        "updatedAt": "2026-03-02T17:00:00.000Z"
+      },
+      {
+        "id": "ex-custom",
+        "name": "Garage Curl",
+        "equipment": "dumbbell",
+        "primaryMuscle": "biceps",
+        "secondaryMuscles": ["forearms"],
+        "notes": "Use the 15 lb bar",
+        "source": "custom",
+        "archived": false,
+        "createdAt": "2026-03-02T17:00:00.000Z",
+        "updatedAt": "2026-03-02T17:00:00.000Z"
+      }
+    ],
+    "routines": [
+      {
+        "id": "rt-push",
+        "name": "Push Day",
+        "items": [
+          {
+            "id": "ri-1",
+            "exerciseId": "ex-bench",
+            "order": 0,
+            "targetSets": 3,
+            "targetReps": 8
+          },
+          {
+            "id": "ri-2",
+            "exerciseId": "ex-custom",
+            "order": 1,
+            "restSeconds": 60,
+            "notes": "slow"
+          }
+        ],
+        "archived": false,
+        "createdAt": "2026-03-02T17:00:00.000Z",
+        "updatedAt": "2026-03-02T17:00:00.000Z"
+      },
+      {
+        "id": "rt-legs",
+        "name": "Leg Day",
+        "items": [
+          {
+            "id": "ri-3",
+            "exerciseId": "ex-squat",
+            "order": 0
+          }
+        ],
+        "archived": true,
+        "notes": "old plan",
+        "createdAt": "2026-03-02T17:00:00.000Z",
+        "updatedAt": "2026-03-02T17:00:00.000Z"
+      }
+    ],
+    "workouts": [
+      {
+        "id": "w-0",
+        "status": "finished",
+        "name": "Push Day",
+        "routineId": "rt-push",
+        "startedAt": "2026-03-02T17:00:00.000Z",
+        "finishedAt": "2026-03-02T18:00:00.000Z",
+        "localDate": "2026-03-02",
+        "timeZone": "America/New_York",
+        "updatedAt": "2026-03-02T18:00:00.000Z"
+      },
+      {
+        "id": "w-1",
+        "status": "finished",
+        "notes": "Felt strong, \"easy\" warm-up,\nsecond line",
+        "routineId": null,
+        "startedAt": "2026-03-03T17:00:00.000Z",
+        "finishedAt": "2026-03-03T18:00:00.000Z",
+        "localDate": "2026-03-03",
+        "timeZone": "America/New_York",
+        "updatedAt": "2026-03-03T18:00:00.000Z"
+      },
+      {
+        "id": "w-2",
+        "status": "finished",
+        "name": "Push Day",
+        "routineId": "rt-push",
+        "startedAt": "2026-03-04T17:00:00.000Z",
+        "finishedAt": "2026-03-04T18:00:00.000Z",
+        "localDate": "2026-03-04",
+        "timeZone": "America/New_York",
+        "updatedAt": "2026-03-04T18:00:00.000Z"
+      },
+      {
+        "id": "w-3",
+        "status": "finished",
+        "routineId": null,
+        "startedAt": "2026-03-05T17:00:00.000Z",
+        "finishedAt": "2026-03-05T18:00:00.000Z",
+        "localDate": "2026-03-05",
+        "timeZone": "America/New_York",
+        "updatedAt": "2026-03-05T18:00:00.000Z"
+      },
+      {
+        "id": "w-4",
+        "status": "finished",
+        "name": "Push Day",
+        "routineId": "rt-push",
+        "startedAt": "2026-03-06T17:00:00.000Z",
+        "finishedAt": "2026-03-06T18:00:00.000Z",
+        "localDate": "2026-03-06",
+        "timeZone": "America/New_York",
+        "updatedAt": "2026-03-06T18:00:00.000Z"
+      },
+      {
+        "id": "w-5",
+        "status": "finished",
+        "routineId": null,
+        "startedAt": "2026-03-07T17:00:00.000Z",
+        "finishedAt": "2026-03-07T18:00:00.000Z",
+        "localDate": "2026-03-07",
+        "timeZone": "America/New_York",
+        "updatedAt": "2026-03-07T18:00:00.000Z"
+      },
+      {
+        "id": "w-6",
+        "status": "finished",
+        "name": "Push Day",
+        "routineId": "rt-push",
+        "startedAt": "2026-03-08T17:00:00.000Z",
+        "finishedAt": "2026-03-08T18:00:00.000Z",
+        "localDate": "2026-03-08",
+        "timeZone": "America/New_York",
+        "updatedAt": "2026-03-08T18:00:00.000Z"
+      },
+      {
+        "id": "w-7",
+        "status": "finished",
+        "routineId": null,
+        "startedAt": "2026-03-09T17:00:00.000Z",
+        "finishedAt": "2026-03-09T18:00:00.000Z",
+        "localDate": "2026-03-09",
+        "timeZone": "America/New_York",
+        "updatedAt": "2026-03-09T18:00:00.000Z"
+      },
+      {
+        "id": "w-8",
+        "status": "finished",
+        "name": "Push Day",
+        "routineId": "rt-push",
+        "startedAt": "2026-03-10T17:00:00.000Z",
+        "finishedAt": "2026-03-10T18:00:00.000Z",
+        "localDate": "2026-03-10",
+        "timeZone": "America/New_York",
+        "updatedAt": "2026-03-10T18:00:00.000Z"
+      },
+      {
+        "id": "w-9",
+        "status": "finished",
+        "routineId": null,
+        "startedAt": "2026-03-11T17:00:00.000Z",
+        "finishedAt": "2026-03-11T18:00:00.000Z",
+        "localDate": "2026-03-11",
+        "timeZone": "America/New_York",
+        "updatedAt": "2026-03-11T18:00:00.000Z"
+      },
+      {
+        "id": "w-live",
+        "status": "in_progress",
+        "routineId": null,
+        "startedAt": "2026-03-12T17:00:00.000Z",
+        "finishedAt": null,
+        "localDate": "2026-03-12",
+        "timeZone": "America/New_York",
+        "updatedAt": "2026-03-12T17:05:00.000Z"
+      }
+    ],
+    "workoutExercises": [
+      {
+        "id": "we-0",
+        "workoutId": "w-0",
+        "exerciseId": "ex-squat",
+        "order": 0,
+        "routineItemId": "ri-1"
+      },
+      {
+        "id": "we-1",
+        "workoutId": "w-1",
+        "exerciseId": "ex-bench",
+        "order": 0,
+        "routineItemId": null
+      },
+      {
+        "id": "we-2",
+        "workoutId": "w-2",
+        "exerciseId": "ex-bench",
+        "order": 0,
+        "routineItemId": "ri-1",
+        "restSeconds": 120,
+        "notes": "Pause each rep"
+      },
+      {
+        "id": "we-3",
+        "workoutId": "w-3",
+        "exerciseId": "ex-squat",
+        "order": 0,
+        "routineItemId": null
+      },
+      {
+        "id": "we-4",
+        "workoutId": "w-4",
+        "exerciseId": "ex-bench",
+        "order": 0,
+        "routineItemId": "ri-1"
+      },
+      {
+        "id": "we-5",
+        "workoutId": "w-5",
+        "exerciseId": "ex-bench",
+        "order": 0,
+        "routineItemId": null
+      },
+      {
+        "id": "we-6",
+        "workoutId": "w-6",
+        "exerciseId": "ex-squat",
+        "order": 0,
+        "routineItemId": "ri-1"
+      },
+      {
+        "id": "we-7",
+        "workoutId": "w-7",
+        "exerciseId": "ex-bench",
+        "order": 0,
+        "routineItemId": null
+      },
+      {
+        "id": "we-8",
+        "workoutId": "w-8",
+        "exerciseId": "ex-bench",
+        "order": 0,
+        "routineItemId": "ri-1"
+      },
+      {
+        "id": "we-9",
+        "workoutId": "w-9",
+        "exerciseId": "ex-squat",
+        "order": 0,
+        "routineItemId": null
+      },
+      {
+        "id": "we-live",
+        "workoutId": "w-live",
+        "exerciseId": "ex-custom",
+        "order": 0,
+        "routineItemId": null
+      }
+    ],
+    "sets": [
+      {
+        "id": "s-0-0",
+        "workoutId": "w-0",
+        "workoutExerciseId": "we-0",
+        "exerciseId": "ex-squat",
+        "order": 0,
+        "kind": "warmup",
+        "weight": 45,
+        "weightUnit": "lb",
+        "reps": 8,
+        "rir": null,
+        "completedAt": "2026-03-02T17:05:00.000Z",
+        "createdAt": "2026-03-02T17:05:00.000Z",
+        "updatedAt": "2026-03-02T17:05:00.000Z"
+      },
+      {
+        "id": "s-0-1",
+        "workoutId": "w-0",
+        "workoutExerciseId": "we-0",
+        "exerciseId": "ex-squat",
+        "order": 1,
+        "kind": "working",
+        "weight": 65,
+        "weightUnit": "lb",
+        "reps": 7,
+        "rir": 2,
+        "completedAt": "2026-03-02T17:10:00.000Z",
+        "createdAt": "2026-03-02T17:10:00.000Z",
+        "updatedAt": "2026-03-02T17:10:00.000Z"
+      },
+      {
+        "id": "s-0-2",
+        "workoutId": "w-0",
+        "workoutExerciseId": "we-0",
+        "exerciseId": "ex-squat",
+        "order": 2,
+        "kind": "working",
+        "weight": 85,
+        "weightUnit": "lb",
+        "reps": 6,
+        "rir": 2,
+        "completedAt": "2026-03-02T17:15:00.000Z",
+        "createdAt": "2026-03-02T17:15:00.000Z",
+        "updatedAt": "2026-03-02T17:15:00.000Z"
+      },
+      {
+        "id": "s-1-0",
+        "workoutId": "w-1",
+        "workoutExerciseId": "we-1",
+        "exerciseId": "ex-bench",
+        "order": 0,
+        "kind": "warmup",
+        "weight": 45,
+        "weightUnit": "lb",
+        "reps": 8,
+        "rir": null,
+        "completedAt": "2026-03-03T17:05:00.000Z",
+        "createdAt": "2026-03-03T17:05:00.000Z",
+        "updatedAt": "2026-03-03T17:05:00.000Z"
+      },
+      {
+        "id": "s-1-1",
+        "workoutId": "w-1",
+        "workoutExerciseId": "we-1",
+        "exerciseId": "ex-bench",
+        "order": 1,
+        "kind": "working",
+        "weight": 65,
+        "weightUnit": "lb",
+        "reps": 7,
+        "rir": 2,
+        "completedAt": "2026-03-03T17:10:00.000Z",
+        "createdAt": "2026-03-03T17:10:00.000Z",
+        "updatedAt": "2026-03-03T17:10:00.000Z"
+      },
+      {
+        "id": "s-1-2",
+        "workoutId": "w-1",
+        "workoutExerciseId": "we-1",
+        "exerciseId": "ex-bench",
+        "order": 2,
+        "kind": "working",
+        "weight": 85,
+        "weightUnit": "lb",
+        "reps": 6,
+        "rir": 2,
+        "completedAt": "2026-03-03T17:15:00.000Z",
+        "createdAt": "2026-03-03T17:15:00.000Z",
+        "updatedAt": "2026-03-03T17:15:00.000Z"
+      },
+      {
+        "id": "s-2-0",
+        "workoutId": "w-2",
+        "workoutExerciseId": "we-2",
+        "exerciseId": "ex-bench",
+        "order": 0,
+        "kind": "warmup",
+        "weight": 45,
+        "weightUnit": "lb",
+        "reps": 8,
+        "rir": null,
+        "completedAt": "2026-03-04T17:05:00.000Z",
+        "createdAt": "2026-03-04T17:05:00.000Z",
+        "updatedAt": "2026-03-04T17:05:00.000Z"
+      },
+      {
+        "id": "s-2-1",
+        "workoutId": "w-2",
+        "workoutExerciseId": "we-2",
+        "exerciseId": "ex-bench",
+        "order": 1,
+        "kind": "working",
+        "weight": 65,
+        "weightUnit": "lb",
+        "reps": 7,
+        "rir": 2,
+        "completedAt": "2026-03-04T17:10:00.000Z",
+        "createdAt": "2026-03-04T17:10:00.000Z",
+        "updatedAt": "2026-03-04T17:10:00.000Z"
+      },
+      {
+        "id": "s-2-2",
+        "workoutId": "w-2",
+        "workoutExerciseId": "we-2",
+        "exerciseId": "ex-bench",
+        "order": 2,
+        "kind": "working",
+        "weight": 85,
+        "weightUnit": "lb",
+        "reps": 6,
+        "rir": 2,
+        "completedAt": "2026-03-04T17:15:00.000Z",
+        "createdAt": "2026-03-04T17:15:00.000Z",
+        "updatedAt": "2026-03-04T17:15:00.000Z"
+      },
+      {
+        "id": "s-3-0",
+        "workoutId": "w-3",
+        "workoutExerciseId": "we-3",
+        "exerciseId": "ex-squat",
+        "order": 0,
+        "kind": "warmup",
+        "weight": 45,
+        "weightUnit": "lb",
+        "reps": 8,
+        "rir": null,
+        "completedAt": "2026-03-05T17:05:00.000Z",
+        "createdAt": "2026-03-05T17:05:00.000Z",
+        "updatedAt": "2026-03-05T17:05:00.000Z"
+      },
+      {
+        "id": "s-3-1",
+        "workoutId": "w-3",
+        "workoutExerciseId": "we-3",
+        "exerciseId": "ex-squat",
+        "order": 1,
+        "kind": "working",
+        "weight": 65,
+        "weightUnit": "lb",
+        "reps": 7,
+        "rir": 2,
+        "notes": "grip slipped, a \"bad\" one",
+        "completedAt": "2026-03-05T17:10:00.000Z",
+        "createdAt": "2026-03-05T17:10:00.000Z",
+        "updatedAt": "2026-03-05T17:10:00.000Z"
+      },
+      {
+        "id": "s-3-2",
+        "workoutId": "w-3",
+        "workoutExerciseId": "we-3",
+        "exerciseId": "ex-squat",
+        "order": 2,
+        "kind": "working",
+        "weight": 85,
+        "weightUnit": "lb",
+        "reps": 6,
+        "rir": 2,
+        "completedAt": "2026-03-05T17:15:00.000Z",
+        "createdAt": "2026-03-05T17:15:00.000Z",
+        "updatedAt": "2026-03-05T17:15:00.000Z"
+      },
+      {
+        "id": "s-4-0",
+        "workoutId": "w-4",
+        "workoutExerciseId": "we-4",
+        "exerciseId": "ex-bench",
+        "order": 0,
+        "kind": "warmup",
+        "weight": 45,
+        "weightUnit": "lb",
+        "reps": 8,
+        "rir": null,
+        "completedAt": "2026-03-06T17:05:00.000Z",
+        "createdAt": "2026-03-06T17:05:00.000Z",
+        "updatedAt": "2026-03-06T17:05:00.000Z"
+      },
+      {
+        "id": "s-4-1",
+        "workoutId": "w-4",
+        "workoutExerciseId": "we-4",
+        "exerciseId": "ex-bench",
+        "order": 1,
+        "kind": "working",
+        "weight": 65,
+        "weightUnit": "lb",
+        "reps": 7,
+        "rir": 2,
+        "completedAt": "2026-03-06T17:10:00.000Z",
+        "createdAt": "2026-03-06T17:10:00.000Z",
+        "updatedAt": "2026-03-06T17:10:00.000Z"
+      },
+      {
+        "id": "s-4-2",
+        "workoutId": "w-4",
+        "workoutExerciseId": "we-4",
+        "exerciseId": "ex-bench",
+        "order": 2,
+        "kind": "working",
+        "weight": 60,
+        "weightUnit": "kg",
+        "reps": 6,
+        "rir": 2,
+        "completedAt": "2026-03-06T17:15:00.000Z",
+        "createdAt": "2026-03-06T17:15:00.000Z",
+        "updatedAt": "2026-03-06T17:15:00.000Z"
+      },
+      {
+        "id": "s-5-0",
+        "workoutId": "w-5",
+        "workoutExerciseId": "we-5",
+        "exerciseId": "ex-bench",
+        "order": 0,
+        "kind": "warmup",
+        "weight": 45,
+        "weightUnit": "lb",
+        "reps": 8,
+        "rir": null,
+        "completedAt": "2026-03-07T17:05:00.000Z",
+        "createdAt": "2026-03-07T17:05:00.000Z",
+        "updatedAt": "2026-03-07T17:05:00.000Z"
+      },
+      {
+        "id": "s-5-1",
+        "workoutId": "w-5",
+        "workoutExerciseId": "we-5",
+        "exerciseId": "ex-bench",
+        "order": 1,
+        "kind": "working",
+        "weight": 65,
+        "weightUnit": "lb",
+        "reps": 7,
+        "rir": 2,
+        "completedAt": "2026-03-07T17:10:00.000Z",
+        "createdAt": "2026-03-07T17:10:00.000Z",
+        "updatedAt": "2026-03-07T17:10:00.000Z"
+      },
+      {
+        "id": "s-5-2",
+        "workoutId": "w-5",
+        "workoutExerciseId": "we-5",
+        "exerciseId": "ex-bench",
+        "order": 2,
+        "kind": "working",
+        "weight": 85,
+        "weightUnit": "lb",
+        "reps": 6,
+        "rir": 2,
+        "completedAt": "2026-03-07T17:15:00.000Z",
+        "createdAt": "2026-03-07T17:15:00.000Z",
+        "updatedAt": "2026-03-07T17:15:00.000Z"
+      },
+      {
+        "id": "s-6-0",
+        "workoutId": "w-6",
+        "workoutExerciseId": "we-6",
+        "exerciseId": "ex-squat",
+        "order": 0,
+        "kind": "warmup",
+        "weight": 45,
+        "weightUnit": "lb",
+        "reps": 8,
+        "rir": null,
+        "completedAt": "2026-03-08T17:05:00.000Z",
+        "createdAt": "2026-03-08T17:05:00.000Z",
+        "updatedAt": "2026-03-08T17:05:00.000Z"
+      },
+      {
+        "id": "s-6-1",
+        "workoutId": "w-6",
+        "workoutExerciseId": "we-6",
+        "exerciseId": "ex-squat",
+        "order": 1,
+        "kind": "working",
+        "weight": 65,
+        "weightUnit": "lb",
+        "reps": 7,
+        "rir": 2,
+        "completedAt": "2026-03-08T17:10:00.000Z",
+        "createdAt": "2026-03-08T17:10:00.000Z",
+        "updatedAt": "2026-03-08T17:10:00.000Z"
+      },
+      {
+        "id": "s-6-2",
+        "workoutId": "w-6",
+        "workoutExerciseId": "we-6",
+        "exerciseId": "ex-squat",
+        "order": 2,
+        "kind": "working",
+        "weight": 85,
+        "weightUnit": "lb",
+        "reps": 6,
+        "rir": 2,
+        "completedAt": "2026-03-08T17:15:00.000Z",
+        "createdAt": "2026-03-08T17:15:00.000Z",
+        "updatedAt": "2026-03-08T17:15:00.000Z"
+      },
+      {
+        "id": "s-7-0",
+        "workoutId": "w-7",
+        "workoutExerciseId": "we-7",
+        "exerciseId": "ex-bench",
+        "order": 0,
+        "kind": "warmup",
+        "weight": 45,
+        "weightUnit": "lb",
+        "reps": 8,
+        "rir": null,
+        "completedAt": "2026-03-09T17:05:00.000Z",
+        "createdAt": "2026-03-09T17:05:00.000Z",
+        "updatedAt": "2026-03-09T17:05:00.000Z"
+      },
+      {
+        "id": "s-7-1",
+        "workoutId": "w-7",
+        "workoutExerciseId": "we-7",
+        "exerciseId": "ex-bench",
+        "order": 1,
+        "kind": "working",
+        "weight": 65,
+        "weightUnit": "lb",
+        "reps": 7,
+        "rir": 2,
+        "completedAt": "2026-03-09T17:10:00.000Z",
+        "createdAt": "2026-03-09T17:10:00.000Z",
+        "updatedAt": "2026-03-09T17:10:00.000Z"
+      },
+      {
+        "id": "s-7-2",
+        "workoutId": "w-7",
+        "workoutExerciseId": "we-7",
+        "exerciseId": "ex-bench",
+        "order": 2,
+        "kind": "working",
+        "weight": 85,
+        "weightUnit": "lb",
+        "reps": 6,
+        "rir": 2,
+        "completedAt": "2026-03-09T17:15:00.000Z",
+        "createdAt": "2026-03-09T17:15:00.000Z",
+        "updatedAt": "2026-03-09T17:15:00.000Z"
+      },
+      {
+        "id": "s-8-0",
+        "workoutId": "w-8",
+        "workoutExerciseId": "we-8",
+        "exerciseId": "ex-bench",
+        "order": 0,
+        "kind": "warmup",
+        "weight": 45,
+        "weightUnit": "lb",
+        "reps": 8,
+        "rir": null,
+        "completedAt": "2026-03-10T17:05:00.000Z",
+        "createdAt": "2026-03-10T17:05:00.000Z",
+        "updatedAt": "2026-03-10T17:05:00.000Z"
+      },
+      {
+        "id": "s-8-1",
+        "workoutId": "w-8",
+        "workoutExerciseId": "we-8",
+        "exerciseId": "ex-bench",
+        "order": 1,
+        "kind": "working",
+        "weight": 65,
+        "weightUnit": "lb",
+        "reps": 7,
+        "rir": 2,
+        "completedAt": "2026-03-10T17:10:00.000Z",
+        "createdAt": "2026-03-10T17:10:00.000Z",
+        "updatedAt": "2026-03-10T17:10:00.000Z"
+      },
+      {
+        "id": "s-8-2",
+        "workoutId": "w-8",
+        "workoutExerciseId": "we-8",
+        "exerciseId": "ex-bench",
+        "order": 2,
+        "kind": "working",
+        "weight": 85,
+        "weightUnit": "lb",
+        "reps": 6,
+        "rir": 2,
+        "completedAt": "2026-03-10T17:15:00.000Z",
+        "createdAt": "2026-03-10T17:15:00.000Z",
+        "updatedAt": "2026-03-10T17:15:00.000Z"
+      },
+      {
+        "id": "s-9-0",
+        "workoutId": "w-9",
+        "workoutExerciseId": "we-9",
+        "exerciseId": "ex-squat",
+        "order": 0,
+        "kind": "warmup",
+        "weight": 45,
+        "weightUnit": "lb",
+        "reps": 8,
+        "rir": null,
+        "completedAt": "2026-03-11T17:05:00.000Z",
+        "createdAt": "2026-03-11T17:05:00.000Z",
+        "updatedAt": "2026-03-11T17:05:00.000Z"
+      },
+      {
+        "id": "s-9-1",
+        "workoutId": "w-9",
+        "workoutExerciseId": "we-9",
+        "exerciseId": "ex-squat",
+        "order": 1,
+        "kind": "working",
+        "weight": 65,
+        "weightUnit": "lb",
+        "reps": 7,
+        "rir": 2,
+        "completedAt": "2026-03-11T17:10:00.000Z",
+        "createdAt": "2026-03-11T17:10:00.000Z",
+        "updatedAt": "2026-03-11T17:10:00.000Z"
+      },
+      {
+        "id": "s-9-2",
+        "workoutId": "w-9",
+        "workoutExerciseId": "we-9",
+        "exerciseId": "ex-squat",
+        "order": 2,
+        "kind": "working",
+        "weight": 85,
+        "weightUnit": "lb",
+        "reps": 6,
+        "rir": 2,
+        "completedAt": "2026-03-11T17:15:00.000Z",
+        "createdAt": "2026-03-11T17:15:00.000Z",
+        "updatedAt": "2026-03-11T17:15:00.000Z"
+      },
+      {
+        "id": "s-live-0",
+        "workoutId": "w-live",
+        "workoutExerciseId": "we-live",
+        "exerciseId": "ex-custom",
+        "order": 0,
+        "kind": "working",
+        "weight": 25,
+        "weightUnit": "lb",
+        "reps": 12,
+        "rir": 1,
+        "completedAt": "2026-03-12T17:05:00.000Z",
+        "createdAt": "2026-03-12T17:05:00.000Z",
+        "updatedAt": "2026-03-12T17:05:00.000Z"
+      }
+    ],
+    "settings": [
+      {
+        "key": "core.weightUnit",
+        "value": "lb"
+      },
+      {
+        "key": "core.lastBackupAt",
+        "value": null
+      },
+      {
+        "key": "plugin.rest-timer.autoStart",
+        "value": true
+      }
+    ],
+    "pluginData": [
+      {
+        "pluginId": "rest-timer",
+        "key": "last",
+        "value": {
+          "seconds": 90
+        },
+        "updatedAt": "2026-03-02T17:00:00.000Z"
+      },
+      {
+        "pluginId": "notes-demo",
+        "key": "list",
+        "value": ["a", "b"],
+        "updatedAt": "2026-03-02T17:00:00.000Z"
+      }
+    ],
+    "pluginMeta": [
+      {
+        "pluginId": "rest-timer",
+        "dataVersion": 1
+      },
+      {
+        "pluginId": "notes-demo",
+        "dataVersion": 0
+      }
+    ]
+  }
+}
