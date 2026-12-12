@@ -115,6 +115,29 @@ describe('workout detail screen', () => {
     await screen.findByText('190 × 8');
   });
 
+  it("shows an exercise's note in view mode, and changes it through the card menu in edit mode", async () => {
+    const { core, workoutId } = await setup();
+    const [we] = await core.repository.listWorkoutExercises(workoutId);
+    await core.workouts.setExerciseNote(we!.id, 'Seat at 4');
+    const edited = vi.fn();
+    core.events.on('workout.edited', edited);
+    mount(core);
+    await screen.findByText('Seat at 4');
+    fireEvent.click(screen.getByText('Edit'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Exercise menu' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit note' }));
+    const box = (await screen.findByLabelText('Note')) as HTMLTextAreaElement;
+    expect(box.value).toBe('Seat at 4');
+    fireEvent.input(box, { target: { value: 'Seat at 5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(async () => {
+      expect((await core.repository.listWorkoutExercises(workoutId))[0]!.notes).toBe('Seat at 5');
+    });
+    expect(edited).toHaveBeenCalled();
+    fireEvent.click(await screen.findByText('Done'));
+    await screen.findByText('Seat at 5');
+  });
+
   it('moves the start to the day before', async () => {
     const { core, workoutId } = await setup();
     mount(core);

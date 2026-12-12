@@ -406,6 +406,31 @@ describe('workoutService', () => {
     expect((await s.repo.listWorkoutExercises(w.id))[0]!.exerciseId).toBe(b.id);
   });
 
+  it('saves an exercise note trimmed, announces an edit only on a finished workout, and clears it when empty', async () => {
+    const a = await seedExercise(s, 'A');
+    const b = await seedExercise(s, 'B');
+    const w = await s.workouts.startWorkout();
+    const we = await s.workouts.addExercise(w.id, a.id);
+    s.log.length = 0;
+    await s.workouts.setExerciseNote(we.id, '  Seat at 4  ');
+    expect((await s.repo.listWorkoutExercises(w.id))[0]!.notes).toBe('Seat at 4');
+    expect(s.log).toEqual([]); // in progress: no workout.edited
+    await s.workouts.swapExercise(we.id, b.id);
+    expect((await s.repo.listWorkoutExercises(w.id))[0]!.notes).toBe('Seat at 4');
+    await s.workouts.setExerciseNote(we.id, '   ');
+    expect('notes' in (await s.repo.listWorkoutExercises(w.id))[0]!).toBe(false);
+    await s.workouts.setExerciseNote(we.id, 'x');
+    await s.workouts.setExerciseNote(we.id, '');
+    expect('notes' in (await s.repo.listWorkoutExercises(w.id))[0]!).toBe(false);
+    await s.workouts.logSet(we.id, input);
+    await s.workouts.finishWorkout(w.id);
+    s.log.length = 0;
+    await s.workouts.setExerciseNote(we.id, 'Left shoulder twinged');
+    expect(s.names()).toEqual(['workout.edited']);
+    expect((await s.repo.listWorkoutExercises(w.id))[0]!.notes).toBe('Left shoulder twinged');
+    await expect(s.workouts.setExerciseNote('nope', 'x')).rejects.toBeInstanceOf(NotFoundError);
+  });
+
   it('works out rest: exercise override, then routine item, then the setting', async () => {
     const ex = await seedExercise(s);
     const routine: Routine = {
