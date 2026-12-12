@@ -102,7 +102,7 @@ export interface WorkoutExercise {
   order: number;                // while in progress: the planned order; at finish, rewritten to the order done (task 37f)
   routineItemId: Id | null;     // set when it came from a routine item
   restSeconds?: number;         // overrides the default rest for this workout
-  notes?: string;
+  notes?: string;               // the exercise's note in this workout (fix 18f), trimmed; absent when none
 }
 
 export interface WorkoutSet {

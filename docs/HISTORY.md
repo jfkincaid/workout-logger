@@ -4,6 +4,16 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-12: Notes on each exercise in a workout (fix 18f)
+
+**What happened:** Joel asked for a note on each exercise during a workout, plus a CSV column. Each workout exercise already has a `notes` field in the data and backups, with no screen.
+
+**Decision (Joel, 2026-12-12, "Make the task"):** fix 18f adds Add note / Edit note to the exercise card's ⋯ menu, shows the note under the exercise's name during the workout and on its detail page, and adds `exercise_note` as the last CSV column, after 18e's `session_effort_at`, repeated on each set row. No data change. Named 18f so it is built after 18e, which changes the same detail screen and CSV. Showing last time's note beside "Last time" was offered as an extra; Joel didn't pick it, so it is left for later.
+
+**Plan change:** none to PLAN.md.
+
+---
+
 ## 2026-12-11: Workout end time in the CSV moved to its own fix (3d)
 
 **What happened:** Joel asked for a task to add `workout_end` to the sets CSV, so workouts line up with heart rate data, if it was cheap. Fix 18e already planned it together with its two effort columns, but 18e is a large build (schema version 4, a new sheet, a setting).
