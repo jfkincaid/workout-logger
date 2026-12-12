@@ -7,13 +7,15 @@ export interface SetPrefill {
   weight: number | null;
   reps: number | null;
   rir: number | null;
+  /** Start with the Warm-up chip on. */
+  warmup: boolean;
 }
 
 export interface SetEntryRowProps {
   weightStep: number;
   /** The exercise's `weightMeans` and `sides`, which only change the label words. */
   loading?: LoadingLike;
-  /** Starting numbers, usually copied from the previous set in this card. */
+  /** Starting numbers, see `nextPrefill`. */
   prefill: SetPrefill;
   onLog: (input: SetInput) => void;
   /** True while a set is being saved; the Log set button is disabled. */
@@ -33,7 +35,7 @@ export function SetEntryRow({
   const [weight, setWeight] = useState<number | null>(prefill.weight);
   const [reps, setReps] = useState<number | null>(prefill.reps);
   const [rir, setRir] = useState<number | null>(prefill.rir);
-  const [warmup, setWarmup] = useState(false);
+  const [warmup, setWarmup] = useState(prefill.warmup);
 
   const toggleWarmup = (): void => {
     const next = !warmup;

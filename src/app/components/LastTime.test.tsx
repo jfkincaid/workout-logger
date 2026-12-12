@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/preact';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { createCore } from '../../core';
 import type { Exercise, WorkoutSet } from '../../core/model/types';
 import { createMemoryRepository } from '../../core/services/testRepo';
@@ -64,7 +64,7 @@ describe('lastTimeText', () => {
 describe('Last time on the card', () => {
   afterEach(cleanup);
 
-  it('shows last time and prefills from its first working set, skipping warm-ups', async () => {
+  it('shows last time and starts at its first warm-up, then its working set', async () => {
     const { repo } = createMemoryRepository();
     await repo.putExercise(exercise);
     await repo.putWorkout({
@@ -93,7 +93,21 @@ describe('Last time on the card', () => {
       </CoreContext.Provider>,
     );
     expect(await screen.findByText('Last time (Nov 26): 185×8 RIR 2')).toBeTruthy();
-    expect((screen.getByLabelText('Weight') as HTMLInputElement).value).toBe('185');
-    expect((screen.getByLabelText('Reps') as HTMLInputElement).value).toBe('8');
+    const field = (label: string): string =>
+      (screen.getByLabelText(label) as HTMLInputElement).value;
+    const pressed = (name: string): string | null =>
+      screen.getByRole('button', { name }).getAttribute('aria-pressed');
+    expect(field('Weight')).toBe('95');
+    expect(field('Reps')).toBe('10');
+    expect(pressed('Warm-up')).toBe('true');
+    expect(pressed('–')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Log set' }));
+    await waitFor(() => expect(field('Weight')).toBe('185'));
+    expect(field('Reps')).toBe('8');
+    expect(pressed('2')).toBe('true');
+    expect(pressed('Warm-up')).toBe('false');
+    const saved = await core.repository.listSets({ workoutExerciseId: item.id });
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toMatchObject({ kind: 'warmup', weight: 95, reps: 10, rir: null });
   });
 });

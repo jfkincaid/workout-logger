@@ -8,6 +8,7 @@ import { useQuery } from '../hooks/useQuery';
 import { ExerciseCardMenu } from './ExerciseCardMenu';
 import { ExerciseNoteSheet } from './ExerciseNoteSheet';
 import { ExercisePicker } from './ExercisePicker';
+import { nextPrefill } from './prefill';
 import { SetEditSheet } from './SetEditSheet';
 import { SetEntryRow } from './SetEntryRow';
 import { SetList } from './SetList';
@@ -131,10 +132,10 @@ export function ExerciseCard({
   const sets = data?.sets ?? [];
   const last = sets[sets.length - 1];
   const lastWorking = (data?.lastTime?.sets ?? []).filter((s) => s.kind === 'working');
-  // With no sets yet, borrow the first working set from last time.
-  const seed = last ?? lastWorking[0];
+  const warmNow = sets.filter((s) => s.kind === 'warmup').length;
+  const workNow = sets.filter((s) => s.kind === 'working').length;
   const hint = targetHint(target);
-  const progress = setProgressText(target, sets.filter((s) => s.kind === 'working').length);
+  const progress = setProgressText(target, workNow);
 
   return (
     <section class="card" aria-label={exercise?.name ?? 'Exercise'} data-id={item.id}>
@@ -166,15 +167,11 @@ export function ExerciseCard({
       <SetList sets={sets} onSelect={setEditing} />
       {data ? (
         <SetEntryRow
-          // A new last set means new prefill numbers, so start the row afresh.
-          key={last?.id ?? 'none'}
+          // New counts or a new last set mean new prefill numbers, so start the row afresh.
+          key={`${warmNow}:${workNow}:${last?.id ?? 'none'}`}
           weightStep={data.weightStep}
           loading={exercise}
-          prefill={{
-            weight: seed?.weight ?? null,
-            reps: seed?.reps ?? null,
-            rir: seed?.rir ?? null,
-          }}
+          prefill={nextPrefill(sets, data.lastTime?.sets ?? [])}
           onLog={log}
           saving={saving}
         />
