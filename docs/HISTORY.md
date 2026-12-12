@@ -4,6 +4,16 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-11: GitHub commands for cloud sessions; fix 3c planned
+
+**What happened:** a builder in a Claude Code cloud session (Joel's Code tab) found that GitHub's GraphQL is blocked there, so `gh pr list`, `gh pr create` and `gh pr checks --watch` fail with HTTP 403, and that WebKit can't be installed, so `npm run e2e` can't run. It also saw `LogScreenPause.test.tsx` fail once in CI with `cancelAnimationFrame is not defined` on the Task 18c pull request.
+
+**Decision (Joel, 2026-12-11, "Write it"):** CLAUDE.md gets a "GitHub commands and cloud sessions" note with `gh api` (REST) commands for listing and opening pull requests, reading CI and re-running failed jobs; these are now the only way, since they work locally too. Rules 3, 7 and 9 and `/next-task` steps 1 and 6 use them. In a cloud session the browser tests are left to CI's "Browser tests" job, which must pass before a task is reported ready; a run stuck past its timeout while the other run passed is reported to Joel instead of waited on. Fix 3c stops the flaky test; it sorts first, so it is built before 18d.
+
+**Plan change:** none to PLAN.md.
+
+---
+
 ## 2026-12-11: Session effort rating planned (fix 18e)
 
 **What happened:** Joel chose session load (how hard the whole workout was × its minutes, Foster's session-RPE) for a future calendar chart on 2026-12-09, and asked for a one-tap effort rating after Finish so the chart doesn't have to guess effort from set RIR.
