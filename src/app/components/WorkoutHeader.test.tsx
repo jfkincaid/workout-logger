@@ -55,10 +55,39 @@ describe('WorkoutHeader menu', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('Pause workout is the yellow warning button', () => {
+    open();
+    expect(
+      screen.getByText('Pause workout').closest('button')?.classList.contains('btn--warning'),
+    ).toBe(true);
+  });
+
   it('Discard workout still discards', () => {
     const onDiscard = open();
     fireEvent.click(screen.getByText('Discard workout'));
     expect(onDiscard).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+describe('WorkoutHeader paused bar', () => {
+  it('is yellow and keeps a blue Resume button', () => {
+    const paused = {
+      ...workout,
+      pauses: [{ startedAt: '2026-12-05T09:10:00Z', endedAt: null, reason: 'paused' }],
+    } as unknown as Workout;
+    render(
+      <WorkoutHeader
+        workout={paused}
+        onRename={() => {}}
+        onDiscard={() => {}}
+        onPause={() => {}}
+        onResume={() => {}}
+      />,
+    );
+    const bar = screen.getByRole('status');
+    expect(bar.classList.contains('workout-header__paused')).toBe(true);
+    expect(bar.textContent).toContain('Paused');
+    expect(screen.getByLabelText('Resume workout').classList.contains('btn--primary')).toBe(true);
   });
 });
