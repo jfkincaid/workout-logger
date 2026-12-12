@@ -88,19 +88,25 @@ const pauseSchema = z.object({
   reason: z.enum(['paused', 'reopened']),
 });
 
-const workoutSchema = z.object({
-  id: z.string().min(1),
-  status: z.enum(['in_progress', 'finished']),
-  name: z.string().optional(),
-  routineId: z.string().nullable(),
-  startedAt: z.string(),
-  finishedAt: z.string().nullable(),
-  localDate: z.string(),
-  timeZone: z.string(),
-  notes: z.string().optional(),
-  pauses: z.array(pauseSchema),
-  updatedAt: z.string(),
-});
+const workoutSchema = z
+  .object({
+    id: z.string().min(1),
+    status: z.enum(['in_progress', 'finished']),
+    name: z.string().optional(),
+    routineId: z.string().nullable(),
+    startedAt: z.string(),
+    finishedAt: z.string().nullable(),
+    localDate: z.string(),
+    timeZone: z.string(),
+    notes: z.string().optional(),
+    pauses: z.array(pauseSchema),
+    sessionEffort: z.number().int().min(0).max(10).optional(),
+    sessionEffortAt: z.string().optional(),
+    updatedAt: z.string(),
+  })
+  .refine((w) => (w.sessionEffort === undefined) === (w.sessionEffortAt === undefined), {
+    message: 'sessionEffort and sessionEffortAt go together',
+  });
 
 const workoutExerciseSchema = z.object({
   id: z.string().min(1),

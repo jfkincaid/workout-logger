@@ -6,7 +6,7 @@ const iso = (ms: number): string => new Date(ms).toISOString();
 
 /**
  * Made-up data only: 4 exercises (one archived, one custom set to each side and one side at a time), 2 routines, 10 finished workouts and one
- * in-progress workout, a kg set, every optional field (notes, restSeconds) used once, plugin data.
+ * in-progress workout, a kg set, every optional field (notes, restSeconds, a session effort rating) used once, plugin data.
  */
 export function makeFixture(): DataSnapshot {
   const exercises: Exercise[] = [
@@ -80,6 +80,7 @@ export function makeFixture(): DataSnapshot {
               },
             ]
           : [],
+      ...(i === 5 ? { sessionEffort: 7, sessionEffortAt: iso(start + 3_700_000) } : {}),
       updatedAt: iso(start + 3_600_000),
     });
     workoutExercises.push({

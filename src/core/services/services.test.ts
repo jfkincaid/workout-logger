@@ -759,6 +759,83 @@ describe('pausing a workout', () => {
   });
 });
 
+describe('rating a finished workout (fix 18e)', () => {
+  let s: ReturnType<typeof setup>;
+  beforeEach(() => {
+    s = setup();
+  });
+
+  async function finished() {
+    const ex = await seedExercise(s);
+    const w = await s.workouts.startWorkout();
+    const we = await s.workouts.addExercise(w.id, ex.id);
+    await s.workouts.logSet(we.id, input);
+    const done = await s.workouts.finishWorkout(w.id);
+    s.log.length = 0;
+    return done;
+  }
+
+  it('saves the number and the clock time, and announces it', async () => {
+    const w = await finished();
+    const rated = await s.workouts.editWorkout(w.id, { sessionEffort: 7 });
+    expect(rated.sessionEffort).toBe(7);
+    expect(Date.parse(rated.sessionEffortAt!)).toBeGreaterThan(Date.parse(w.finishedAt!));
+    expect(await s.repo.getWorkout(w.id)).toEqual(rated);
+    expect(s.names()).toEqual(['workout.edited']);
+  });
+
+  it('rating again replaces both, even with the same number', async () => {
+    const w = await finished();
+    const a = await s.workouts.editWorkout(w.id, { sessionEffort: 7 });
+    const b = await s.workouts.editWorkout(w.id, { sessionEffort: 7 });
+    expect(Date.parse(b.sessionEffortAt!)).toBeGreaterThan(Date.parse(a.sessionEffortAt!));
+    const c = await s.workouts.editWorkout(w.id, { sessionEffort: 0 });
+    expect(c.sessionEffort).toBe(0);
+    expect(c.sessionEffortAt).not.toBe(a.sessionEffortAt);
+  });
+
+  it('null removes both keys', async () => {
+    const w = await finished();
+    await s.workouts.editWorkout(w.id, { sessionEffort: 5 });
+    const cleared = await s.workouts.editWorkout(w.id, { sessionEffort: null });
+    expect('sessionEffort' in cleared).toBe(false);
+    expect('sessionEffortAt' in cleared).toBe(false);
+  });
+
+  it('refuses -1, 11, 7.5 and NaN', async () => {
+    const w = await finished();
+    for (const bad of [-1, 11, 7.5, Number.NaN]) {
+      await expect(s.workouts.editWorkout(w.id, { sessionEffort: bad })).rejects.toBeInstanceOf(
+        ValidationError,
+      );
+    }
+    expect((await s.repo.getWorkout(w.id))?.sessionEffort).toBeUndefined();
+  });
+
+  it('refuses a workout still in progress', async () => {
+    const w = await s.workouts.startWorkout();
+    await expect(s.workouts.editWorkout(w.id, { sessionEffort: 5 })).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+  });
+
+  it('moving the start leaves the rating time alone', async () => {
+    const w = await finished();
+    const rated = await s.workouts.editWorkout(w.id, { sessionEffort: 6 });
+    const moved = await s.workouts.editWorkout(w.id, { startedAt: '2026-11-29T23:30:00.000Z' });
+    expect(moved.sessionEffort).toBe(6);
+    expect(moved.sessionEffortAt).toBe(rated.sessionEffortAt);
+  });
+
+  it('resuming keeps the rating and its time', async () => {
+    const w = await finished();
+    const rated = await s.workouts.editWorkout(w.id, { sessionEffort: 6 });
+    const back = await s.workouts.reopenWorkout(w.id);
+    expect(back.sessionEffort).toBe(6);
+    expect(back.sessionEffortAt).toBe(rated.sessionEffortAt);
+  });
+});
+
 describe('resuming a finished workout', () => {
   let s: ReturnType<typeof setup>;
   beforeEach(() => {

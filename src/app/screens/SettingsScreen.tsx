@@ -153,6 +153,16 @@ const CORE_ROWS: readonly CoreRow[] = [
     },
   },
   {
+    name: 'askSessionEffort',
+    def: {
+      key: 'askSessionEffort',
+      label: 'Ask how hard each workout was',
+      type: 'boolean',
+      default: true,
+      help: 'After Finish, rate the whole workout from 0 to 10.',
+    },
+  },
+  {
     name: 'backupNudgeDays',
     def: {
       key: 'backupNudgeDays',

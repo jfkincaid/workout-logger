@@ -72,5 +72,17 @@ export class WorkoutLoggerDb extends Dexie {
             workout.pauses = [];
           }),
       );
+    // Version 4 adds optional `sessionEffort` and `sessionEffortAt` to workouts (fix 18e): absent already means not rated, so no upgrade step.
+    this.version(4).stores({
+      exercises: 'id, &builtinKey, name, archived',
+      routines: 'id, name, archived',
+      workouts: 'id, status, localDate, startedAt',
+      workoutExercises: 'id, workoutId, exerciseId, [workoutId+order]',
+      sets: 'id, workoutId, workoutExerciseId, exerciseId, completedAt, [exerciseId+completedAt]',
+      settings: 'key',
+      pluginData: '[pluginId+key], pluginId',
+      pluginMeta: 'pluginId',
+      meta: 'key',
+    });
   }
 }

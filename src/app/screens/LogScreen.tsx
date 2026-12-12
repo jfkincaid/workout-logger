@@ -16,6 +16,7 @@ import { ExerciseCard } from '../components/ExerciseCard';
 import { ExercisePicker } from '../components/ExercisePicker';
 import { Slot } from '../../plugin-host/Slot';
 import { SaveRoutineChangesDialog } from '../components/SaveRoutineChangesDialog';
+import { SessionEffortSheet } from '../components/SessionEffortSheet';
 import { StaleWorkoutDialog } from '../components/StaleWorkoutDialog';
 import { WorkoutHeader } from '../components/WorkoutHeader';
 import { useCore } from '../coreContext';
@@ -117,6 +118,19 @@ export function LogScreen(): JSX.Element {
     | undefined
   >(undefined);
 
+  // What happens after Finish workout, in order: the routine question (above), then the effort
+  // list when `askEffort` is set, then the finished message. Each waits for the one before.
+  const [afterFinish, setAfterFinish] = useState<
+    | {
+        workoutId: string;
+        /** The rating the workout already has (set only after a resume). */
+        current: number | undefined;
+        askEffort: boolean;
+        message: string;
+      }
+    | undefined
+  >(undefined);
+
   // Set when Done was tapped, so the next render scrolls the first open card into view.
   const scrollPending = useRef(false);
   const doneQueue = useRef<Promise<void>>(Promise.resolve());
@@ -137,6 +151,23 @@ export function LogScreen(): JSX.Element {
       showToast(e instanceof Error ? e.message : 'Something went wrong'),
     );
   };
+
+  const finishedMessage = afterFinish?.message;
+  const finishedWorkoutId = afterFinish?.workoutId;
+  const waiting = routineChanges !== undefined || afterFinish?.askEffort === true;
+  useEffect(() => {
+    if (finishedMessage === undefined || finishedWorkoutId === undefined || waiting) return;
+    setAfterFinish(undefined);
+    showActionToast(finishedMessage, {
+      label: 'Resume',
+      onClick: () => {
+        // Closing the routine question first leaves the routine as it was.
+        setRoutineChanges(undefined);
+        run(() => core.workouts.reopenWorkout(finishedWorkoutId));
+      },
+    });
+    // `run` and `core` never change; the message shows once the questions are closed.
+  }, [finishedMessage, finishedWorkoutId, waiting]);
 
   if (error && !data) return <p role="alert">Could not load the workout.</p>;
   if (!data) return <section>{loading ? <p>Loading…</p> : null}</section>;
@@ -222,20 +253,17 @@ export function LogScreen(): JSX.Element {
     await core.workouts.finishWorkout(w.id);
     await clearDone();
     if (changes) setRoutineChanges(changes);
+    const askEffort = await core.settings.get('askSessionEffort');
     const working = sets.filter((s) => s.kind === 'working').length;
     const exercises = new Set(sets.map((s) => s.workoutExerciseId)).size;
-    showActionToast(
-      `Workout finished: ${exercises} ${exercises === 1 ? 'exercise' : 'exercises'}, ` +
+    setAfterFinish({
+      workoutId: w.id,
+      current: w.sessionEffort,
+      askEffort,
+      message:
+        `Workout finished: ${exercises} ${exercises === 1 ? 'exercise' : 'exercises'}, ` +
         `${working} working ${working === 1 ? 'set' : 'sets'}`,
-      {
-        label: 'Resume',
-        onClick: () => {
-          // Closing the routine question first leaves the routine as it was.
-          setRoutineChanges(undefined);
-          run(() => core.workouts.reopenWorkout(w.id));
-        },
-      },
-    );
+    });
   };
 
   const discard = async (w: Workout): Promise<void> => {
@@ -290,6 +318,20 @@ export function LogScreen(): JSX.Element {
     />
   ) : null;
 
+  const effortSheet =
+    afterFinish && afterFinish.askEffort && !routineChanges ? (
+      <SessionEffortSheet
+        open
+        mode="finish"
+        current={afterFinish.current}
+        onPick={(n) => {
+          setAfterFinish({ ...afterFinish, askEffort: false });
+          run(() => core.workouts.editWorkout(afterFinish.workoutId, { sessionEffort: n }));
+        }}
+        onClose={() => setAfterFinish({ ...afterFinish, askEffort: false })}
+      />
+    ) : null;
+
   const stale =
     workout !== undefined &&
     !staleAnswered &&
@@ -315,6 +357,7 @@ export function LogScreen(): JSX.Element {
         ) : null}
         <Slot name="home.banner" />
         {routineDialog}
+        {effortSheet}
       </section>
     );
   }
@@ -392,6 +435,7 @@ export function LogScreen(): JSX.Element {
         }}
       />
       {routineDialog}
+      {effortSheet}
       <ExercisePicker
         open={picking}
         onClose={() => setPicking(false)}

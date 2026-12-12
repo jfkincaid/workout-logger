@@ -5,9 +5,10 @@ import { formatDuration, formatLocalDate, formatTimeOfDay } from '../../core/mod
 import { activeMs } from '../../core/model/pauses';
 import type { WorkoutDetail } from '../../core/services/historyService';
 import { Slot } from '../../plugin-host/Slot';
-import { Button, Stack, confirm, setText, showToast } from '../../ui';
+import { Button, EFFORT_WORDS, Stack, confirm, effortText, setText, showToast } from '../../ui';
 import { ExerciseCard } from '../components/ExerciseCard';
 import { ExercisePicker } from '../components/ExercisePicker';
+import { SessionEffortSheet } from '../components/SessionEffortSheet';
 import { useCore } from '../coreContext';
 import { useQuery } from '../hooks/useQuery';
 import { goBack as goBackTo, type BackTarget } from '../back';
@@ -35,6 +36,12 @@ const BACK = (
   </a>
 );
 
+/** `7 Very hard`, or `6` when the number has no words (the spoken form of `7 · Very hard`). */
+function effortName(n: number): string {
+  const words = EFFORT_WORDS[n];
+  return words ? `${n} ${words}` : String(n);
+}
+
 /** One workout from any day: read it, or press Edit to change it (section 10, task 34). */
 export function WorkoutDetailScreen(): JSX.Element {
   const core = useCore();
@@ -42,6 +49,7 @@ export function WorkoutDetailScreen(): JSX.Element {
   const id = route.name === 'workout' ? route.id : '';
   const [editing, setEditing] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [rating, setRating] = useState(false);
   const [draft, setDraft] = useState({ name: '', notes: '', start: '' });
 
   const { data, error, loading } = useQuery<WorkoutDetail | null>(
@@ -165,6 +173,39 @@ export function WorkoutDetailScreen(): JSX.Element {
         {when}
         {duration !== null ? ` · ${duration}` : ' · in progress'}
       </p>
+      {finished ? (
+        <button
+          type="button"
+          class="effort-button"
+          aria-label={
+            workout.sessionEffort === undefined
+              ? 'Effort, not rated'
+              : `Effort, ${effortName(workout.sessionEffort)}`
+          }
+          onClick={() => setRating(true)}
+        >
+          <span class="effort-button__label">Effort</span>
+          <span>
+            {workout.sessionEffort === undefined ? 'Not rated' : effortText(workout.sessionEffort)}
+          </span>
+        </button>
+      ) : null}
+      {finished ? (
+        <SessionEffortSheet
+          open={rating}
+          mode="edit"
+          current={workout.sessionEffort}
+          onPick={(n) => {
+            setRating(false);
+            run(() => core.workouts.editWorkout(workout.id, { sessionEffort: n }));
+          }}
+          onClear={() => {
+            setRating(false);
+            run(() => core.workouts.editWorkout(workout.id, { sessionEffort: null }));
+          }}
+          onClose={() => setRating(false)}
+        />
+      ) : null}
       {workout.notes && !editing ? <p>{workout.notes}</p> : null}
 
       {!finished ? (

@@ -251,3 +251,38 @@ describe('opening a version 2 database', () => {
     db.close();
   });
 });
+
+describe('opening a version 3 database', () => {
+  it('opens as version 4 with its workouts unchanged', async () => {
+    const name = `upgrade-test-${++dbCount}`;
+    const old = new Dexie(name);
+    old.version(3).stores({
+      exercises: 'id, &builtinKey, name, archived',
+      routines: 'id, name, archived',
+      workouts: 'id, status, localDate, startedAt',
+      workoutExercises: 'id, workoutId, exerciseId, [workoutId+order]',
+      sets: 'id, workoutId, workoutExerciseId, exerciseId, completedAt, [exerciseId+completedAt]',
+      settings: 'key',
+      pluginData: '[pluginId+key], pluginId',
+      pluginMeta: 'pluginId',
+      meta: 'key',
+    });
+    const stored = {
+      id: 'old-3',
+      status: 'finished',
+      routineId: null,
+      startedAt: '2026-11-01T12:00:00.000Z',
+      finishedAt: '2026-11-01T13:00:00.000Z',
+      localDate: '2026-11-01',
+      timeZone: 'America/New_York',
+      pauses: [],
+      updatedAt: '2026-11-01T13:00:00.000Z',
+    };
+    await old.table('workouts').put(stored);
+    old.close();
+    const db = new WorkoutLoggerDb(name);
+    expect(await db.workouts.toArray()).toEqual([stored]);
+    expect(db.verno).toBe(4);
+    db.close();
+  });
+});

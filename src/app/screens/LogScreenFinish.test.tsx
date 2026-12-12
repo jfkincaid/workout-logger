@@ -73,6 +73,7 @@ describe('finish, discard and resume', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Finish workout' }));
     const dialog = await screen.findByRole('dialog', { name: 'Finish workout?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Finish' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Not now' }));
     await screen.findByText('Workout finished: 1 exercise, 1 working set');
     expect(await core.workouts.getActive()).toBeUndefined();
   });
@@ -202,6 +203,7 @@ describe('save changes to this routine', () => {
     await core.workouts.logSet(we!.id, { kind: 'working', weight: 185, reps: 8, rir: 2 });
     mount(core);
     await finishThroughUi();
+    fireEvent.click(await screen.findByRole('button', { name: 'Not now' }));
     await screen.findAllByText('Workout finished: 1 exercise, 1 working set');
     expect(screen.queryByRole('dialog', { name: 'Save changes to this routine?' })).toBeNull();
   });
@@ -213,6 +215,7 @@ describe('save changes to this routine', () => {
     await core.routines.archive(routineId);
     mount(core);
     await finishThroughUi();
+    fireEvent.click(await screen.findByRole('button', { name: 'Not now' }));
     await screen.findAllByText(/Workout finished/);
     expect(screen.queryByRole('dialog', { name: 'Save changes to this routine?' })).toBeNull();
   });

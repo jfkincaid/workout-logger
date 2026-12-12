@@ -1,6 +1,7 @@
 export { Button, type ButtonProps } from './Button';
 export { Chip, type ChipProps } from './Chip';
 export { confirm, ConfirmHost, type ConfirmOptions } from './ConfirmDialog';
+export { EFFORT_WORDS, effortText } from './effort';
 export { Icon, ICON_NAMES, type IconName, type IconProps } from './Icon';
 export { IconButton, type IconButtonProps } from './IconButton';
 export { repsLabel, setText, weightLabel, type LoadingLike } from './loading';

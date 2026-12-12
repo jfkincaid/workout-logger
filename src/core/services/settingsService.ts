@@ -17,6 +17,8 @@ export interface CoreSettings {
   /** Old on/off choice. Nothing writes it now; it only seeds `screenAwake` when that is unset. */
   keepScreenOn: boolean;
   screenAwake: ScreenAwake;
+  /** Ask "How hard was this workout?" after Finish (fix 18e). */
+  askSessionEffort: boolean;
   doneExercises: { workoutId: Id; workoutExerciseIds: Id[] } | null;
 }
 
@@ -30,6 +32,7 @@ export const CORE_SETTING_DEFAULTS: Readonly<CoreSettings> = {
   weekStartsOn: 0,
   keepScreenOn: false,
   screenAwake: 'off',
+  askSessionEffort: true,
   doneExercises: null,
 };
 
@@ -54,6 +57,7 @@ const validators: { [K in CoreSettingName]: (v: unknown) => v is CoreSettings[K]
   keepScreenOn: (v): v is boolean => typeof v === 'boolean',
   screenAwake: (v): v is ScreenAwake =>
     v === 'off' || v === 'workout' || v === '2min' || v === '5min' || v === '10min',
+  askSessionEffort: (v): v is boolean => typeof v === 'boolean',
   doneExercises: (v): v is { workoutId: Id; workoutExerciseIds: Id[] } | null =>
     v === null ||
     (typeof v === 'object' &&

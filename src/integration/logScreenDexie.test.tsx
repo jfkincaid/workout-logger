@@ -152,6 +152,7 @@ describe('the log screen on the real Dexie repository', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Finish workout' }));
     const done = await screen.findByRole('dialog', { name: 'Finish workout?' });
     fireEvent.click(within(done).getByRole('button', { name: 'Finish' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Not now' }));
     await screen.findByText('Workout finished: 1 exercise, 1 working set');
     expect(await core.workouts.getActive()).toBeUndefined();
   });

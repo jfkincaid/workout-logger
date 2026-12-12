@@ -27,6 +27,7 @@ test('log a workout', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Finish workout', exact: true }).click();
   await page.getByRole('button', { name: 'Finish', exact: true }).last().click();
+  await page.getByRole('button', { name: '7 Very hard' }).click();
   await expect(page.getByRole('button', { name: 'Start empty workout' })).toBeVisible();
 
   // History lists it and opens it.
@@ -35,6 +36,7 @@ test('log a workout', async ({ page }) => {
   await expect(row).toBeVisible();
   await row.click();
   await expect(page.getByRole('heading', { name: exerciseName })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Effort, 7 Very hard' })).toBeVisible();
   await expect(page.locator('main')).toContainText('40');
   await expect(page.locator('main')).toContainText('60');
 
