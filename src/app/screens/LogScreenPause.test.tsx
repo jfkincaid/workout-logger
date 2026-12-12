@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { act } from 'preact/test-utils';
 import { createCore, type Core } from '../../core';
 import type { Exercise } from '../../core/model/types';
 import { createMemoryRepository } from '../../core/services/testRepo';
@@ -67,7 +68,9 @@ describe('pausing from the workout header', () => {
     expect(screen.getByRole('button', { name: 'Resume workout' })).toBeTruthy();
     const frozen = elapsed();
 
-    vi.advanceTimersByTime(65_000);
+    await act(() => {
+      vi.advanceTimersByTime(65_000);
+    });
     await screen.findByText('Paused 1:05');
     expect(elapsed()).toBe(frozen);
 
@@ -86,7 +89,9 @@ describe('pausing from the workout header', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Resume workout' }));
     await waitFor(() => expect(screen.queryByText(/^Paused /)).toBeNull());
     const before = elapsed();
-    vi.advanceTimersByTime(10_000);
+    await act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
     await waitFor(() => expect(elapsed()).not.toBe(before));
   });
 
