@@ -4,7 +4,7 @@ import { buildSetsCsv, csvField, setsCsvFileName } from './csv';
 
 // Made-up data only.
 const HEADER =
-  'date,workout_start,time_zone,workout_name,exercise,equipment,primary_muscle,exercise_order,set_order,set_kind,weight,weight_unit,weight_means,sides,reps,rir,completed_at,logged_at,workout_id,exercise_id,set_id,workout_paused_seconds';
+  'date,workout_start,time_zone,workout_name,exercise,equipment,primary_muscle,exercise_order,set_order,set_kind,weight,weight_unit,weight_means,sides,reps,rir,completed_at,logged_at,workout_id,exercise_id,set_id,workout_paused_seconds,workout_end';
 
 function detail(
   id: string,
@@ -127,7 +127,7 @@ describe('buildSetsCsv', () => {
     expect(lines[4]).toContain(',100.5,lb,each,unilateral,5,2,');
   });
 
-  it('ends each row with workout_paused_seconds: 0 when never paused, 300 for a five-minute pause', async () => {
+  it('writes workout_paused_seconds before the last column: 0 when never paused, 300 for a five-minute pause', async () => {
     const plain = detail('w1', '2026-01-01');
     const paused = detail('w2', '2026-02-02');
     paused.workout = {
@@ -142,9 +142,17 @@ describe('buildSetsCsv', () => {
     };
     const lines = await csvOf([plain, paused]);
     const header = lines[0]!.split(',');
-    expect(header[header.length - 1]).toBe('workout_paused_seconds');
-    expect(lines[1]!.endsWith(',0')).toBe(true);
-    expect(lines[3]!.endsWith(',300')).toBe(true);
+    expect(header[header.length - 1]).toBe('workout_end');
+    expect(header[header.length - 2]).toBe('workout_paused_seconds');
+    expect(lines[1]!.endsWith(',0,2026-01-01T15:00:00.000Z')).toBe(true);
+    expect(lines[3]!.endsWith(',300,2026-02-02T15:00:00.000Z')).toBe(true);
+  });
+
+  it('ends each row with the workout finishedAt, character for character', async () => {
+    const lines = await csvOf([detail('w1', '2026-01-02')]);
+    for (const line of lines.slice(1)) {
+      expect(line.endsWith(',2026-01-02T15:00:00.000Z')).toBe(true);
+    }
   });
 
   it('writes exactly the header from section 6.5', async () => {
@@ -188,8 +196,8 @@ describe('buildSetsCsv', () => {
   it('shows the original time in logged_at for an edited set', async () => {
     const lines = await csvOf([detail('w1', '2026-01-01')]);
     const cols = lines[2]!.split(',');
-    expect(cols[cols.length - 6]).toBe('2026-01-01T14:30:00.000Z'); // completed_at (edited)
-    expect(cols[cols.length - 5]).toBe('2026-01-01T14:10:00.000Z'); // logged_at (original)
+    expect(cols[cols.length - 7]).toBe('2026-01-01T14:30:00.000Z'); // completed_at (edited)
+    expect(cols[cols.length - 6]).toBe('2026-01-01T14:10:00.000Z'); // logged_at (original)
   });
 
   it('skips workouts that are not finished', async () => {
