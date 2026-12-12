@@ -2,7 +2,7 @@
 
 Section numbers are shared across the docs: 2, 3 and 9 are in architecture.md; 4 in data-model.md; 5 in plugin-api.md; 6 in storage-and-backup.md; 7 and 8 in ios-and-pwa.md; 10 in logging-screen.md. Task numbers refer to docs/tasks/.
 
-## 10. Logging screen behavior (shared reference for tasks 15 to 19, 18b to 18d, 30, 34, 36a, 37c, 37f)
+## 10. Logging screen behavior (shared reference for tasks 15 to 19, 18b to 18e, 30, 34, 36a, 37c, 37f)
 
 - Start screen (Log tab, no active workout): big "Start empty workout" button, then a list of routines with "Start" buttons, then the `home.banner` slot.
 - Active workout: header with workout name (tap to rename), elapsed time and ⋯; the `workout.header` slot; then one card per workout exercise in order; at the bottom "Add exercise", then a full-width "Finish workout" button with space above it (fix 18c; before 18c, "Finish" sat in the header).
@@ -16,3 +16,4 @@ Section numbers are shared across the docs: 2, 3 and 9 are in architecture.md; 4
 - "Discard workout" lives in the header menu with a confirmation. It deletes the in-progress workout and its sets.
 - Pause (fix 18b): "Pause workout" in the header menu, above Discard. While paused, a header row reads `Paused 4:12` with "Resume"; the clock stands still and the rest timer is cleared. Logging a set ends the pause at that moment. Pauses are saved on the workout (`pauses`), so workout time everywhere is start to finish minus paused time.
 - Resume a finished workout (fix 18d): the "Workout finished" message has a "Resume" button for 8 seconds, and a finished workout's detail screen has "Resume workout" while it finished less than 12 hours ago and nothing else is in progress. Resuming puts the same workout back in progress; the time between Finish and Resume is saved as a pause with `reason: 'reopened'`. The second Finish asks "Save changes to this routine?" about added, removed or swapped exercises, not about order.
+- Effort rating (fix 18e): after Finish workout and any routine question, when `core.askSessionEffort` is on, a sheet asks "How hard was this workout?" with rows 0 to 10 and Foster's words (0 Rest, 1 Very, very easy, 2 Easy, 3 Moderate, 4 Somewhat hard, 5 Hard, 7 Very hard, 10 Maximal). One tap saves `sessionEffort` with its time; "Not now" saves nothing. After a resume the second Finish marks the earlier answer and offers "Keep n". The finished message (with Resume) shows after these questions close. No question after the 12-hour Finish or a Discard. The workout's detail page has an Effort row to rate, change or clear it later.
