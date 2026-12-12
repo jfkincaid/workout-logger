@@ -8,7 +8,8 @@ import type {
   WorkoutSet,
 } from '../../core/model/types';
 import { isRoutineDiffEmpty, type RoutineDiff } from '../../core/services/routineService';
-import { Button, confirm, showToast } from '../../ui';
+import { Button, confirm, showActionToast, showToast } from '../../ui';
+import { isReopened } from '../../core/model/pauses';
 import { displayOrder, markDone, reopen } from '../doneOrder';
 import { DoneCard } from '../components/DoneCard';
 import { ExerciseCard } from '../components/ExerciseCard';
@@ -86,6 +87,7 @@ export function LogScreen(): JSX.Element {
       events: [
         'workout.started',
         'workout.finished',
+        'workout.reopened',
         'workout.paused',
         'workout.unpaused',
         'workout.discarded',
@@ -200,7 +202,9 @@ export function LogScreen(): JSX.Element {
     let changes: typeof routineChanges;
     if (w.routineId !== null) {
       const routine = await core.routines.get(w.routineId);
-      const diff = await core.routines.diffWithWorkout(w.routineId, w.id);
+      const diff = await core.routines.diffWithWorkout(w.routineId, w.id, {
+        ignoreOrder: isReopened(w),
+      });
       if (routine && !isRoutineDiffEmpty(diff)) {
         // Finishing saves the order done; the routine gets the planned order kept here.
         const plannedOrder = (await core.repository.listWorkoutExercises(w.id))
@@ -220,9 +224,17 @@ export function LogScreen(): JSX.Element {
     if (changes) setRoutineChanges(changes);
     const working = sets.filter((s) => s.kind === 'working').length;
     const exercises = new Set(sets.map((s) => s.workoutExerciseId)).size;
-    showToast(
+    showActionToast(
       `Workout finished: ${exercises} ${exercises === 1 ? 'exercise' : 'exercises'}, ` +
         `${working} working ${working === 1 ? 'set' : 'sets'}`,
+      {
+        label: 'Resume',
+        onClick: () => {
+          // Closing the routine question first leaves the routine as it was.
+          setRoutineChanges(undefined);
+          run(() => core.workouts.reopenWorkout(w.id));
+        },
+      },
     );
   };
 

@@ -52,7 +52,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
       },
       {
         kind: 'text',
-        text: "Need a break? Open the ⋯ menu and tap Pause workout: the clock and rest timer stop and the minutes don't count. Tap Resume, or just log your next set.",
+        text: "Need a break? Open the ⋯ menu and tap Pause workout: the clock and rest timer stop and the minutes don't count. Tap Resume, or just log your next set. Finished too early? Tap Resume on the finished message, or Resume workout on the workout in History, within 12 hours.",
       },
       {
         kind: 'text',

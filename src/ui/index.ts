@@ -7,4 +7,4 @@ export { repsLabel, setText, weightLabel, type LoadingLike } from './loading';
 export { NumberField, type NumberFieldProps } from './NumberField';
 export { Sheet, type SheetProps } from './Sheet';
 export { Stack, type StackProps } from './Stack';
-export { showToast, ToastHost } from './Toast';
+export { showToast, showActionToast, ToastHost } from './Toast';

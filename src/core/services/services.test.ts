@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { EventBus } from '../events/eventBus';
 import type { CoreEvents } from '../events/types';
-import { activeMs } from '../model/pauses';
+import { activeMs, isReopened } from '../model/pauses';
 import type { Exercise, Routine } from '../model/types';
 import {
   BuiltinExerciseLocked,
@@ -27,6 +27,7 @@ function setup() {
     'workout.finished',
     'workout.paused',
     'workout.unpaused',
+    'workout.reopened',
     'workout.discarded',
     'workout.edited',
     'workout.deleted',
@@ -755,5 +756,84 @@ describe('pausing a workout', () => {
       Date.parse(moved.startedAt),
     );
     expect(activeMs(moved, Date.parse(moved.finishedAt!))).toBe(before);
+  });
+});
+
+describe('resuming a finished workout', () => {
+  let s: ReturnType<typeof setup>;
+  beforeEach(() => {
+    s = setup();
+  });
+
+  /** A workout with one set, finished one second later (the test clock moves 1 s per call). */
+  async function finished() {
+    const ex = await seedExercise(s);
+    const w = await s.workouts.startWorkout();
+    const we = await s.workouts.addExercise(w.id, ex.id);
+    await s.workouts.logSet(we.id, input);
+    const done = await s.workouts.finishWorkout(w.id);
+    s.log.length = 0;
+    return { w, we, done };
+  }
+
+  it('puts the workout back in progress with its sets and one reopened pause', async () => {
+    const { w, we, done } = await finished();
+    const back = await s.workouts.reopenWorkout(w.id);
+    expect(back.status).toBe('in_progress');
+    expect(back.finishedAt).toBeNull();
+    expect(back.pauses).toHaveLength(1);
+    expect(back.pauses[0]).toMatchObject({ startedAt: done.finishedAt, reason: 'reopened' });
+    expect(Date.parse(back.pauses[0]!.endedAt!)).toBeGreaterThan(Date.parse(done.finishedAt!));
+    expect(await s.repo.listSets({ workoutExerciseId: we.id })).toHaveLength(1);
+    expect((await s.workouts.getActive())?.id).toBe(w.id);
+    expect(s.names()).toEqual(['workout.reopened']);
+  });
+
+  it('refuses an in-progress workout, a second workout in progress and one finished long ago', async () => {
+    const { w } = await finished();
+    const other = await s.workouts.startWorkout();
+    await expect(s.workouts.reopenWorkout(w.id)).rejects.toBeInstanceOf(ActiveWorkoutExists);
+    await expect(s.workouts.reopenWorkout(other.id)).rejects.toBeInstanceOf(ValidationError);
+    await s.workouts.discardWorkout(other.id);
+
+    const { repo } = createMemoryRepository();
+    let now = TIME.getTime();
+    const events = new EventBus<CoreEvents>();
+    const workouts = createWorkoutService({
+      repository: repo,
+      settings: createSettingsService(repo),
+      events,
+      clock: () => new Date(now),
+      timeZone: () => 'America/New_York',
+    });
+    const old = await workouts.startWorkout();
+    await workouts.finishWorkout(old.id);
+    now += 12 * 60 * 60 * 1000 - 1000;
+    await workouts.reopenWorkout(old.id);
+    await workouts.finishWorkout(old.id);
+    now += 12 * 60 * 60 * 1000;
+    await expect(workouts.reopenWorkout(old.id)).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it('leaves the reopened gap out of the workout time at the second Finish', async () => {
+    const { repo } = createMemoryRepository();
+    let now = TIME.getTime();
+    const workouts = createWorkoutService({
+      repository: repo,
+      settings: createSettingsService(repo),
+      events: new EventBus<CoreEvents>(),
+      clock: () => new Date(now),
+      timeZone: () => 'America/New_York',
+    });
+    const w = await workouts.startWorkout();
+    now += 30 * 60 * 1000;
+    await workouts.finishWorkout(w.id); // 30 minutes
+    now += 10 * 60 * 1000;
+    await workouts.reopenWorkout(w.id); // 10 minutes away
+    now += 20 * 60 * 1000;
+    const second = await workouts.finishWorkout(w.id);
+    expect(second.pauses).toHaveLength(1);
+    expect(activeMs(second, Date.parse(second.finishedAt!))).toBe(50 * 60 * 1000);
+    expect(isReopened(second)).toBe(true);
   });
 });

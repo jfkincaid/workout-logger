@@ -7,3 +7,4 @@ Every change to `src/plugin-api/index.ts` gets a dated line here, breaking or no
 - 2026-12-04: `Exercise` gains optional `weightMeans` and `sides` (not breaking; API version stays 1).
 - 2026-12-09: Added the `workout.paused` and `workout.unpaused` events; `Workout` gains `pauses` (not breaking; API version stays 1).
 - 2026-12-06: Added the `workoutDetail.summary` slot and re-exported the `Muscle` type (not breaking; API version stays 1).
+- 2026-12-09: Added the `workout.reopened` event, sent when a finished workout is put back in progress (not breaking; API version stays 1).
