@@ -1,7 +1,7 @@
 # Fix 18e: Rate how hard a workout was
 
 Follow-up after version 0.9.0 (Joel, 2026-12-09; design agreed 2026-12-11).
-Depends on: 18b, 18c, 18d, 34, 39a, 41a (each must show `done` in STATUS.md).
+Depends on: 3d, 18b, 18c, 18d, 34, 39a, 41a (each must show `done` in STATUS.md).
 
 A planned addition, not a fix. It comes after the three workout screen changes (18b pause, 18c Finish at the bottom, 18d resume a finished workout) and builds on all three.
 
@@ -124,7 +124,7 @@ An **Effort** row under the workout time, a button showing `effortText(n)` or `N
 
 ### 8. CSV (section 6.5)
 
-Three new columns after `workout_paused_seconds`, last, so earlier spreadsheets keep their columns: `workout_end` (the workout's `finishedAt`, ISO UTC), `session_effort` (the number, empty when not rated) and `session_effort_at` (ISO UTC, empty when not rated). The header in section 6.5 is already updated.
+Two new columns after `workout_end` (added by fix 3d, which follows `workout_paused_seconds`), last, so earlier spreadsheets keep their columns: `session_effort` (the number, empty when not rated) and `session_effort_at` (ISO UTC, empty when not rated). The header in section 6.5 is already updated. Add both to the README's CSV column list too.
 
 ### 9. Plugin API, Help and tests that finish
 
@@ -152,7 +152,7 @@ Three new columns after `workout_paused_seconds`, last, so earlier spreadsheets 
   - **12-hour Finish:** no list.
   - **After a resume:** rate 7, Resume, Finish again: the list shows with 7 marked and `Keep 7`; Keep 7 leaves 7 and its time; tapping 8 saves 8 with a new time.
 - `WorkoutDetail.test.tsx`: the Effort row reads `Not rated`, then `7 · Very hard` after a pick, and `Not rated` after Clear rating.
-- `csv.test.ts`: the last three header columns are `workout_end,session_effort,session_effort_at`; a rated workout's rows carry the number and time, an unrated one's are empty.
+- `csv.test.ts`: the last three header columns are `workout_end,session_effort,session_effort_at` (`workout_end` from fix 3d); a rated workout's rows carry the number and time, an unrated one's are empty.
 - `npm run check`, `npm run build` and `npm run e2e` pass.
 
 ## iPhone check (after it goes live; copy it into the pull request)

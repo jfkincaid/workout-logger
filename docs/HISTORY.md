@@ -4,6 +4,16 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-11: Workout end time in the CSV moved to its own fix (3d)
+
+**What happened:** Joel asked for a task to add `workout_end` to the sets CSV, so workouts line up with heart rate data, if it was cheap. Fix 18e already planned it together with its two effort columns, but 18e is a large build (schema version 4, a new sheet, a setting).
+
+**Decision (Joel, 2026-12-11, "let's get a task going for the workout_end column"):** fix 3d adds only `workout_end` (the saved `finishedAt`) as the last column, after `workout_paused_seconds`, with no data change. It sorts first among open follow-ups, so it ships before 18e; 18e now depends on 3d and adds `session_effort` and `session_effort_at` after it. The final column order in section 6.5 is unchanged.
+
+**Plan change:** none to PLAN.md.
+
+---
+
 ## 2026-12-11: GitHub commands for cloud sessions; fix 3c planned
 
 **What happened:** a builder in a Claude Code cloud session (Joel's Code tab) found that GitHub's GraphQL is blocked there, so `gh pr list`, `gh pr create` and `gh pr checks --watch` fail with HTTP 403, and that WebKit can't be installed, so `npm run e2e` can't run. It also saw `LogScreenPause.test.tsx` fail once in CI with `cancelAnimationFrame is not defined` on the Task 18c pull request.
