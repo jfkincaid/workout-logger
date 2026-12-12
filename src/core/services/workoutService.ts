@@ -2,6 +2,7 @@ import type { Repository } from '../../storage/repository';
 import type { EventBus } from '../events/eventBus';
 import type { CoreEvents } from '../events/types';
 import { newId } from '../model/ids';
+import { clampPauses, isPaused } from '../model/pauses';
 import { currentTimeZone, localDateOf, nowIso, type Clock } from '../model/time';
 import type {
   Id,
@@ -64,6 +65,14 @@ export interface WorkoutService {
   editSet(workoutExerciseId: Id, setId: Id, changes: SetEdit): Promise<WorkoutSet>;
   /** The remaining sets are renumbered so `order` has no gaps. */
   deleteSet(workoutExerciseId: Id, setId: Id): Promise<void>;
+
+  /**
+   * Starts a pause on a workout in progress (`WorkoutNotInProgress` if it is finished or already
+   * paused). Emits `workout.paused`.
+   */
+  pauseWorkout(workoutId: Id): Promise<Workout>;
+  /** Ends the open pause (`WorkoutNotInProgress` if the workout is not paused). Emits `workout.unpaused`. */
+  unpauseWorkout(workoutId: Id): Promise<Workout>;
 
   renameWorkout(workoutId: Id, name: string): Promise<void>;
   /**
@@ -243,6 +252,7 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
           finishedAt: null,
           localDate: localDateOf(at, zone),
           timeZone: zone,
+          pauses: [],
           updatedAt: at,
         };
         if (routine) workout.name = routine.name;
@@ -386,6 +396,14 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
         await repo.putSet(set);
         await noteEdit(workout, emit);
         emit('set.logged', { set, restSeconds: await effectiveRest(we, workout) });
+        if (workout.status === 'in_progress' && isPaused(workout)) {
+          // Logging a set ends the pause, at the moment the set was logged.
+          const pauses = workout.pauses.map((p) =>
+            p.endedAt === null ? { ...p, endedAt: at } : p,
+          );
+          await repo.putWorkout({ ...workout, pauses, updatedAt: at });
+          emit('workout.unpaused', { workoutId: workout.id, at });
+        }
         return set;
       });
     },
@@ -467,13 +485,56 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
         const rows = await repo.listWorkoutExercises(workoutId);
         const sets = await repo.listSets({ workoutId });
         await renumberExercises(actualOrder(rows, sets));
-        const next: Workout = { ...workout, status: 'finished', finishedAt: at, updatedAt: now };
+        const next: Workout = {
+          ...workout,
+          status: 'finished',
+          finishedAt: at,
+          pauses: clampPauses(workout.pauses, at),
+          updatedAt: now,
+        };
         await repo.putWorkout(next);
         emit('workout.finished', { workoutId, at });
         return next;
       });
       await askForPersistentStorage();
       return finished;
+    },
+
+    pauseWorkout(workoutId) {
+      return commit(async (emit) => {
+        const workout = await requireWorkout(workoutId);
+        if (workout.status !== 'in_progress') {
+          throw new WorkoutNotInProgress('Only a workout in progress can be paused');
+        }
+        if (isPaused(workout)) throw new WorkoutNotInProgress('This workout is already paused');
+        const at = nowIso(clock);
+        const next: Workout = {
+          ...workout,
+          pauses: [...workout.pauses, { startedAt: at, endedAt: null, reason: 'paused' }],
+          updatedAt: at,
+        };
+        await repo.putWorkout(next);
+        emit('workout.paused', { workoutId, at });
+        return next;
+      });
+    },
+
+    unpauseWorkout(workoutId) {
+      return commit(async (emit) => {
+        const workout = await requireWorkout(workoutId);
+        if (workout.status !== 'in_progress' || !isPaused(workout)) {
+          throw new WorkoutNotInProgress('This workout is not paused');
+        }
+        const at = nowIso(clock);
+        const next: Workout = {
+          ...workout,
+          pauses: workout.pauses.map((p) => (p.endedAt === null ? { ...p, endedAt: at } : p)),
+          updatedAt: at,
+        };
+        await repo.putWorkout(next);
+        emit('workout.unpaused', { workoutId, at });
+        return next;
+      });
     },
 
     discardWorkout(workoutId) {
@@ -514,6 +575,13 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
             const shift = t - Date.parse(workout.startedAt);
             next.finishedAt = new Date(Date.parse(workout.finishedAt) + shift).toISOString();
           }
+          const shiftMs = t - Date.parse(workout.startedAt);
+          next.pauses = workout.pauses.map((p) => ({
+            ...p,
+            startedAt: new Date(Date.parse(p.startedAt) + shiftMs).toISOString(),
+            endedAt:
+              p.endedAt === null ? null : new Date(Date.parse(p.endedAt) + shiftMs).toISOString(),
+          }));
           next.startedAt = startedAt;
           next.localDate = localDateOf(startedAt, workout.timeZone);
         }

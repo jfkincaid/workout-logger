@@ -7,15 +7,22 @@ vi.mock('../../plugin-host/Slot', () => ({ Slot: () => null }));
 
 afterEach(cleanup);
 
-const workout = { id: 'w1', name: null, startedAt: '2026-12-05T09:00:00Z' } as unknown as Workout;
+const workout = {
+  id: 'w1',
+  name: null,
+  startedAt: '2026-12-05T09:00:00Z',
+  pauses: [],
+} as unknown as Workout;
 
-function open(onDiscard = vi.fn()) {
+function open(onDiscard = vi.fn(), onPause = vi.fn()) {
   render(
     <WorkoutHeader
       workout={workout}
       onRename={() => {}}
       onFinish={() => {}}
       onDiscard={onDiscard}
+      onPause={onPause}
+      onResume={() => {}}
     />,
   );
   fireEvent.click(screen.getByLabelText('Workout menu'));
@@ -28,6 +35,14 @@ describe('WorkoutHeader menu', () => {
     const dialog = screen.getByRole('dialog', { name: 'Workout' });
     expect(dialog.closest('.workout-header')).toBeNull();
     fireEvent.click(screen.getByText('Cancel'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('Pause workout calls onPause and closes the menu', () => {
+    const onPause = vi.fn();
+    open(vi.fn(), onPause);
+    fireEvent.click(screen.getByText('Pause workout'));
+    expect(onPause).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 

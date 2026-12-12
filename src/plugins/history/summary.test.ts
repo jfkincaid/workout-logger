@@ -57,6 +57,7 @@ function detail(
       finishedAt: status === 'finished' ? '2026-12-01T12:58:00.000Z' : null,
       localDate: '2026-12-01',
       timeZone: 'America/New_York',
+      pauses: [],
       updatedAt: '2026-12-01T12:58:00.000Z',
     },
     exercises: rows.map(([exercise, sets], i) => ({
@@ -143,6 +144,21 @@ describe('totals', () => {
       ['back', 1],
       ['triceps', 1],
     ]);
+  });
+
+  it('leaves paused time out of the duration', () => {
+    const d = detail([[ex('a', 'chest'), [set('working', 100, 5, 1)]]]);
+    d.workout = {
+      ...d.workout,
+      pauses: [
+        {
+          startedAt: '2026-12-01T12:10:00.000Z',
+          endedAt: '2026-12-01T12:20:00.000Z',
+          reason: 'paused',
+        },
+      ],
+    };
+    expect(totals([d], convert).durationSeconds).toBe(48 * 60);
   });
 
   it('leaves in-progress workouts out', () => {

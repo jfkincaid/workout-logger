@@ -75,6 +75,7 @@ export class RestTimer {
         this.onSetLogged(set.workoutId, set.kind, restSeconds),
       ),
       events.on('workout.finished', () => this.clear()),
+      events.on('workout.paused', () => this.clear()),
       events.on('workout.discarded', () => this.clear()),
       events.on('data.restored', () => this.clear()),
       events.on('app.hidden', () => {

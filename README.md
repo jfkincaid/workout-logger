@@ -28,6 +28,8 @@ The copy in a Safari tab and the copy on the home screen are separate, and each 
 4. Tap the `⋯` menu on an exercise to move, swap or remove it, or set its rest time. Tap a logged set to edit or delete it. Tap **Done** on an exercise when you finish it.
 5. Tap **Finish** at the top to save the workout. If you leave a workout open for more than 12 hours, the app asks whether to finish it or keep going.
 
+Need a break? Open the `⋯` menu and tap **Pause workout**: the clock and rest timer stop and the minutes don't count. Tap **Resume**, or just log your next set.
+
 History and Calendar show finished workouts. Tap one to see it or fix a number. In History, swipe a workout left to delete it.
 
 ### Routines

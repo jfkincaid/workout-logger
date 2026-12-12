@@ -52,6 +52,10 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
       },
       {
         kind: 'text',
+        text: "Need a break? Open the ⋯ menu and tap Pause workout: the clock and rest timer stop and the minutes don't count. Tap Resume, or just log your next set.",
+      },
+      {
+        kind: 'text',
         text: 'History and Calendar show finished workouts. Tap one to see it or fix a number. In History, swipe a workout left to delete it.',
       },
     ],

@@ -1,5 +1,6 @@
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { activeMs, isPaused, pausedMs } from '../../core/model/pauses';
 import type { Workout } from '../../core/model/types';
 import { Button, IconButton, Sheet } from '../../ui';
 import { Slot } from '../../plugin-host/Slot';
@@ -9,6 +10,8 @@ export interface WorkoutHeaderProps {
   onRename: (name: string) => void;
   onFinish: () => void;
   onDiscard: () => void;
+  onPause: () => void;
+  onResume: () => void;
 }
 
 /** "1:05:09" or "5:09". */
@@ -25,6 +28,8 @@ export function WorkoutHeader({
   onRename,
   onFinish,
   onDiscard,
+  onPause,
+  onResume,
 }: WorkoutHeaderProps): JSX.Element {
   const [now, setNow] = useState(() => Date.now());
   const [renaming, setRenaming] = useState(false);
@@ -35,6 +40,8 @@ export function WorkoutHeader({
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
+
+  const paused = isPaused(workout);
 
   return (
     <header class="workout-header">
@@ -50,14 +57,32 @@ export function WorkoutHeader({
         {workout.name ?? 'Workout'}
       </button>
       <span class="workout-header__time" aria-label="Elapsed time">
-        {formatElapsed(now - Date.parse(workout.startedAt))}
+        {formatElapsed(activeMs(workout, now))}
       </span>
       <Button variant="primary" onClick={onFinish}>
         Finish
       </Button>
       <IconButton icon="more" label="Workout menu" onClick={() => setMenuOpen(true)} />
+      {paused ? (
+        <div class="workout-header__paused" role="status">
+          <span>Paused {formatElapsed(pausedMs({ pauses: workout.pauses.slice(-1) }, now))}</span>
+          <Button variant="primary" ariaLabel="Resume workout" onClick={onResume}>
+            Resume
+          </Button>
+        </div>
+      ) : null}
       <Slot name="workout.header" workoutId={workout.id} />
       <Sheet open={menuOpen} title="Workout" onClose={() => setMenuOpen(false)}>
+        {paused ? null : (
+          <Button
+            onClick={() => {
+              setMenuOpen(false);
+              onPause();
+            }}
+          >
+            Pause workout
+          </Button>
+        )}
         <Button
           variant="danger"
           onClick={() => {

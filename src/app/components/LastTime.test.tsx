@@ -75,6 +75,7 @@ describe('Last time on the card', () => {
       finishedAt: '2026-11-26T15:00:00.000Z',
       localDate: '2026-11-26',
       timeZone: 'America/New_York',
+      pauses: [],
       updatedAt: '2026-11-26T15:00:00.000Z',
     });
     await repo.putSet(mk(0, 95, 10, null, 'warmup'));

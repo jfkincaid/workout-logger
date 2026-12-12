@@ -70,6 +70,16 @@ export function makeFixture(): DataSnapshot {
       finishedAt: iso(start + 3_600_000),
       localDate: iso(start).slice(0, 10),
       timeZone: 'America/New_York',
+      pauses:
+        i === 1
+          ? [
+              {
+                startedAt: iso(start + 1_800_000),
+                endedAt: iso(start + 2_100_000),
+                reason: 'paused',
+              },
+            ]
+          : [],
       updatedAt: iso(start + 3_600_000),
     });
     workoutExercises.push({
@@ -112,6 +122,7 @@ export function makeFixture(): DataSnapshot {
     finishedAt: null,
     localDate: iso(liveStart).slice(0, 10),
     timeZone: 'America/New_York',
+    pauses: [{ startedAt: iso(liveStart + 600_000), endedAt: null, reason: 'paused' }],
     updatedAt: iso(liveStart + 300_000),
   });
   workoutExercises.push({

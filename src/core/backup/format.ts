@@ -82,6 +82,12 @@ const routineSchema = z.object({
   updatedAt: z.string(),
 });
 
+const pauseSchema = z.object({
+  startedAt: z.string(),
+  endedAt: z.string().nullable(),
+  reason: z.enum(['paused', 'reopened']),
+});
+
 const workoutSchema = z.object({
   id: z.string().min(1),
   status: z.enum(['in_progress', 'finished']),
@@ -92,6 +98,7 @@ const workoutSchema = z.object({
   localDate: z.string(),
   timeZone: z.string(),
   notes: z.string().optional(),
+  pauses: z.array(pauseSchema),
   updatedAt: z.string(),
 });
 

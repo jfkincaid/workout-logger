@@ -42,6 +42,24 @@ export interface Week {
   to: LocalDate;
 }
 
+/** Whole seconds from start to finish, less the paused time. Never below 0. */
+export function workoutSeconds(workout: {
+  startedAt: string;
+  finishedAt: string | null;
+  pauses: ReadonlyArray<{ startedAt: string; endedAt: string | null }>;
+}): number {
+  if (workout.finishedAt === null) return 0;
+  const end = Date.parse(workout.finishedAt);
+  let paused = 0;
+  for (const p of workout.pauses) {
+    paused += Math.max(
+      0,
+      (p.endedAt === null ? end : Date.parse(p.endedAt)) - Date.parse(p.startedAt),
+    );
+  }
+  return Math.max(0, Math.round((end - Date.parse(workout.startedAt) - paused) / 1000));
+}
+
 /** Sums finished workouts only; warm-ups never count. */
 export function totals(
   details: readonly WorkoutDetail[],
@@ -59,10 +77,7 @@ export function totals(
   for (const { workout, exercises } of details) {
     if (workout.status !== 'finished' || workout.finishedAt === null) continue;
     workoutCount += 1;
-    durationSeconds += Math.max(
-      0,
-      Math.round((Date.parse(workout.finishedAt) - Date.parse(workout.startedAt)) / 1000),
-    );
+    durationSeconds += workoutSeconds(workout);
     exerciseCount += exercises.length;
     for (const { exercise, sets } of exercises) {
       const loadFactor = exercise.weightMeans === 'each' ? 2 : 1;

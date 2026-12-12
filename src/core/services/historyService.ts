@@ -1,4 +1,5 @@
 import type { Repository } from '../../storage/repository';
+import { activeMs } from '../model/pauses';
 import { convertWeight } from '../model/units';
 import type {
   Exercise,
@@ -162,12 +163,7 @@ export function createHistoryService(deps: HistoryServiceDeps): HistoryService {
           warmupSetCount: sets.filter((s) => s.kind === 'warmup').length,
           durationSeconds:
             workout.status === 'finished' && workout.finishedAt
-              ? Math.max(
-                  0,
-                  Math.round(
-                    (Date.parse(workout.finishedAt) - Date.parse(workout.startedAt)) / 1000,
-                  ),
-                )
+              ? Math.round(activeMs(workout, Date.parse(workout.finishedAt)) / 1000)
               : null,
         });
       }

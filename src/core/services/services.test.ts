@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { EventBus } from '../events/eventBus';
 import type { CoreEvents } from '../events/types';
+import { activeMs } from '../model/pauses';
 import type { Exercise, Routine } from '../model/types';
 import {
   BuiltinExerciseLocked,
@@ -8,6 +9,7 @@ import {
   NotFoundError,
   SwapNotAllowed,
   ValidationError,
+  WorkoutNotInProgress,
 } from './errors';
 import { createExerciseService } from './exerciseService';
 import { createSettingsService } from './settingsService';
@@ -23,6 +25,8 @@ function setup() {
   for (const name of [
     'workout.started',
     'workout.finished',
+    'workout.paused',
+    'workout.unpaused',
     'workout.discarded',
     'workout.edited',
     'workout.deleted',
@@ -657,5 +661,99 @@ describe('editing a finished workout', () => {
     await s.workouts.removeExercise(we.id);
     expect(await s.repo.listWorkoutExercises(w.id)).toHaveLength(1);
     expect(s.names()).toContain('workout.edited');
+  });
+});
+
+describe('pausing a workout', () => {
+  let s: ReturnType<typeof setup>;
+  beforeEach(() => {
+    s = setup();
+  });
+
+  async function started() {
+    const ex = await seedExercise(s);
+    const w = await s.workouts.startWorkout();
+    const we = await s.workouts.addExercise(w.id, ex.id);
+    s.log.length = 0;
+    return { w, we };
+  }
+
+  it('starts with no pauses', async () => {
+    const { w } = await started();
+    expect(w.pauses).toEqual([]);
+  });
+
+  it('pause then unpause saves one pause and emits both events', async () => {
+    const { w } = await started();
+    const paused = await s.workouts.pauseWorkout(w.id);
+    expect(paused.pauses).toHaveLength(1);
+    expect(paused.pauses[0]).toMatchObject({ endedAt: null, reason: 'paused' });
+    const resumed = await s.workouts.unpauseWorkout(w.id);
+    expect(resumed.pauses).toHaveLength(1);
+    expect(resumed.pauses[0]!.endedAt).not.toBeNull();
+    expect(Date.parse(resumed.pauses[0]!.endedAt!)).toBeGreaterThan(
+      Date.parse(resumed.pauses[0]!.startedAt),
+    );
+    expect(s.names()).toEqual(['workout.paused', 'workout.unpaused']);
+    expect((await s.repo.getWorkout(w.id))?.pauses).toEqual(resumed.pauses);
+  });
+
+  it('refuses to pause twice, to unpause when not paused, and to pause a finished workout', async () => {
+    const { w } = await started();
+    await expect(s.workouts.unpauseWorkout(w.id)).rejects.toBeInstanceOf(WorkoutNotInProgress);
+    await s.workouts.pauseWorkout(w.id);
+    await expect(s.workouts.pauseWorkout(w.id)).rejects.toBeInstanceOf(WorkoutNotInProgress);
+    await s.workouts.finishWorkout(w.id);
+    await expect(s.workouts.pauseWorkout(w.id)).rejects.toBeInstanceOf(WorkoutNotInProgress);
+    await expect(s.workouts.unpauseWorkout(w.id)).rejects.toBeInstanceOf(WorkoutNotInProgress);
+  });
+
+  it("logging a set while paused ends the pause at the set's createdAt", async () => {
+    const { w, we } = await started();
+    await s.workouts.pauseWorkout(w.id);
+    s.log.length = 0;
+    const set = await s.workouts.logSet(we.id, input);
+    const after = await s.repo.getWorkout(w.id);
+    expect(after?.pauses).toHaveLength(1);
+    expect(after?.pauses[0]!.endedAt).toBe(set.createdAt);
+    expect(s.names()).toEqual(['set.logged', 'workout.unpaused']);
+  });
+
+  it('logging a set when not paused changes no pause and emits no unpause', async () => {
+    const { w, we } = await started();
+    await s.workouts.logSet(we.id, input);
+    expect((await s.repo.getWorkout(w.id))?.pauses).toEqual([]);
+    expect(s.names()).toEqual(['set.logged']);
+  });
+
+  it('Finish while paused closes the pause at the finish time', async () => {
+    const { w } = await started();
+    await s.workouts.pauseWorkout(w.id);
+    const done = await s.workouts.finishWorkout(w.id);
+    expect(done.pauses).toHaveLength(1);
+    expect(done.pauses[0]!.endedAt).toBe(done.finishedAt);
+  });
+
+  it('Finish with an earlier finishedAt drops and cuts later pauses', async () => {
+    const { w, we } = await started();
+    const set = await s.workouts.logSet(we.id, input);
+    await s.workouts.pauseWorkout(w.id);
+    await s.workouts.unpauseWorkout(w.id);
+    await s.workouts.pauseWorkout(w.id);
+    const done = await s.workouts.finishWorkout(w.id, { finishedAt: set.completedAt });
+    expect(done.pauses).toEqual([]);
+  });
+
+  it('moving the start keeps the workout time', async () => {
+    const { w } = await started();
+    await s.workouts.pauseWorkout(w.id);
+    await s.workouts.unpauseWorkout(w.id);
+    const done = await s.workouts.finishWorkout(w.id);
+    const before = activeMs(done, Date.parse(done.finishedAt!));
+    const moved = await s.workouts.editWorkout(w.id, { startedAt: '2026-11-29T10:00:00.000Z' });
+    expect(Date.parse(moved.pauses[0]!.startedAt)).toBeGreaterThanOrEqual(
+      Date.parse(moved.startedAt),
+    );
+    expect(activeMs(moved, Date.parse(moved.finishedAt!))).toBe(before);
   });
 });

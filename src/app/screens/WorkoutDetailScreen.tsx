@@ -1,11 +1,7 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import {
-  formatDuration,
-  formatLocalDate,
-  formatTimeOfDay,
-  secondsBetween,
-} from '../../core/model/time';
+import { formatDuration, formatLocalDate, formatTimeOfDay } from '../../core/model/time';
+import { activeMs } from '../../core/model/pauses';
 import type { WorkoutDetail } from '../../core/services/historyService';
 import { Slot } from '../../plugin-host/Slot';
 import { Button, Stack, confirm, setText, showToast } from '../../ui';
@@ -83,7 +79,7 @@ export function WorkoutDetailScreen(): JSX.Element {
   const when = `${formatLocalDate(workout.localDate)}, ${formatTimeOfDay(workout.startedAt, workout.timeZone)}`;
   const duration =
     workout.finishedAt !== null
-      ? formatDuration(secondsBetween(workout.startedAt, workout.finishedAt))
+      ? formatDuration(Math.round(activeMs(workout, Date.parse(workout.finishedAt)) / 1000))
       : null;
 
   const startEditing = (): void => {

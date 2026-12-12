@@ -25,6 +25,7 @@ function workout(id: string, localDate: string, name: string): Workout {
     finishedAt: `${localDate}T12:52:00.000Z`,
     localDate,
     timeZone: 'America/New_York',
+    pauses: [],
     updatedAt: `${localDate}T12:52:00.000Z`,
   };
 }

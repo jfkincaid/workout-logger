@@ -9,12 +9,24 @@ export function migrateBackup_v1_to_v2(file: RawBackup): RawBackup {
   return { ...file, schemaVersion: 2 };
 }
 
+/** Version 3 adds `pauses` to workouts (fix 18b); every earlier workout was never paused. */
+export function migrateBackup_v2_to_v3(file: RawBackup): RawBackup {
+  const data = file.data as { workouts?: Record<string, unknown>[] } | undefined;
+  if (!data || !Array.isArray(data.workouts)) return { ...file, schemaVersion: 3 };
+  return {
+    ...file,
+    schemaVersion: 3,
+    data: { ...data, workouts: data.workouts.map((w) => ({ ...w, pauses: [] })) },
+  };
+}
+
 /**
  * Key n holds `migrateBackup_v{n}_to_v{n+1}` (docs section 6.4).
  * When DATA_SCHEMA_VERSION goes up, add the step here with a frozen fixture and a test.
  */
 export const backupMigrations: Record<number, BackupMigration> = {
   1: migrateBackup_v1_to_v2,
+  2: migrateBackup_v2_to_v3,
 };
 
 /** Runs migrations one step at a time until the file reaches `target`. */
