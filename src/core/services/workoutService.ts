@@ -93,12 +93,18 @@ export interface WorkoutService {
   /**
    * Changes a finished workout's name, notes or start time. An empty `notes` clears them. A new
    * `startedAt` moves the finish time by the same amount (the duration stays) and recomputes
-   * `localDate` in the workout's own time zone. It may not be in the future. Emits one
-   * `workout.edited`.
+   * `localDate` in the workout's own time zone. It may not be in the future. A whole-number
+   * `sessionEffort` from 0 to 10 rates the whole workout and stamps `sessionEffortAt` with the
+   * clock's time (fix 18e); `null` removes both. Emits one `workout.edited`.
    */
   editWorkout(
     workoutId: Id,
-    changes: { name?: string; notes?: string; startedAt?: IsoDateTime },
+    changes: {
+      name?: string;
+      notes?: string;
+      startedAt?: IsoDateTime;
+      sessionEffort?: number | null;
+    },
   ): Promise<Workout>;
   /** Deletes a finished workout with its exercises and sets, then emits `workout.deleted`. */
   deleteWorkout(workoutId: Id): Promise<void>;
@@ -622,6 +628,17 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
           }));
           next.startedAt = startedAt;
           next.localDate = localDateOf(startedAt, workout.timeZone);
+        }
+        if (changes.sessionEffort === null) {
+          delete next.sessionEffort;
+          delete next.sessionEffortAt;
+        } else if (changes.sessionEffort !== undefined) {
+          const n = changes.sessionEffort;
+          if (typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n > 10) {
+            throw new ValidationError('Effort must be a whole number from 0 to 10');
+          }
+          next.sessionEffort = n;
+          next.sessionEffortAt = nowIso(clock);
         }
         await repo.putWorkout(next);
         emit('workout.edited', { workoutId });

@@ -649,3 +649,57 @@
 .finish-workout .btn {
   width: 100%;
 }
+
+.effort-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+}
+.effort-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.effort-row[aria-pressed='true'] {
+  border-color: var(--color-accent);
+}
+.effort-row__number {
+  min-width: 1.5em;
+  font-weight: 600;
+}
+.effort-row__words {
+  flex: 1;
+}
+
+.effort-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.effort-button__label {
+  flex: 1;
+  color: var(--color-muted);
+}
+.effort-hint {
+  margin: 0;
+  color: var(--color-muted);
+}

@@ -56,6 +56,10 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
       },
       {
         kind: 'text',
+        text: "After Finish you can rate how hard the whole workout was, from 0 to 10. Tap Not now to skip, or rate it later on the workout's page in History. Settings can turn the question off.",
+      },
+      {
+        kind: 'text',
         text: 'History and Calendar show finished workouts. Tap one to see it or fix a number. In History, swipe a workout left to delete it.',
       },
     ],

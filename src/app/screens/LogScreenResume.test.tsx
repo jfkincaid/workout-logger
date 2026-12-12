@@ -54,6 +54,10 @@ const resumeButton = async (): Promise<HTMLElement> => {
   return screen.getAllByRole('button', { name: 'Resume' }).at(-1)!;
 };
 
+const notNow = async (): Promise<void> => {
+  fireEvent.click(await screen.findByRole('button', { name: 'Not now' }));
+};
+
 const set = { kind: 'working' as const, weight: 100, reps: 5, rir: 2 };
 
 async function finishOnScreen(): Promise<void> {
@@ -86,6 +90,7 @@ describe('resume a finished workout', () => {
     await core.workouts.logSet(we.id, set);
     mount(core);
     await finishOnScreen();
+    await notNow();
     fireEvent.click(await resumeButton());
     await screen.findByRole('button', { name: 'Finish workout' });
     expect((await core.workouts.getActive())?.id).toBe(w.id);
@@ -101,12 +106,14 @@ describe('resume a finished workout', () => {
     const { workoutId, routineId } = await routineWorkout(core);
     mount(core);
     await finishOnScreen();
+    await notNow();
     await screen.findByText(/Workout finished/);
     expect(screen.queryByText('Save changes to this routine?')).toBeNull();
 
     fireEvent.click(await resumeButton());
     await screen.findByRole('button', { name: 'Finish workout' });
     await finishOnScreen();
+    await notNow();
     await screen.findByText(/Workout finished/);
     expect(screen.queryByText('Save changes to this routine?')).toBeNull();
 
@@ -121,17 +128,20 @@ describe('resume a finished workout', () => {
     expect((await core.routines.get(routineId))!.items).toHaveLength(3);
   });
 
-  it('closes the routine question without changing the routine when Resume is tapped', async () => {
+  it('shows the finished message, with Resume, only after the routine question is answered', async () => {
     const core = await setup();
     const { workoutId, routineId } = await routineWorkout(core);
     const extra = await core.workouts.addExercise(workoutId, 'd');
     await core.workouts.logSet(extra.id, set);
     mount(core);
     await finishOnScreen();
-    await screen.findByRole('dialog', { name: 'Save changes to this routine?' });
+    const ask = await screen.findByRole('dialog', { name: 'Save changes to this routine?' });
+    expect(screen.queryByRole('dialog', { name: 'How hard was this workout?' })).toBeNull();
+    fireEvent.click(within(ask).getByRole('button', { name: 'Keep routine as is' }));
+    await notNow();
+    await screen.findAllByText(/Workout finished/);
     fireEvent.click(await resumeButton());
-    await waitFor(() => expect(screen.queryByText('Save changes to this routine?')).toBeNull());
+    await waitFor(async () => expect((await core.workouts.getActive())?.id).toBe(workoutId));
     expect((await core.routines.get(routineId))!.items).toHaveLength(3);
-    expect((await core.workouts.getActive())?.id).toBe(workoutId);
   });
 });

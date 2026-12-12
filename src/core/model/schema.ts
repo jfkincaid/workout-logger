@@ -1,5 +1,5 @@
 /** Version of the stored data shape. Bump it only together with a migration (docs section 6.4). */
-export const DATA_SCHEMA_VERSION = 3;
+export const DATA_SCHEMA_VERSION = 4;
 
 export const TABLE_NAMES = {
   exercises: 'exercises',

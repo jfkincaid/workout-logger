@@ -66,6 +66,36 @@ describe('workout detail screen', () => {
     expect(screen.getByText('Edit')).toBeTruthy();
   });
 
+  it('rates the workout from the Effort row, changes it and clears it', async () => {
+    const { core, workoutId } = await setup();
+    mount(core);
+    fireEvent.click(await screen.findByRole('button', { name: 'Effort, not rated' }));
+    fireEvent.click(await screen.findByRole('button', { name: '7 Very hard' }));
+    const row = await screen.findByRole('button', { name: 'Effort, 7 Very hard' });
+    expect(row.textContent).toContain('7 · Very hard');
+    expect((await core.repository.getWorkout(workoutId))?.sessionEffort).toBe(7);
+
+    fireEvent.click(row);
+    fireEvent.click(await screen.findByRole('button', { name: '6' }));
+    expect((await screen.findByRole('button', { name: 'Effort, 6' })).textContent).toContain('6');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Effort, 6' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Clear rating' }));
+    await screen.findByRole('button', { name: 'Effort, not rated' });
+    expect((await core.repository.getWorkout(workoutId))?.sessionEffort).toBeUndefined();
+  });
+
+  it('Cancel leaves the rating as it was, and the row also shows in edit mode', async () => {
+    const { core, workoutId } = await setup();
+    await core.workouts.editWorkout(workoutId, { sessionEffort: 4 });
+    mount(core);
+    fireEvent.click(await screen.findByText('Edit'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Effort, 4 Somewhat hard' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+    await screen.findByRole('button', { name: 'Effort, 4 Somewhat hard' });
+    expect((await core.repository.getWorkout(workoutId))?.sessionEffort).toBe(4);
+  });
+
   it("changes a set's weight in edit mode and shows it", async () => {
     const { core, setId } = await setup();
     mount(core);

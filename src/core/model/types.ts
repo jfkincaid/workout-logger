@@ -96,6 +96,8 @@ export interface Workout {
   timeZone: string; // IANA zone at start, e.g. "America/New_York"
   notes?: string;
   pauses: WorkoutPause[]; // oldest first, never overlapping; [] when never paused
+  sessionEffort?: number; // 0 to 10, whole numbers, how hard the whole workout was (fix 18e); absent = not rated
+  sessionEffortAt?: IsoDateTime; // when that number was given; present exactly when sessionEffort is
   updatedAt: IsoDateTime;
 }
 

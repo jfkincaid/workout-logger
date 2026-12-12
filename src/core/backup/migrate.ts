@@ -20,6 +20,11 @@ export function migrateBackup_v2_to_v3(file: RawBackup): RawBackup {
   };
 }
 
+/** Version 4 adds optional `sessionEffort` and `sessionEffortAt` to workouts (fix 18e); absent means not rated. */
+export function migrateBackup_v3_to_v4(file: RawBackup): RawBackup {
+  return { ...file, schemaVersion: 4 };
+}
+
 /**
  * Key n holds `migrateBackup_v{n}_to_v{n+1}` (docs section 6.4).
  * When DATA_SCHEMA_VERSION goes up, add the step here with a frozen fixture and a test.
@@ -27,6 +32,7 @@ export function migrateBackup_v2_to_v3(file: RawBackup): RawBackup {
 export const backupMigrations: Record<number, BackupMigration> = {
   1: migrateBackup_v1_to_v2,
   2: migrateBackup_v2_to_v3,
+  3: migrateBackup_v3_to_v4,
 };
 
 /** Runs migrations one step at a time until the file reaches `target`. */

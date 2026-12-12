@@ -152,6 +152,7 @@ describe('Done button on exercise cards', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Finish workout' }));
     const dialog = await screen.findByRole('dialog', { name: 'Finish workout?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Finish' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Not now' }));
     await screen.findByText(/Workout finished/);
     expect(screen.queryByText(/Save changes to this routine/)).toBeNull();
     expect(await core.settings.get('doneExercises')).toBeNull();

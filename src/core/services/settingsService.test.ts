@@ -30,6 +30,7 @@ describe('settingsService', () => {
     expect(await svc.get('weekStartsOn')).toBe(0);
     expect(await svc.get('keepScreenOn')).toBe(false);
     expect(await svc.get('screenAwake')).toBe('off');
+    expect(await svc.get('askSessionEffort')).toBe(true);
     expect(await svc.get('doneExercises')).toBeNull();
   });
 
@@ -51,6 +52,7 @@ describe('settingsService', () => {
     weekStartsOn: 1,
     keepScreenOn: true,
     screenAwake: '5min',
+    askSessionEffort: false,
     doneExercises: { workoutId: 'w1', workoutExerciseIds: ['a', 'b'] },
   };
 
@@ -69,6 +71,14 @@ describe('settingsService', () => {
     const svc = createSettingsService(repo);
     expect(await svc.get('weightUnit')).toBe('lb');
     expect(await svc.get('keepScreenOn')).toBe(false);
+  });
+
+  it('refuses a non-boolean askSessionEffort and falls back to true', async () => {
+    const repo = fakeRepo();
+    const svc = createSettingsService(repo);
+    await expect(svc.set('askSessionEffort', 'no' as never)).rejects.toThrow();
+    repo.store.set('core.askSessionEffort', 'no');
+    expect(await svc.get('askSessionEffort')).toBe(true);
   });
 
   it('maps the old keepScreenOn setting to screenAwake until screenAwake is saved', async () => {
