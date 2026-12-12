@@ -4,6 +4,18 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-11: Session effort rating planned (fix 18e)
+
+**What happened:** Joel chose session load (how hard the whole workout was × its minutes, Foster's session-RPE) for a future calendar chart on 2026-12-09, and asked for a one-tap effort rating after Finish so the chart doesn't have to guess effort from set RIR.
+
+**Decision (Joel, 2026-12-11, "Write the spec"):** after Finish workout and any routine question, a sheet lists 0 to 10 with Foster's words; one tap saves, "Not now" skips. The workout's page has an Effort row to rate, change or clear it later. A Settings checkbox, on by default, turns the question off. Workouts gain `sessionEffort` and `sessionEffortAt` (schema version 4, after 18b's version 3); the CSV gains `workout_end`, `session_effort` and `session_effort_at` as its last columns. Built after 18d: the second Finish after a resume shows the earlier answer, and the finished message with Resume now waits until the questions close, so it never sits over a sheet (18d's "Dialog closed" test changes in 18e).
+
+**Research note:** the method asks about 30 minutes after the session. Cycling and boxing studies found ratings from 5 minutes on matched; the one lifting study on timing (Singh 2007) found 5 and 10 minute ratings differed from 30 minutes. Thin evidence, so the rating time is saved and the number can be changed later. Sources are in the task file.
+
+**Plan change:** none to PLAN.md. Sections 4.2, 4.3, 6.5 and 10 are updated ahead of the build. Load itself is left to the future chart plugin.
+
+---
+
 ## 2026-12-09: Pause, Finish at the bottom and resume planned (fixes 18b, 18c, 18d)
 
 **What happened:** after real workouts, Joel asked to pause a workout (a phone call, or a machine taken for longer than a normal rest), to carry on after tapping Finish too early, and to move Finish away from the first card's Done button, which sits just below it.

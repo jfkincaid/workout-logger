@@ -84,6 +84,8 @@ export interface Workout {
   timeZone: string;             // IANA zone at start, e.g. "America/New_York"
   notes?: string;
   pauses: WorkoutPause[];       // oldest first; [] when never paused (schema version 3, fix 18b)
+  sessionEffort?: number;       // 0 to 10 whole numbers, how hard the whole workout was; absent = not rated (schema version 4, fix 18e)
+  sessionEffortAt?: IsoDateTime; // when sessionEffort was given; present exactly when it is
   updatedAt: IsoDateTime;
 }
 
@@ -144,6 +146,7 @@ Validation limits (enforced in services, not only the UI): weight 0 to 2000, rep
 | `core.keepScreenOn` | boolean | `false` (written before fix 39a; now read only when `core.screenAwake` is unset: `true` means `'workout'`) |
 | `core.screenAwake` | `'off' \| 'workout' \| '2min' \| '5min' \| '10min'` | `'off'` (how long the screen stays on during a workout; timed choices count from the last tap; fix 39a) |
 | `core.doneExercises` | `{ workoutId: Id; workoutExerciseIds: Id[] }` or null | `null` (cards marked Done on the Log screen, in the order marked; ignored unless `workoutId` is the workout in progress; task 37c) |
+| `core.askSessionEffort` | boolean | `true` (after Finish, ask how hard the whole workout was, 0 to 10; fix 18e) |
 
 ### 4.4 Built-in exercise library (`src/core/data/exercises.json`)
 
