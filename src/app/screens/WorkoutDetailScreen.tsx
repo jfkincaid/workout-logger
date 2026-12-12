@@ -269,6 +269,12 @@ export function WorkoutDetailScreen(): JSX.Element {
             <div class="card__head">
               <h3>{exercise.name}</h3>
             </div>
+            {workoutExercise.notes ? (
+              <p class="card__note">
+                <span class="visually-hidden">Note: </span>
+                {workoutExercise.notes}
+              </p>
+            ) : null}
             {sets.length === 0 ? (
               <p class="card__last card__empty">No sets logged</p>
             ) : (

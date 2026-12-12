@@ -60,6 +60,10 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
       },
       {
         kind: 'text',
+        text: "To jot something down, like a seat setting, tap ⋯ on an exercise and choose Add note. The note shows under the exercise's name and in the CSV.",
+      },
+      {
+        kind: 'text',
         text: 'History and Calendar show finished workouts. Tap one to see it or fix a number. In History, swipe a workout left to delete it.',
       },
     ],
