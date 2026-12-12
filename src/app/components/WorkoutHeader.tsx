@@ -70,6 +70,7 @@ export function WorkoutHeader({
       <Sheet open={menuOpen} title="Workout" onClose={() => setMenuOpen(false)}>
         {paused ? null : (
           <Button
+            variant="warning"
             onClick={() => {
               setMenuOpen(false);
               onPause();

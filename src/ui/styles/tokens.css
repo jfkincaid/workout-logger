@@ -9,6 +9,8 @@
   --color-accent-text: #ffffff;
   --color-danger: #c62828;
   --color-danger-text: #ffffff;
+  --color-warning: #ffcc00;
+  --color-warning-text: #1f1a00;
   --color-overlay: rgba(0, 0, 0, 0.4);
 
   --space-1: 4px;
@@ -41,6 +43,8 @@
     --color-accent-text: #001a38;
     --color-danger: #ff6b6b;
     --color-danger-text: #2a0000;
+    --color-warning: #ffd60a;
+    --color-warning-text: #1f1a00;
     --color-overlay: rgba(0, 0, 0, 0.6);
   }
 }

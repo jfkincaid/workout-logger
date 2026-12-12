@@ -17,6 +17,11 @@
   color: var(--color-danger-text);
   border-color: transparent;
 }
+.btn--warning {
+  background: var(--color-warning);
+  color: var(--color-warning-text);
+  border-color: transparent;
+}
 .btn:disabled {
   opacity: 0.5;
   cursor: default;
@@ -590,9 +595,10 @@
   justify-content: space-between;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--color-border);
+  border: 1px solid transparent;
   border-radius: var(--radius, 8px);
-  background: var(--color-surface);
+  background: var(--color-warning);
+  color: var(--color-warning-text);
   font-variant-numeric: tabular-nums;
 }
 .workout-header .btn {
