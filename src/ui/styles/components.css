@@ -625,3 +625,10 @@
   font-size: var(--font-size-small);
   color: var(--color-muted);
 }
+.finish-workout {
+  margin-top: 24px;
+  padding-bottom: 24px;
+}
+.finish-workout .btn {
+  width: 100%;
+}

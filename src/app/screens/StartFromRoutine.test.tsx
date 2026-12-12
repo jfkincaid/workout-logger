@@ -79,7 +79,7 @@ describe('starting from a routine in the app', () => {
     expect(screen.getByLabelText('Row')).toBeTruthy();
     const header = document.querySelector('header');
     expect(header?.classList.contains('workout-header')).toBe(true);
-    for (const name of ['Rename workout', 'Finish', 'Workout menu']) {
+    for (const name of ['Rename workout', 'Workout menu']) {
       expect(within(header as HTMLElement).getByRole('button', { name })).toBeTruthy();
     }
     expect((await core.workouts.getActive())?.routineId).not.toBeNull();

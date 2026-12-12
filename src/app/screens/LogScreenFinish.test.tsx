@@ -54,11 +54,23 @@ describe('finish, discard and resume', () => {
     vi.useRealTimers();
   });
 
+  it('puts Finish workout last, after Add exercise', async () => {
+    const core = await setup('2026-12-01T10:00:00Z');
+    await logOneSet(core);
+    mount(core);
+    await screen.findByRole('button', { name: 'Finish workout' });
+    const names = screen
+      .getAllByRole('button')
+      .map((b) => b.textContent)
+      .filter((t) => t === 'Add exercise' || t === 'Finish workout');
+    expect(names).toEqual(['Add exercise', 'Finish workout']);
+  });
+
   it('finishes after confirming and shows a summary', async () => {
     const core = await setup('2026-12-01T10:00:00Z');
     await logOneSet(core);
     mount(core);
-    fireEvent.click(await screen.findByRole('button', { name: 'Finish' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Finish workout' }));
     const dialog = await screen.findByRole('dialog', { name: 'Finish workout?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Finish' }));
     await screen.findByText('Workout finished: 1 exercise, 1 working set');
@@ -69,7 +81,7 @@ describe('finish, discard and resume', () => {
     const core = await setup('2026-12-01T10:00:00Z');
     await core.workouts.startWorkout();
     mount(core);
-    fireEvent.click(await screen.findByRole('button', { name: 'Finish' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Finish workout' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Discard empty workout' }));
     await waitFor(async () => expect(await core.workouts.getActive()).toBeUndefined());
   });
@@ -88,7 +100,7 @@ describe('finish, discard and resume', () => {
     const core = await setup('2026-12-01T10:00:00Z');
     await logOneSet(core);
     mount(core);
-    fireEvent.click(await screen.findByRole('button', { name: 'Finish' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Finish workout' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
     expect(await core.workouts.getActive()).toBeDefined();
   });
@@ -145,7 +157,7 @@ describe('save changes to this routine', () => {
   }
 
   async function finishThroughUi(): Promise<void> {
-    fireEvent.click(await screen.findByRole('button', { name: 'Finish' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Finish workout' }));
     const dialog = await screen.findByRole('dialog', { name: 'Finish workout?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Finish' }));
   }
@@ -242,7 +254,7 @@ describe('exercises are saved in the order done', () => {
       .map((r) => r.exerciseId);
 
   async function finishUi(): Promise<void> {
-    fireEvent.click(await screen.findByRole('button', { name: 'Finish' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Finish workout' }));
     const dialog = await screen.findByRole('dialog', { name: 'Finish workout?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Finish' }));
   }

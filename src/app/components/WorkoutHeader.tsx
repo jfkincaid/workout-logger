@@ -8,7 +8,6 @@ import { Slot } from '../../plugin-host/Slot';
 export interface WorkoutHeaderProps {
   workout: Workout;
   onRename: (name: string) => void;
-  onFinish: () => void;
   onDiscard: () => void;
   onPause: () => void;
   onResume: () => void;
@@ -26,7 +25,6 @@ export function formatElapsed(ms: number): string {
 export function WorkoutHeader({
   workout,
   onRename,
-  onFinish,
   onDiscard,
   onPause,
   onResume,
@@ -59,9 +57,6 @@ export function WorkoutHeader({
       <span class="workout-header__time" aria-label="Elapsed time">
         {formatElapsed(activeMs(workout, now))}
       </span>
-      <Button variant="primary" onClick={onFinish}>
-        Finish
-      </Button>
       <IconButton icon="more" label="Workout menu" onClick={() => setMenuOpen(true)} />
       {paused ? (
         <div class="workout-header__paused" role="status">

@@ -19,7 +19,6 @@ function open(onDiscard = vi.fn(), onPause = vi.fn()) {
     <WorkoutHeader
       workout={workout}
       onRename={() => {}}
-      onFinish={() => {}}
       onDiscard={onDiscard}
       onPause={onPause}
       onResume={() => {}}
@@ -28,6 +27,16 @@ function open(onDiscard = vi.fn(), onPause = vi.fn()) {
   fireEvent.click(screen.getByLabelText('Workout menu'));
   return onDiscard;
 }
+
+describe('WorkoutHeader contents', () => {
+  it('shows the name, the clock and the menu, and no Finish button', () => {
+    open();
+    expect(screen.getByLabelText('Rename workout')).toBeTruthy();
+    expect(screen.getByLabelText('Elapsed time')).toBeTruthy();
+    expect(screen.getByLabelText('Workout menu')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Finish/ })).toBeNull();
+  });
+});
 
 describe('WorkoutHeader menu', () => {
   it('opens outside the sticky header, and Cancel closes it', () => {

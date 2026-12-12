@@ -26,7 +26,7 @@ The copy in a Safari tab and the copy on the home screen are separate, and each 
 2. Tap **Add exercise** and pick from the library. Search by name, or add your own in the Library tab.
 3. Enter weight and reps (RIR, reps in reserve, is optional) and tap **Log set**. Each set is saved the moment you tap. The "Last time" line shows your previous numbers, and the next set starts filled in.
 4. Tap the `⋯` menu on an exercise to move, swap or remove it, or set its rest time. Tap a logged set to edit or delete it. Tap **Done** on an exercise when you finish it.
-5. Tap **Finish** at the top to save the workout. If you leave a workout open for more than 12 hours, the app asks whether to finish it or keep going.
+5. Tap **Finish workout** at the bottom to save the workout. If you leave a workout open for more than 12 hours, the app asks whether to finish it or keep going.
 
 Need a break? Open the `⋯` menu and tap **Pause workout**: the clock and rest timer stop and the minutes don't count. Tap **Resume**, or just log your next set.
 
