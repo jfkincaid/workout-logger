@@ -4,6 +4,16 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-12: Yellow pause and starting numbers from last time (fixes 18g, 19a)
+
+**What happened:** At the gym Joel asked for a yellow pause button, and for a new session to start an exercise at last time's early warm-up numbers instead of the last working load.
+
+**Decision (Joel, 2026-12-12, "Yes to both"):** fix 18g makes the Paused bar and the Pause workout menu button yellow with dark text, from two new theme colors; Resume stays blue. Fix 19a makes the entry row follow last time's sets in order: its warm-ups first with the Warm-up chip on, then its working sets, then a copy of the previous set as before. The plan matches warm-ups and working sets separately, so a skipped or extra warm-up doesn't shift the working sets; while last time's working sets last, set 2 starts at last time's set 2 even if set 1 went heavier today. This is a logging convenience, not training advice, so no research check was needed. Named 18g (pause, task 18's family) and 19a (task 19 brought in last time's numbers); 18g is built first, and the two touch different files.
+
+**Plan change:** none to PLAN.md. Section 10 of `docs/logging-screen.md` now describes both.
+
+---
+
 ## 2026-12-12: Notes on each exercise in a workout (fix 18f)
 
 **What happened:** Joel asked for a note on each exercise during a workout, plus a CSV column. Each workout exercise already has a `notes` field in the data and backups, with no screen.
