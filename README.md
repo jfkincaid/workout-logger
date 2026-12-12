@@ -32,6 +32,8 @@ Need a break? Open the `⋯` menu and tap **Pause workout**: the clock and rest 
 
 After Finish you can rate how hard the whole workout was, from 0 to 10. Tap Not now to skip, or rate it later on the workout's page in History. Settings can turn the question off.
 
+To jot something down, like a seat setting, tap ⋯ on an exercise and choose Add note. The note shows under the exercise's name and in the CSV.
+
 History and Calendar show finished workouts. Tap one to see it or fix a number. In History, swipe a workout left to delete it.
 
 ### Routines
@@ -58,13 +60,14 @@ Go to More, then **Backup & export**.
 
 **Export sets (CSV)**, also on Backup & export, makes `workout-logger-sets-YYYY-MM-DD.csv`: one row per set, finished workouts only, oldest first. It is for spreadsheets, R or Python, and cannot be restored. Columns:
 
-`date, workout_start, time_zone, workout_name, exercise, equipment, primary_muscle, exercise_order, set_order, set_kind, weight, weight_unit, weight_means, sides, reps, rir, completed_at, logged_at, workout_id, exercise_id, set_id, workout_paused_seconds, workout_end, session_effort, session_effort_at`
+`date, workout_start, time_zone, workout_name, exercise, equipment, primary_muscle, exercise_order, set_order, set_kind, weight, weight_unit, weight_means, sides, reps, rir, completed_at, logged_at, workout_id, exercise_id, set_id, workout_paused_seconds, workout_end, session_effort, session_effort_at, exercise_note`
 
 - `date` is the local date. Times are ISO UTC. `time_zone` is the workout's own time zone.
 - `completed_at` can be edited later; `logged_at` is when the set was first logged and never changes.
 - `rir` is empty when you didn't enter it.
 - `workout_end` is when the workout was finished; `workout_paused_seconds` is the time it was paused, in whole seconds.
 - `session_effort` is how hard the whole workout was, 0 to 10, and `session_effort_at` is when you gave that number; both are empty when the workout wasn't rated.
+- `exercise_note` is the note you added to that exercise in the workout, repeated on each of its sets; empty when there is none.
 - `weight_means` is `total` or `each`, and `sides` is `bilateral` or `unilateral`. `weight` and `reps` are as you typed them: when `weight_means` is `each`, the total is `weight` times 2, and when `sides` is `unilateral`, reps are per side.
 
 ### Update the app

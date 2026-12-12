@@ -17,6 +17,9 @@ export interface ExerciseCardMenuProps {
   onMoveUp: () => void;
   onMoveDown: () => void;
   onRestChange: (seconds: number | undefined) => void;
+  /** Whether the exercise already has a note (the button then reads Edit note). */
+  hasNote: boolean;
+  onNote: () => void;
   onRemove: () => void;
 }
 
@@ -34,6 +37,8 @@ export function ExerciseCardMenu({
   onMoveUp,
   onMoveDown,
   onRestChange,
+  hasNote,
+  onNote,
   onRemove,
 }: ExerciseCardMenuProps): JSX.Element | null {
   return (
@@ -61,6 +66,7 @@ export function ExerciseCardMenu({
             onChange={onRestChange}
           />
         </label>
+        <Button onClick={onNote}>{hasNote ? 'Edit note' : 'Add note'}</Button>
         <Button variant="danger" onClick={onRemove}>
           Remove
         </Button>

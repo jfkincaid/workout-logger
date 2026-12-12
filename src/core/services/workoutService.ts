@@ -60,6 +60,8 @@ export interface WorkoutService {
   moveExercise(workoutExerciseId: Id, direction: 'up' | 'down'): Promise<void>;
   /** `undefined` clears the override so the default applies again. */
   setRestSeconds(workoutExerciseId: Id, seconds: number | undefined): Promise<void>;
+  /** Sets a workout exercise's note; text is trimmed, and an empty note removes the key. */
+  setExerciseNote(workoutExerciseId: Id, note: string): Promise<void>;
 
   logSet(workoutExerciseId: Id, input: SetInput): Promise<WorkoutSet>;
   editSet(workoutExerciseId: Id, setId: Id, changes: SetEdit): Promise<WorkoutSet>;
@@ -382,6 +384,18 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
         const next: WorkoutExercise = { ...we };
         if (seconds === undefined) delete next.restSeconds;
         else next.restSeconds = seconds;
+        await repo.putWorkoutExercise(next);
+        await noteEdit(workout, emit);
+      });
+    },
+
+    setExerciseNote(workoutExerciseId, note) {
+      return commit(async (emit) => {
+        const { we, workout } = await requireWorkoutExercise(workoutExerciseId);
+        const next: WorkoutExercise = { ...we };
+        const text = note.trim();
+        if (text === '') delete next.notes;
+        else next.notes = text;
         await repo.putWorkoutExercise(next);
         await noteEdit(workout, emit);
       });

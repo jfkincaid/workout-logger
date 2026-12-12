@@ -6,6 +6,7 @@ import { Button, confirm, IconButton, showToast } from '../../ui';
 import { useCore } from '../coreContext';
 import { useQuery } from '../hooks/useQuery';
 import { ExerciseCardMenu } from './ExerciseCardMenu';
+import { ExerciseNoteSheet } from './ExerciseNoteSheet';
 import { ExercisePicker } from './ExercisePicker';
 import { SetEditSheet } from './SetEditSheet';
 import { SetEntryRow } from './SetEntryRow';
@@ -118,6 +119,8 @@ export function ExerciseCard({
   // The `item` prop is a snapshot, so keep the rest choice here once it is changed.
   const [rest, setRest] = useState<number | undefined>(item.restSeconds);
   const [editing, setEditing] = useState<WorkoutSet | null>(null);
+  const [note, setNote] = useState(item.notes ?? '');
+  const [noteOpen, setNoteOpen] = useState(false);
 
   const run = (action: () => Promise<unknown>): void => {
     action().catch((e: unknown) =>
@@ -145,6 +148,12 @@ export function ExerciseCard({
         ) : null}
         <IconButton icon="more" label="Exercise menu" onClick={() => setMenuOpen(true)} />
       </div>
+      {note ? (
+        <p class="card__note">
+          <span class="visually-hidden">Note: </span>
+          {note}
+        </p>
+      ) : null}
       <p class="card__last">
         {lastTimeText(data?.lastTime ?? null, lastWorking, data !== undefined)}
       </p>
@@ -215,6 +224,11 @@ export function ExerciseCard({
             onChanged?.();
           })
         }
+        hasNote={note !== ''}
+        onNote={() => {
+          setMenuOpen(false);
+          setNoteOpen(true);
+        }}
         onRemove={() => {
           setMenuOpen(false);
           run(async () => {
@@ -229,6 +243,20 @@ export function ExerciseCard({
             }
             await core.workouts.removeExercise(item.id);
             onRemoved?.();
+          });
+        }}
+      />
+      <ExerciseNoteSheet
+        open={noteOpen}
+        exerciseName={exercise?.name ?? 'Exercise'}
+        note={note}
+        onClose={() => setNoteOpen(false)}
+        onSave={(text) => {
+          setNoteOpen(false);
+          run(async () => {
+            await core.workouts.setExerciseNote(item.id, text);
+            setNote(text.trim());
+            onChanged?.();
           });
         }}
       />

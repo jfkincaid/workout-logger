@@ -26,6 +26,7 @@ export const SETS_CSV_HEADER = [
   'workout_end',
   'session_effort',
   'session_effort_at',
+  'exercise_note',
 ] as const;
 
 /** Total paused time of a workout in whole seconds; 0 when never paused. */
@@ -94,6 +95,7 @@ export async function buildSetsCsv(args: {
             workout.finishedAt,
             workout.sessionEffort,
             workout.sessionEffortAt,
+            workoutExercise.notes ?? '',
           ]),
         );
       }
