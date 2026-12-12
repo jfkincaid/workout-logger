@@ -25,7 +25,7 @@ test('log a workout', async ({ page }) => {
   await card.getByRole('button', { name: 'Log set' }).click();
   await expect(card.getByRole('list').getByRole('listitem')).toHaveCount(2);
 
-  await page.getByRole('button', { name: 'Finish', exact: true }).click();
+  await page.getByRole('button', { name: 'Finish workout', exact: true }).click();
   await page.getByRole('button', { name: 'Finish', exact: true }).last().click();
   await expect(page.getByRole('button', { name: 'Start empty workout' })).toBeVisible();
 

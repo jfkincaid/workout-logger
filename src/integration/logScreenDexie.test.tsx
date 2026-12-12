@@ -149,7 +149,7 @@ describe('the log screen on the real Dexie repository', () => {
     expect(names()).toEqual(['Bench Press']);
 
     // Finish.
-    fireEvent.click(screen.getByRole('button', { name: 'Finish' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Finish workout' }));
     const done = await screen.findByRole('dialog', { name: 'Finish workout?' });
     fireEvent.click(within(done).getByRole('button', { name: 'Finish' }));
     await screen.findByText('Workout finished: 1 exercise, 1 working set');

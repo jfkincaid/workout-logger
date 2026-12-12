@@ -311,7 +311,6 @@ export function LogScreen(): JSX.Element {
     <section>
       <WorkoutHeader
         workout={workout}
-        onFinish={() => run(() => finish(workout))}
         onDiscard={() => run(() => discard(workout))}
         onPause={() => run(() => core.workouts.pauseWorkout(workout.id))}
         onResume={() => run(() => core.workouts.unpauseWorkout(workout.id))}
@@ -363,6 +362,11 @@ export function LogScreen(): JSX.Element {
         })}
       </div>
       <Button onClick={() => setPicking(true)}>Add exercise</Button>
+      <div class="finish-workout">
+        <Button variant="primary" onClick={() => run(() => finish(workout))}>
+          Finish workout
+        </Button>
+      </div>
       <StaleWorkoutDialog
         open={stale}
         onFinish={() => {

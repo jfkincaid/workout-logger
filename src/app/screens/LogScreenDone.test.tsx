@@ -149,7 +149,7 @@ describe('Done button on exercise cards', () => {
     await screen.findByRole('button', { name: 'Done with Alpha' });
     done('Alpha');
     await screen.findByRole('button', { name: 'Reopen Alpha' });
-    fireEvent.click(screen.getByRole('button', { name: 'Finish' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Finish workout' }));
     const dialog = await screen.findByRole('dialog', { name: 'Finish workout?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Finish' }));
     await screen.findByText(/Workout finished/);
