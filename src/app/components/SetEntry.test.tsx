@@ -6,6 +6,7 @@ import type { Exercise, WorkoutExercise } from '../../core/model/types';
 import { createMemoryRepository } from '../../core/services/testRepo';
 import { CoreContext } from '../coreContext';
 import { ExerciseCard } from './ExerciseCard';
+import { SetEntryRow } from './SetEntryRow';
 
 const exercise: Exercise = {
   id: 'a',
@@ -206,5 +207,21 @@ describe('set entry', () => {
     cleanup();
     await setup({ ...exercise, weightMeans: 'each', sides: 'unilateral' });
     expect((await screen.findAllByRole('button')).length).toBe(count);
+  });
+
+  it('starts with the Warm-up chip on when the prefill says so, and saves a warm-up', () => {
+    const onLog = vi.fn();
+    render(
+      <SetEntryRow
+        weightStep={5}
+        prefill={{ weight: 95, reps: 10, rir: null, warmup: true }}
+        onLog={onLog}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Warm-up' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Log set' }));
+    expect(onLog).toHaveBeenCalledWith({ weight: 95, reps: 10, rir: null, kind: 'warmup' });
   });
 });
