@@ -126,6 +126,7 @@ workout-logger/
       rest-timer/
       history/
       calendar/
+      data/                # Data screen: weekly hard sets, lifts (fixes 35a, 35b)
     ui/                    # shared presentational components (Button, NumberField, Chip, Sheet, ConfirmDialog, Toast, Stack)
       styles/
         tokens.css         # colors, spacing, font sizes, safe-area helpers
@@ -169,7 +170,7 @@ Only `src/main.tsx` wires concrete implementations together (Dexie repository, w
 ### 3.4 Built-in features: core or plugin
 
 - Core: exercises (library data, picker, custom exercises, archive), routines, workouts and sets, logging screen, workout detail and editing, settings screen, backup snapshot and restore logic. These write core records, and logging depends on them.
-- Plugins (built-in, same hooks as later add-ons): rest timer, history, calendar, backup screens (JSON export and restore, CSV export, backup nudge).
+- Plugins (built-in, same hooks as later add-ons): rest timer, history, calendar, data (fixes 35a, 35b), backup screens (JSON export and restore, CSV export, backup nudge).
 - The core never depends on a plugin being present. With every plugin disabled, the app still logs workouts.
 
 ## 9. Conventions for all code
