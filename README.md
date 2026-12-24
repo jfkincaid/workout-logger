@@ -70,6 +70,10 @@ Go to More, then **Backup & export**.
 - `exercise_note` is the note you added to that exercise in the workout, repeated on each of its sets; empty when there is none.
 - `weight_means` is `total` or `each`, and `sides` is `bilateral` or `unilateral`. `weight` and `reps` are as you typed them: when `weight_means` is `each`, the total is `weight` times 2, and when `sides` is `unilateral`, reps are per side.
 
+### Data
+
+More, then Data, shows your hard sets per muscle for this week and the three weeks before, worked out on this phone.
+
 ### Update the app
 
 When a new version is ready, a small **Update ready: Reload** toast appears. Tap **Reload**. The app never reloads by itself, and during a workout the toast waits until you are on the start screen. The version number is at the bottom of Settings and Help.
