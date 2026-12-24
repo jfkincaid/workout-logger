@@ -136,6 +136,16 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     ],
   },
   {
+    id: 'data',
+    title: 'Data',
+    blocks: [
+      {
+        kind: 'text',
+        text: 'More, then Data, shows your hard sets per muscle for this week and the three weeks before, worked out on this phone.',
+      },
+    ],
+  },
+  {
     id: 'update',
     title: 'Update the app',
     blocks: [

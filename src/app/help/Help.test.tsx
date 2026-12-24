@@ -15,6 +15,7 @@ const TITLES = [
   'Rest timer',
   'Backup and restore',
   'CSV export',
+  'Data',
   'Update the app',
 ];
 
@@ -51,7 +52,7 @@ describe('Help screen', () => {
     expect(await screen.findByRole('heading', { name: 'Help' })).toBeTruthy();
   });
 
-  it('shows the seven sections in order, all closed', async () => {
+  it('shows the eight sections in order, all closed', async () => {
     window.location.hash = '#/help';
     mount();
     await screen.findByRole('heading', { name: 'Help' });
@@ -89,8 +90,8 @@ describe('Help screen', () => {
 });
 
 describe('Help content', () => {
-  it('has seven sections with a title, at least one block and unique ids', () => {
-    expect(HELP_SECTIONS).toHaveLength(7);
+  it('has eight sections with a title, at least one block and unique ids', () => {
+    expect(HELP_SECTIONS).toHaveLength(8);
     for (const s of HELP_SECTIONS) {
       expect(s.title.trim()).not.toBe('');
       expect(s.blocks.length).toBeGreaterThan(0);
