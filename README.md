@@ -72,7 +72,7 @@ Go to More, then **Backup & export**.
 
 ### Data
 
-More, then Data, shows your hard sets per muscle for this week and the three weeks before, worked out on this phone.
+More, then Data, shows your hard sets per muscle for this week and the three weeks before, worked out on this phone. It also lists each lift you've done at least twice, with its best set from each of the last few sessions.
 
 ### Update the app
 
