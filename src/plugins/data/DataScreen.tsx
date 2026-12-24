@@ -3,10 +3,11 @@ import type { JSX } from 'preact';
 import type { ScreenProps, WorkoutDetail } from '../../plugin-api';
 import { lastWeeks, localDateOf, type Week } from './dates';
 import { HardSetsCard } from './HardSetsCard';
+import { LiftsCard } from './LiftsCard';
 import { useRefresh } from './useRefresh';
 import './data.css';
 
-/** Weeks read in one go: fix 35b's Lifts card needs 12; the hard sets card shows the last 4. */
+/** Weeks read in one go: the Lifts card uses all 12; the hard sets card shows the last 4. */
 const READ_WEEKS = 12;
 const SHOWN_WEEKS = 4;
 
@@ -55,7 +56,10 @@ export function DataScreen({ ctx }: ScreenProps): JSX.Element {
       {data === null ? (
         <p class="data__empty">Loading…</p>
       ) : (
-        <HardSetsCard details={data.details} weeks={data.weeks} />
+        <>
+          <HardSetsCard details={data.details} weeks={data.weeks} />
+          <LiftsCard details={data.details} />
+        </>
       )}
     </div>
   );

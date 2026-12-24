@@ -103,6 +103,32 @@ const sample = (): WorkoutDetail[] => [
   detail('c', '2026-12-23', [{ muscle: 'chest', sets: hard(1) }]),
 ];
 
+// Lifts card fixtures: named exercises with a weight, reps and RIR on each set.
+function lset(weight: number, reps: number, rir: number | null = 2): WorkoutSet {
+  n += 1;
+  return { id: `s${n}`, kind: 'working', weight, reps, rir, order: n } as unknown as WorkoutSet;
+}
+
+function liftDetail(
+  id: string,
+  localDate: string,
+  parts: { ex: Partial<Exercise> & { id: string; name: string }; sets: WorkoutSet[] }[],
+): WorkoutDetail {
+  return {
+    workout: {
+      id,
+      status: 'finished',
+      localDate,
+      finishedAt: `${localDate}T13:00:00.000Z`,
+    } as unknown as Workout,
+    exercises: parts.map((p, i) => ({
+      workoutExercise: { id: `${id}-we${i}` },
+      exercise: { primaryMuscle: 'chest', ...p.ex } as unknown as Exercise,
+      sets: p.sets,
+    })),
+  } as unknown as WorkoutDetail;
+}
+
 describe('Data plugin', () => {
   afterEach(cleanup);
 
@@ -223,5 +249,85 @@ describe('Data plugin', () => {
     await waitFor(() =>
       expect(screen.getByLabelText('Quads, week of Dec 6: 1 hard set')).toBeTruthy(),
     );
+  });
+  describe('Lifts card', () => {
+    const bench = { id: 'bench', name: 'Bench Press' };
+    const fly = { id: 'fly', name: 'Dumbbell Fly', weightMeans: 'each' as const };
+    const dip = { id: 'dip', name: 'Dip' };
+
+    it('shows names, notes and dated best sets, and reads each-side weight as elsewhere', async () => {
+      setup([
+        liftDetail('a', '2026-12-07', [
+          { ex: bench, sets: [lset(115, 8)] },
+          { ex: fly, sets: [lset(226, 10)] },
+        ]),
+        liftDetail('b', '2026-12-14', [
+          { ex: bench, sets: [lset(115, 9)] },
+          { ex: fly, sets: [lset(226, 10)] },
+        ]),
+      ]);
+      await screen.findByRole('region', { name: 'Lifts' });
+      const lifts = within(screen.getByRole('region', { name: 'Lifts' }));
+      expect(lifts.getByText('Bench Press')).toBeTruthy();
+      expect(lifts.getByText('Same weight, 1 more rep')).toBeTruthy();
+      expect(lifts.getByText('Same as last time')).toBeTruthy();
+      expect(lifts.getAllByText('Dec 7')).toHaveLength(2);
+      expect(lifts.getByText('115 × 8')).toBeTruthy();
+      expect(lifts.getByText('115 × 9')).toBeTruthy();
+      expect(lifts.getAllByText('226 each × 10')).toHaveLength(2);
+      expect(lifts.getByText(/Best set = highest estimated max/)).toBeTruthy();
+      expect(document.querySelector('svg.data__spark')?.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('shows the body-weight line only when such an exercise was left out', async () => {
+      const { setDetails, emit } = setup([
+        liftDetail('a', '2026-12-07', [{ ex: bench, sets: [lset(115, 8)] }]),
+        liftDetail('b', '2026-12-14', [{ ex: bench, sets: [lset(120, 8)] }]),
+      ]);
+      await screen.findByText('Up 5 lb');
+      expect(screen.queryByText(/Body-weight exercises/)).toBeNull();
+      setDetails([
+        liftDetail('a', '2026-12-07', [
+          { ex: bench, sets: [lset(115, 8)] },
+          { ex: dip, sets: [lset(0, 10)] },
+        ]),
+        liftDetail('b', '2026-12-14', [
+          { ex: bench, sets: [lset(120, 8)] },
+          { ex: dip, sets: [lset(0, 12)] },
+        ]),
+      ]);
+      await emit('workout.edited');
+      await screen.findByText('Body-weight exercises aren’t shown yet.');
+      expect(screen.queryByText('Dip')).toBeNull();
+    });
+
+    it('offers Show all lifts only past 8 lifts, and reveals the rest', async () => {
+      const make = (count: number): WorkoutDetail[] => {
+        const exs = Array.from({ length: count }, (_, i) => ({ id: `x${i}`, name: `Lift ${i}` }));
+        return [
+          liftDetail(
+            'a',
+            '2026-12-07',
+            exs.map((e) => ({ ex: e, sets: [lset(100, 8)] })),
+          ),
+          liftDetail(
+            'b',
+            '2026-12-14',
+            exs.map((e) => ({ ex: e, sets: [lset(100, 9)] })),
+          ),
+        ];
+      };
+      const { setDetails, emit } = setup(make(8));
+      await screen.findByText('Lift 0');
+      expect(screen.queryByRole('button', { name: /Show all lifts/ })).toBeNull();
+
+      setDetails(make(10));
+      await emit('workout.edited');
+      const button = await screen.findByRole('button', { name: 'Show all lifts (10)' });
+      expect(screen.getAllByText(/^Lift \d$/)).toHaveLength(8);
+      await act(async () => button.click());
+      expect(screen.getAllByText(/^Lift \d$/)).toHaveLength(10);
+      expect(screen.queryByRole('button', { name: /Show all lifts/ })).toBeNull();
+    });
   });
 });
