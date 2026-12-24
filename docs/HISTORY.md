@@ -4,6 +4,20 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-24: A Data screen, built on the phone (fixes 35a, 35b)
+
+**What happened:** Joel sent his latest CSV export (about three weeks of workouts) and asked which charts and analyses fit this much data, whether they can run with nothing but the data on the phone, and to see the code so he can learn from it. A planning page ("Data tab: sample charts and plan", Claude artifact) showed five sample charts from his export (kept off the repository, which holds no real workout data), research for each, a data check, and a code walkthrough with R beside the TypeScript.
+
+**Decision (Joel, 2026-12-24, "Write the spec"):** a new built-in `data` plugin with a Data screen under More. Fix 35a adds hard sets per muscle per week (this week and the 3 before); fix 35b adds a Lifts card with each lift's best set per session and a plain note such as "Same weight, 1 more rep". Charts are HTML and small inline SVG in the plugin's own folder, with no chart library or new package; the app's `connect-src 'self'` policy already keeps the data on the phone. Shared chart pieces move to `src/ui` only when a second plugin needs them.
+
+**Why these two first:** they mean something with three weeks of data. Rest between sets and a RIR mix are also ready and can follow; weekly session load needs about 4 weeks of effort ratings given at Finish, trend lines about 6 sessions per lift, and control charts 8 to 10. The acute-to-chronic workload ratio is left out on the evidence (Impellizzeri 2020).
+
+**Open, for Joel:** whether Data stays under More or takes a tab in the bar (one of today's tabs would move to More), and whether the entry row should keep prefilling RIR: most of his working sets carry the same RIR, and fix 19a's prefill carries RIR forward. The export also had a few working sets with no RIR that look like warm-ups; those are his to edit, and 35a's "no RIR" line will point them out.
+
+**Plan change:** none to PLAN.md. Architecture sections 3.2 and 3.4 list the new plugin.
+
+---
+
 ## 2026-12-12: Yellow pause and starting numbers from last time (fixes 18g, 19a)
 
 **What happened:** At the gym Joel asked for a yellow pause button, and for a new session to start an exercise at last time's early warm-up numbers instead of the last working load.
