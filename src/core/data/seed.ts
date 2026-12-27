@@ -1,7 +1,15 @@
 import type { Repository } from '../../storage/repository';
 import { newId } from '../model/ids';
 import { nowIso, systemClock, type Clock } from '../model/time';
-import type { Equipment, Exercise, Muscle, Sides, WeightMeans } from '../model/types';
+import type {
+  CardioSetting,
+  Equipment,
+  Exercise,
+  ExerciseType,
+  Muscle,
+  Sides,
+  WeightMeans,
+} from '../model/types';
 import exerciseList from './exercises.json';
 
 export interface BuiltinExercise {
@@ -12,15 +20,18 @@ export interface BuiltinExercise {
   secondaryMuscles: Muscle[];
   weightMeans?: WeightMeans;
   sides?: Sides;
+  type?: ExerciseType;
+  cardioSettings?: CardioSetting[];
 }
 
 export const builtinExercises = exerciseList as BuiltinExercise[];
 
 /**
  * Adds every built-in exercise that is not stored yet (matched by `builtinKey`). For one that is
- * stored, only `weightMeans` and `sides` are brought in line with the list (set when the list has
- * them, removed when it doesn't), because built-ins cannot be edited. Nothing else changes, so a
- * user's archived built-ins stay archived, and a record is written only when something changed.
+ * stored, only `weightMeans`, `sides`, `type` and `cardioSettings` are brought in line with the
+ * list (set when the list has them, removed when it doesn't), because built-ins cannot be edited.
+ * Nothing else changes, so a user's archived built-ins stay archived, and a record is written only
+ * when something changed.
  * Safe to run at every boot. Returns how many it added.
  */
 export type SeedRepository = Pick<Repository, 'transaction' | 'listExercises' | 'putExercise'>;
@@ -39,12 +50,23 @@ export async function seedExercises(
     for (const entry of builtinExercises) {
       const stored = have.get(entry.key);
       if (stored) {
-        if (stored.weightMeans === entry.weightMeans && stored.sides === entry.sides) continue;
+        if (
+          stored.weightMeans === entry.weightMeans &&
+          stored.sides === entry.sides &&
+          stored.type === entry.type &&
+          stored.cardioSettings?.join() === entry.cardioSettings?.join()
+        ) {
+          continue;
+        }
         const next: Exercise = { ...stored, updatedAt: nowIso(clock) };
         delete next.weightMeans;
         delete next.sides;
+        delete next.type;
+        delete next.cardioSettings;
         if (entry.weightMeans) next.weightMeans = entry.weightMeans;
         if (entry.sides) next.sides = entry.sides;
+        if (entry.type) next.type = entry.type;
+        if (entry.cardioSettings) next.cardioSettings = [...entry.cardioSettings];
         await repo.putExercise(next);
         continue;
       }
@@ -63,6 +85,8 @@ export async function seedExercises(
       };
       if (entry.weightMeans) exercise.weightMeans = entry.weightMeans;
       if (entry.sides) exercise.sides = entry.sides;
+      if (entry.type) exercise.type = entry.type;
+      if (entry.cardioSettings) exercise.cardioSettings = [...entry.cardioSettings];
       await repo.putExercise(exercise);
       added += 1;
     }

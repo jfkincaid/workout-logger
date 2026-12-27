@@ -731,5 +731,75 @@
     "equipment": "band",
     "primaryMuscle": "shoulders",
     "secondaryMuscles": ["traps", "back"]
+  },
+  {
+    "key": "walk-treadmill",
+    "name": "Walk (Treadmill)",
+    "equipment": "machine",
+    "primaryMuscle": "full_body",
+    "secondaryMuscles": [],
+    "type": "cardio",
+    "cardioSettings": ["speed", "incline"]
+  },
+  {
+    "key": "run-treadmill",
+    "name": "Run (Treadmill)",
+    "equipment": "machine",
+    "primaryMuscle": "full_body",
+    "secondaryMuscles": [],
+    "type": "cardio",
+    "cardioSettings": ["speed", "incline"]
+  },
+  {
+    "key": "walk-outdoor",
+    "name": "Walk (Outdoor)",
+    "equipment": "bodyweight",
+    "primaryMuscle": "full_body",
+    "secondaryMuscles": [],
+    "type": "cardio"
+  },
+  {
+    "key": "run-outdoor",
+    "name": "Run (Outdoor)",
+    "equipment": "bodyweight",
+    "primaryMuscle": "full_body",
+    "secondaryMuscles": [],
+    "type": "cardio"
+  },
+  {
+    "key": "elliptical-machine",
+    "name": "Elliptical (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "full_body",
+    "secondaryMuscles": [],
+    "type": "cardio",
+    "cardioSettings": ["level", "incline"]
+  },
+  {
+    "key": "bike-stationary",
+    "name": "Bike (Stationary)",
+    "equipment": "machine",
+    "primaryMuscle": "full_body",
+    "secondaryMuscles": [],
+    "type": "cardio",
+    "cardioSettings": ["level"]
+  },
+  {
+    "key": "rower-machine",
+    "name": "Rower (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "full_body",
+    "secondaryMuscles": [],
+    "type": "cardio",
+    "cardioSettings": ["level"]
+  },
+  {
+    "key": "stair-climber-machine",
+    "name": "Stair Climber (Machine)",
+    "equipment": "machine",
+    "primaryMuscle": "full_body",
+    "secondaryMuscles": [],
+    "type": "cardio",
+    "cardioSettings": ["level"]
   }
 ]
