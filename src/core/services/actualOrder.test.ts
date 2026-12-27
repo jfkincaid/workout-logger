@@ -49,6 +49,32 @@ describe('actualOrder', () => {
       ids(actualOrder(rows, [set('A', t(2), t(0)), set('B', t(1), t(9)), set('C', t(3))])),
     ).toBe('BAC');
   });
+  it('counts a cardio piece like a set', () => {
+    const cardio = rows.map((r) =>
+      r.id === 'C'
+        ? {
+            ...r,
+            pieces: [
+              {
+                id: 'p',
+                order: 0,
+                seconds: 60,
+                distance: null,
+                distanceUnit: 'mi' as const,
+                speed: null,
+                incline: null,
+                level: null,
+                effort: null,
+                completedAt: t(1),
+                createdAt: t(1),
+                updatedAt: t(1),
+              },
+            ],
+          }
+        : r,
+    );
+    expect(ids(actualOrder(cardio, [set('A', t(2)), set('B', t(3))]))).toBe('CAB');
+  });
   it('leaves planned order with no sets', () => {
     expect(ids(actualOrder(rows, []))).toBe('ABC');
   });

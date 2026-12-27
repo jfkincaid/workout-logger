@@ -9,6 +9,7 @@ import type {
   WorkoutSet,
   SetKind,
   WeightUnit,
+  CardioPiece,
 } from '../core/model/types';
 import type { CoreEvents, CoreEventName, Disposer } from '../core/events/types';
 
@@ -157,6 +158,7 @@ export interface WorkoutSummary {
   exerciseCount: number;
   workingSetCount: number;
   warmupSetCount: number;
+  cardioSeconds: number; // total time of every cardio piece; 0 when none
   durationSeconds: number | null; // null while in progress
 }
 
@@ -178,6 +180,13 @@ export interface ExercisePerformance {
   workoutId: Id;
   localDate: LocalDate;
   sets: ReadonlyArray<Readonly<WorkoutSet>>; // all sets of that exercise in that workout, by order
+  pieces: ReadonlyArray<Readonly<CardioPiece>>; // cardio pieces by order; [] for strength
+}
+
+export interface PieceWithContext {
+  piece: Readonly<CardioPiece>;
+  workoutExerciseId: Id;
+  workout: Readonly<Workout>;
 }
 
 export interface DaySummary {
@@ -204,6 +213,11 @@ export interface HistoryQuery {
     exerciseId: Id,
     opts?: { beforeWorkoutId?: Id },
   ): Promise<ExercisePerformance | null>;
+  /** Cardio pieces from finished workouts, newest first. */
+  piecesForExercise(
+    exerciseId: Id,
+    opts?: { from?: LocalDate; to?: LocalDate; limit?: number },
+  ): Promise<PieceWithContext[]>;
   workoutDays(from: LocalDate, to: LocalDate): Promise<DaySummary[]>;
   listExercises(opts?: { includeArchived?: boolean }): Promise<ReadonlyArray<Readonly<Exercise>>>;
   getExercise(exerciseId: Id): Promise<Readonly<Exercise> | null>;

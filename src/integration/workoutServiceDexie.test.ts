@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { EventBus } from '../core/events/eventBus';
 import type { CoreEvents } from '../core/events/types';
 import { createExerciseService } from '../core/services/exerciseService';
+import { createHistoryService } from '../core/services/historyService';
 import { createSettingsService } from '../core/services/settingsService';
 import { createWorkoutService } from '../core/services/workoutService';
 import { WorkoutLoggerDb } from '../storage/dexie/db';
@@ -30,6 +31,9 @@ function setup() {
     'set.logged',
     'set.edited',
     'set.deleted',
+    'piece.logged',
+    'piece.edited',
+    'piece.deleted',
   ] as const) {
     events.on(name, () => {
       names.push(name);
@@ -126,6 +130,44 @@ describe('workoutService on the real Dexie repository', () => {
       'workout.finished',
       'workout.edited',
       'set.logged',
+    ]);
+  });
+
+  it('logs, repeats, edits and deletes cardio pieces and reads them back', async () => {
+    const walk = await s.exercises.createCustom({
+      name: 'Treadmill walk',
+      equipment: 'machine',
+      primaryMuscle: 'full_body',
+    });
+    await s.repo.putExercise({ ...walk, type: 'cardio' });
+    const w = await s.workouts.startWorkout();
+    const we = await s.workouts.addExercise(w.id, walk.id);
+    s.names.length = 0;
+
+    const piece = { distance: null, speed: 3, incline: 5, level: null, effort: null };
+    const a = await s.workouts.logPiece(we.id, { ...piece, seconds: 30 });
+    const b = await s.workouts.logPiece(we.id, { ...piece, seconds: 60 });
+    const [c, d] = await s.workouts.repeatPieces(we.id, 2);
+    await s.workouts.editPiece(we.id, b.id, { seconds: 90 });
+    await s.workouts.deletePiece(we.id, a.id);
+    await s.workouts.finishWorkout(w.id);
+
+    const history = createHistoryService({ repository: s.repo });
+    const detail = await history.getWorkout(w.id);
+    const pieces = detail?.exercises[0]?.workoutExercise.pieces;
+    expect(pieces?.map((p) => [p.id, p.order, p.seconds])).toEqual([
+      [b.id, 0, 90],
+      [c?.id, 1, 30],
+      [d?.id, 2, 60],
+    ]);
+    expect(s.names).toEqual([
+      'piece.logged',
+      'piece.logged',
+      'piece.logged',
+      'piece.logged',
+      'piece.edited',
+      'piece.deleted',
+      'workout.finished',
     ]);
   });
 

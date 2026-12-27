@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Exercise, Workout, WorkoutExercise, WorkoutSet } from '../model/types';
+import type { CardioPiece, Exercise, Workout, WorkoutExercise, WorkoutSet } from '../model/types';
 import { createHistoryService } from './historyService';
 import { createMemoryRepository } from './testRepo';
 
@@ -388,5 +388,73 @@ describe('historyService.listWorkouts durationSeconds', () => {
     });
     const [summary] = await history.listWorkouts({});
     expect(summary?.durationSeconds).toBe(50 * 60);
+  });
+});
+
+describe('historyService cardio (task 44)', () => {
+  const piece = (id: string, order: number, seconds: number, at: string): CardioPiece => ({
+    id,
+    order,
+    seconds,
+    distance: null,
+    distanceUnit: 'mi',
+    speed: null,
+    incline: null,
+    level: null,
+    effort: null,
+    completedAt: at,
+    createdAt: at,
+    updatedAt: at,
+  });
+
+  async function cardioFixture() {
+    const { repo, history } = await setup();
+    const days = ['2026-11-10', '2026-11-20', '2026-11-30'];
+    for (const [i, day] of days.entries()) {
+      const id = `c${i + 1}`;
+      const at = `${day}T12:00:00.000Z`;
+      await repo.putWorkout(workout(id, at, i === 2 ? 'in_progress' : 'finished'));
+      await repo.putWorkoutExercise({
+        ...workoutExercise(id, 'walk', 0),
+        // Out of order on purpose: the service sorts by `order`.
+        pieces: [piece(`${id}-b`, 1, 60, at), piece(`${id}-a`, 0, 600, at)],
+      });
+    }
+    await repo.putWorkout(workout('lift', '2026-11-25T12:00:00.000Z'));
+    await repo.putWorkoutExercise(workoutExercise('lift', 'squat', 0));
+    await repo.putSet(set('s', 'lift', 'squat', 0));
+    return { repo, history };
+  }
+
+  it('sums cardioSeconds, 0 without pieces', async () => {
+    const { history } = await cardioFixture();
+    const list = await history.listWorkouts();
+    expect(list.map((w) => [w.workout.id, w.cardioSeconds])).toEqual([
+      ['lift', 0],
+      ['c2', 660],
+      ['c1', 660],
+    ]);
+  });
+
+  it('finds the last cardio session in lastPerformance', async () => {
+    const { history } = await cardioFixture();
+    const perf = await history.lastPerformance('walk', { beforeWorkoutId: 'c3' });
+    expect(perf?.workoutId).toBe('c2');
+    expect(perf?.sets).toEqual([]);
+    expect(perf?.pieces.map((p) => p.id)).toEqual(['c2-a', 'c2-b']);
+    expect((await history.lastPerformance('squat'))?.pieces).toEqual([]);
+  });
+
+  it('lists pieces newest first, finished only, with dates and limit', async () => {
+    const { history } = await cardioFixture();
+    const all = await history.piecesForExercise('walk');
+    expect(all.map((r) => r.piece.id)).toEqual(['c2-b', 'c2-a', 'c1-b', 'c1-a']);
+    expect(all[0]).toMatchObject({ workoutExerciseId: 'c2-walk', workout: { id: 'c2' } });
+    const ids = async (opts: Parameters<typeof history.piecesForExercise>[1]) =>
+      (await history.piecesForExercise('walk', opts)).map((r) => r.piece.id);
+    expect(await ids({ limit: 3 })).toEqual(['c2-b', 'c2-a', 'c1-b']);
+    expect(await ids({ from: '2026-11-20' })).toEqual(['c2-b', 'c2-a']);
+    expect(await ids({ to: '2026-11-10' })).toEqual(['c1-b', 'c1-a']);
+    expect(await history.piecesForExercise('squat')).toEqual([]);
   });
 });

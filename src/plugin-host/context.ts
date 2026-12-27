@@ -202,6 +202,7 @@ export function createPluginContext(
     getWorkout: (w) => h.getWorkout(w),
     setsForExercise: (e, o) => h.setsForExercise(e, o),
     lastPerformance: (e, o) => h.lastPerformance(e, o),
+    piecesForExercise: (e, o) => h.piecesForExercise(e, o),
     workoutDays: (from, to) => h.workoutDays(from, to),
     listExercises: (o) => h.listExercises(o),
     getExercise: (e) => h.getExercise(e),

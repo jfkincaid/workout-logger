@@ -1,4 +1,4 @@
-import type { Id, IsoDateTime, WorkoutExercise, WorkoutSet } from '../model/types';
+import type { CardioPiece, Id, IsoDateTime, WorkoutExercise, WorkoutSet } from '../model/types';
 
 export type Disposer = () => void;
 
@@ -25,6 +25,15 @@ export interface CoreEvents {
   'set.logged': { set: Readonly<WorkoutSet>; restSeconds: number }; // restSeconds = effective rest for that exercise
   'set.edited': { before: Readonly<WorkoutSet>; after: Readonly<WorkoutSet> };
   'set.deleted': { set: Readonly<WorkoutSet> };
+  // Cardio pieces. Kept apart from `set.*`, so logging an interval never starts a rest.
+  'piece.logged': { workoutId: Id; workoutExerciseId: Id; piece: Readonly<CardioPiece> };
+  'piece.edited': {
+    workoutId: Id;
+    workoutExerciseId: Id;
+    before: Readonly<CardioPiece>;
+    after: Readonly<CardioPiece>;
+  };
+  'piece.deleted': { workoutId: Id; workoutExerciseId: Id; piece: Readonly<CardioPiece> };
   'exercise.changed': { exerciseId: Id }; // created, edited, archived, unarchived
   'routine.changed': { routineId: Id };
   'data.restored': { at: IsoDateTime }; // everything was replaced; reload any cached state

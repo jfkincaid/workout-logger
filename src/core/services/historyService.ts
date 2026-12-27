@@ -2,6 +2,7 @@ import type { Repository } from '../../storage/repository';
 import { activeMs } from '../model/pauses';
 import { convertWeight } from '../model/units';
 import type {
+  CardioPiece,
   Exercise,
   Id,
   LocalDate,
@@ -16,11 +17,13 @@ import type {
 // the plugin API, so they are written out here; TypeScript checks that the two stay compatible
 // wherever the plugin host hands this service to a plugin.
 
-/** All sets of one exercise in one finished workout (docs section 5.1). */
+/** All sets and cardio pieces of one exercise in one finished workout (docs section 5.1). */
 export interface ExercisePerformance {
   workoutId: Id;
   localDate: LocalDate;
   sets: ReadonlyArray<Readonly<WorkoutSet>>;
+  /** Cardio pieces by order; [] for strength. */
+  pieces: ReadonlyArray<Readonly<CardioPiece>>;
 }
 
 export interface WorkoutSummary {
@@ -28,6 +31,8 @@ export interface WorkoutSummary {
   exerciseCount: number;
   workingSetCount: number;
   warmupSetCount: number;
+  /** Total time of every cardio piece; 0 when there are none. */
+  cardioSeconds: number;
   /** Null while in progress. */
   durationSeconds: number | null;
 }
@@ -44,6 +49,12 @@ export interface WorkoutDetail {
 
 export interface SetWithContext {
   set: Readonly<WorkoutSet>;
+  workout: Readonly<Workout>;
+}
+
+export interface PieceWithContext {
+  piece: Readonly<CardioPiece>;
+  workoutExerciseId: Id;
   workout: Readonly<Workout>;
 }
 
@@ -74,12 +85,20 @@ export interface HistoryService {
   ): Promise<SetWithContext[]>;
   /**
    * The most recent finished workout, other than `beforeWorkoutId` and anything that started
-   * after it, that has sets of this exercise. Null when there is none.
+   * after it, that has sets or cardio pieces of this exercise. Null when there is none.
    */
   lastPerformance(
     exerciseId: Id,
     opts?: { beforeWorkoutId?: Id },
   ): Promise<ExercisePerformance | null>;
+  /**
+   * Cardio pieces of one exercise from finished workouts, newest first. `from` and `to` are
+   * inclusive and compare the workout's local date.
+   */
+  piecesForExercise(
+    exerciseId: Id,
+    opts?: { from?: LocalDate; to?: LocalDate; limit?: number },
+  ): Promise<PieceWithContext[]>;
   /** Finished workouts grouped by local date, oldest day first. `from` and `to` are inclusive. */
   workoutDays(from: LocalDate, to: LocalDate): Promise<DaySummary[]>;
   listExercises(opts?: { includeArchived?: boolean }): Promise<ReadonlyArray<Readonly<Exercise>>>;
@@ -131,6 +150,21 @@ export function createHistoryService(deps: HistoryServiceDeps): HistoryService {
       .sort((a, b) => a.order - b.order);
   }
 
+  /** The workout's rows for one exercise, in workout order, with each one's pieces by order. */
+  async function piecesOf(
+    workoutId: Id,
+    exerciseId: Id,
+  ): Promise<{ workoutExerciseId: Id; piece: CardioPiece }[]> {
+    return (await repository.listWorkoutExercises(workoutId))
+      .filter((we) => we.workoutId === workoutId && we.exerciseId === exerciseId)
+      .sort((a, b) => a.order - b.order)
+      .flatMap((we) =>
+        [...(we.pieces ?? [])]
+          .sort((a, b) => a.order - b.order)
+          .map((piece) => ({ workoutExerciseId: we.id, piece })),
+      );
+  }
+
   async function workoutsInRange(
     from: LocalDate | undefined,
     to: LocalDate | undefined,
@@ -155,10 +189,15 @@ export function createHistoryService(deps: HistoryServiceDeps): HistoryService {
       const summaries: WorkoutSummary[] = [];
       for (const workout of page) {
         const sets = await setsOf(workout.id);
-        const exercises = await repository.listWorkoutExercises(workout.id);
+        const exercises = (await repository.listWorkoutExercises(workout.id)).filter(
+          (we) => we.workoutId === workout.id,
+        );
         summaries.push({
           workout,
-          exerciseCount: exercises.filter((we) => we.workoutId === workout.id).length,
+          exerciseCount: exercises.length,
+          cardioSeconds: exercises
+            .flatMap((we) => we.pieces ?? [])
+            .reduce((total, piece) => total + piece.seconds, 0),
           workingSetCount: sets.filter((s) => s.kind === 'working').length,
           warmupSetCount: sets.filter((s) => s.kind === 'warmup').length,
           durationSeconds:
@@ -215,11 +254,24 @@ export function createHistoryService(deps: HistoryServiceDeps): HistoryService {
         const sets = (await repository.listSets({ workoutId: workout.id, exerciseId }))
           .filter((s) => s.workoutId === workout.id && s.exerciseId === exerciseId)
           .sort((a, b) => a.order - b.order);
-        if (sets.length > 0) {
-          return handOut({ workoutId: workout.id, localDate: workout.localDate, sets });
+        const pieces = (await piecesOf(workout.id, exerciseId)).map((p) => p.piece);
+        if (sets.length > 0 || pieces.length > 0) {
+          return handOut({ workoutId: workout.id, localDate: workout.localDate, sets, pieces });
         }
       }
       return null;
+    },
+
+    async piecesForExercise(exerciseId, opts) {
+      const found: PieceWithContext[] = [];
+      for (const workout of await workoutsInRange(opts?.from, opts?.to, false)) {
+        for (const hit of await piecesOf(workout.id, exerciseId)) found.push({ ...hit, workout });
+      }
+      found.sort(
+        (a, b) =>
+          b.piece.completedAt.localeCompare(a.piece.completedAt) || b.piece.order - a.piece.order,
+      );
+      return handOut(opts?.limit === undefined ? found : found.slice(0, opts.limit));
     },
 
     async workoutDays(from, to) {
