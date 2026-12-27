@@ -3,7 +3,16 @@ import type { EventBus } from '../events/eventBus';
 import type { CoreEvents } from '../events/types';
 import { newId } from '../model/ids';
 import { nowIso, type Clock } from '../model/time';
-import type { Equipment, Exercise, Id, Muscle, Sides, WeightMeans } from '../model/types';
+import type {
+  CardioSetting,
+  Equipment,
+  Exercise,
+  ExerciseType,
+  Id,
+  Muscle,
+  Sides,
+  WeightMeans,
+} from '../model/types';
 import { capitalizeWords, normalizeName } from '../model/validation';
 import { BuiltinExerciseLocked, NotFoundError, ValidationError } from './errors';
 
@@ -14,6 +23,10 @@ export interface NewExercise {
   secondaryMuscles?: Muscle[];
   weightMeans?: WeightMeans;
   sides?: Sides;
+  /** Set when the exercise is made and never changed; absent = 'strength'. */
+  type?: ExerciseType;
+  /** Cardio only: the machine settings the entry row offers. */
+  cardioSettings?: CardioSetting[];
   notes?: string;
 }
 
@@ -75,6 +88,19 @@ export function createExerciseService(deps: ExerciseServiceDeps): ExerciseServic
     }
   };
 
+  /** Stores a copy in the order given; an empty list removes the key. */
+  const applyCardioSettings = (target: Exercise, settings: CardioSetting[] | undefined): void => {
+    if (settings === undefined) return;
+    if (target.type !== 'cardio')
+      throw new ValidationError('Only a cardio exercise has settings to log');
+    if (settings.some((s) => s !== 'speed' && s !== 'incline' && s !== 'level'))
+      throw new ValidationError('Settings to log must be "speed", "incline" or "level"');
+    if (new Set(settings).size !== settings.length)
+      throw new ValidationError('A setting to log is listed twice');
+    if (settings.length > 0) target.cardioSettings = [...settings];
+    else delete target.cardioSettings;
+  };
+
   /** Throws when another exercise (built-in or custom, archived too) already has this name. */
   const refuseDuplicate = async (name: string, selfId: Id | null): Promise<void> => {
     const wanted = comparable(name);
@@ -117,7 +143,11 @@ export function createExerciseService(deps: ExerciseServiceDeps): ExerciseServic
         createdAt: now,
         updatedAt: now,
       };
-      applyLoading(exercise, input);
+      if (input.type !== undefined && input.type !== 'strength' && input.type !== 'cardio')
+        throw new ValidationError('Type must be "strength" or "cardio"');
+      if (input.type === 'cardio') exercise.type = 'cardio';
+      else applyLoading(exercise, input);
+      applyCardioSettings(exercise, input.cardioSettings);
       if (input.notes !== undefined && input.notes.trim() !== '')
         exercise.notes = input.notes.trim();
       await repository.putExercise(exercise);
@@ -132,6 +162,8 @@ export function createExerciseService(deps: ExerciseServiceDeps): ExerciseServic
           'Built-in exercises cannot be edited; archive them instead',
         );
       }
+      if (changes.type !== undefined && changes.type !== (current.type ?? 'strength'))
+        throw new ValidationError("An exercise's type is set when it is made");
       const next: Exercise = { ...current, updatedAt: nowIso(clock) };
       if (changes.name !== undefined) {
         const typed = cleanName(changes.name);
@@ -146,7 +178,8 @@ export function createExerciseService(deps: ExerciseServiceDeps): ExerciseServic
       if (changes.primaryMuscle !== undefined) next.primaryMuscle = changes.primaryMuscle;
       if (changes.secondaryMuscles !== undefined)
         next.secondaryMuscles = [...changes.secondaryMuscles];
-      applyLoading(next, changes);
+      if (next.type !== 'cardio') applyLoading(next, changes);
+      applyCardioSettings(next, changes.cardioSettings);
       if (changes.notes !== undefined) {
         if (changes.notes.trim() === '') delete next.notes;
         else next.notes = changes.notes.trim();

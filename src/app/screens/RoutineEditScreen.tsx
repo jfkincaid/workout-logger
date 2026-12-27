@@ -11,6 +11,7 @@ import { navigate, useRoute } from '../router';
 interface EditData {
   routine: Routine | undefined;
   names: Map<string, string>;
+  cardioIds: Set<string>;
 }
 
 export function RoutineEditScreen() {
@@ -26,6 +27,7 @@ export function RoutineEditScreen() {
       return {
         routine,
         names: new Map(exercises.map((e) => [e.id, e.archived ? `${e.name} (archived)` : e.name])),
+        cardioIds: new Set(exercises.filter((e) => e.type === 'cardio').map((e) => e.id)),
       };
     },
     [id],
@@ -100,6 +102,7 @@ export function RoutineEditScreen() {
               key={item.id}
               item={item}
               exerciseName={data.names.get(item.exerciseId) ?? 'Unknown exercise'}
+              cardio={data.cardioIds.has(item.exerciseId)}
               isFirst={index === 0}
               isLast={index === items.length - 1}
               onTargets={(t: RoutineItemTargets) =>

@@ -122,6 +122,73 @@ describe('Library and exercise screens', () => {
     expect(saved).not.toHaveProperty('sides');
   });
 
+  it('creates a cardio exercise with its settings and shows its type as plain text', async () => {
+    const { core, view } = await setup();
+    window.location.hash = '#/library/new';
+    const first = view(<ExerciseEditScreen />);
+    fireEvent.input(await screen.findByLabelText('Name'), { target: { value: 'Arc Trainer' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Cardio' }));
+    expect(screen.queryByRole('button', { name: 'Each side' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'One side at a time' })).toBeNull();
+    expect(screen.getByText(/^Pick the ones your machine shows/)).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Incline (%)'));
+    fireEvent.click(screen.getByLabelText('Speed (mph)'));
+    fireEvent.click(screen.getByRole('button', { name: 'Create exercise' }));
+    let id = '';
+    await waitFor(async () => {
+      const saved = (await core.exercises.list()).find((e) => e.name === 'Arc Trainer');
+      expect(saved).toMatchObject({ type: 'cardio', cardioSettings: ['speed', 'incline'] });
+      id = saved?.id ?? '';
+    });
+    first.unmount();
+    window.location.hash = `#/library/${id}`;
+    view(<ExerciseEditScreen />);
+    await screen.findByText('Type: Cardio');
+    expect(screen.queryByRole('button', { name: 'Strength' })).toBeNull();
+    fireEvent.click(screen.getByLabelText('Speed (mph)'));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(async () =>
+      expect((await core.exercises.get(id))?.cardioSettings).toEqual(['incline']),
+    );
+  });
+
+  it('shows a built-in cardio exercise with what it logs', async () => {
+    const { core, view } = await setup();
+    const bench = (await core.exercises.get('a'))!;
+    await core.repository.putExercise({
+      ...bench,
+      type: 'cardio',
+      cardioSettings: ['speed', 'incline'],
+    });
+    window.location.hash = '#/library/a';
+    view(<ExerciseEditScreen />);
+    await screen.findByText('Logs speed and incline');
+    expect(screen.getByText('Cardio')).toBeTruthy();
+  });
+
+  it('filters the Library to cardio, turning the muscle chip off and back', async () => {
+    const { core, view } = await setup();
+    await core.exercises.createCustom({
+      name: 'Boxing',
+      equipment: 'other',
+      primaryMuscle: 'chest',
+      type: 'cardio',
+    });
+    view(<LibraryScreen />);
+    await screen.findByText('Boxing');
+    const chest = screen.getByRole('button', { name: 'Chest' });
+    const cardio = screen.getByRole('button', { name: 'Cardio' });
+    fireEvent.click(chest);
+    fireEvent.click(cardio);
+    await waitFor(() => expect(screen.queryByText('My Curl')).toBeNull());
+    expect(screen.getByText('Boxing')).toBeTruthy();
+    expect(chest.getAttribute('aria-pressed')).toBe('false');
+    expect(cardio.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(chest);
+    await screen.findByText('My Curl');
+    expect(cardio.getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('changes the help text with the selected option', async () => {
     const { view } = await setup();
     window.location.hash = '#/library/new';
