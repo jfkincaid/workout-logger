@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { HistoryQuery, WorkoutDetail, WorkoutSummary } from '../../plugin-api';
+import type { CardioPiece, HistoryQuery, WorkoutDetail, WorkoutSummary } from '../../plugin-api';
 import { buildSetsCsv, csvField, setsCsvFileName } from './csv';
 
 // Made-up data only.
 const HEADER =
-  'date,workout_start,time_zone,workout_name,exercise,equipment,primary_muscle,exercise_order,set_order,set_kind,weight,weight_unit,weight_means,sides,reps,rir,completed_at,logged_at,workout_id,exercise_id,set_id,workout_paused_seconds,workout_end,session_effort,session_effort_at,exercise_note';
+  'date,workout_start,time_zone,workout_name,exercise,equipment,primary_muscle,exercise_order,set_order,set_kind,weight,weight_unit,weight_means,sides,reps,rir,completed_at,logged_at,workout_id,exercise_id,set_id,workout_paused_seconds,workout_end,session_effort,session_effort_at,exercise_note,exercise_type,piece_seconds,distance,distance_unit,speed,incline,level,piece_effort';
 
 function detail(
   id: string,
@@ -102,6 +102,58 @@ async function csvOf(details: WorkoutDetail[]): Promise<string[]> {
   return text.slice(0, -2).split('\r\n');
 }
 
+/** A finished workout with the strength exercise of `detail`, then a cardio one with these pieces. */
+function withCardio(
+  pieces: CardioPiece[],
+  over: { status?: 'finished' | 'in_progress'; notes?: string } = {},
+): WorkoutDetail {
+  const base = detail('w1', '2026-01-01', { status: over.status });
+  return {
+    ...base,
+    exercises: [
+      ...base.exercises,
+      {
+        workoutExercise: {
+          id: 'w1-we2',
+          workoutId: 'w1',
+          exerciseId: 'ex2',
+          order: 1,
+          routineItemId: null,
+          notes: over.notes,
+          pieces,
+        },
+        exercise: {
+          ...base.exercises[0]!.exercise,
+          id: 'ex2',
+          name: 'Walk (Treadmill)',
+          equipment: 'machine',
+          primaryMuscle: 'quads',
+          type: 'cardio',
+        },
+        sets: [],
+      },
+    ],
+  };
+}
+
+function piece(order: number, over: Partial<CardioPiece> = {}): CardioPiece {
+  return {
+    id: `w1-p${order}`,
+    order,
+    seconds: 600,
+    distance: null,
+    distanceUnit: 'mi',
+    speed: null,
+    incline: null,
+    level: null,
+    effort: null,
+    completedAt: `2026-01-01T14:5${order}:00.000Z`,
+    createdAt: `2026-01-01T14:4${order}:00.000Z`,
+    updatedAt: `2026-01-01T14:5${order}:00.000Z`,
+    ...over,
+  };
+}
+
 describe('csvField', () => {
   it('quotes commas, quotes and newlines only', () => {
     expect(csvField('plain')).toBe('plain');
@@ -142,15 +194,15 @@ describe('buildSetsCsv', () => {
     };
     const lines = await csvOf([plain, paused]);
     const header = lines[0]!.split(',');
-    expect(header.slice(-4)).toEqual([
+    expect(header.slice(-12, -8)).toEqual([
       'workout_end',
       'session_effort',
       'session_effort_at',
       'exercise_note',
     ]);
-    expect(header[header.length - 5]).toBe('workout_paused_seconds');
-    expect(lines[1]!.endsWith(',0,2026-01-01T15:00:00.000Z,,,')).toBe(true);
-    expect(lines[3]!.endsWith(',300,2026-02-02T15:00:00.000Z,,,')).toBe(true);
+    expect(header[header.length - 13]).toBe('workout_paused_seconds');
+    expect(lines[1]!.endsWith(',0,2026-01-01T15:00:00.000Z,,,,strength,,,,,,,')).toBe(true);
+    expect(lines[3]!.endsWith(',300,2026-02-02T15:00:00.000Z,,,,strength,,,,,,,')).toBe(true);
   });
 
   it('writes workout_end, then the rating and its time, empty when not rated', async () => {
@@ -163,10 +215,12 @@ describe('buildSetsCsv', () => {
     };
     const lines = await csvOf([plain, rated]);
     for (const line of lines.slice(1, 3)) {
-      expect(line.endsWith(',2026-01-02T15:00:00.000Z,,,')).toBe(true);
+      expect(line.endsWith(',2026-01-02T15:00:00.000Z,,,,strength,,,,,,,')).toBe(true);
     }
     for (const line of lines.slice(3)) {
-      expect(line.endsWith(',2026-01-03T15:00:00.000Z,7,2026-01-03T15:02:00.000Z,')).toBe(true);
+      expect(
+        line.endsWith(',2026-01-03T15:00:00.000Z,7,2026-01-03T15:02:00.000Z,,strength,,,,,,,'),
+      ).toBe(true);
     }
   });
 
@@ -207,10 +261,10 @@ describe('buildSetsCsv', () => {
     const without = detail('w2', '2026-02-02');
     const text = await (await buildSetsCsv({ history: fakeHistory([withNote, without]) })).text();
     const note = '"Seat 4, ""high""\nfeet low"';
-    expect(text.split(note + '\r\n')).toHaveLength(3); // on both set rows of w1 only
+    expect(text.split(note + ',strength,,,,,,,\r\n')).toHaveLength(3); // on both set rows of w1 only
     const lines = text.slice(0, -2).split('\r\n');
-    expect(lines[lines.length - 1]!.endsWith(',')).toBe(true);
-    expect(lines[lines.length - 2]!.endsWith(',')).toBe(true);
+    expect(lines[lines.length - 1]!.endsWith(',,strength,,,,,,,')).toBe(true);
+    expect(lines[lines.length - 2]!.endsWith(',,strength,,,,,,,')).toBe(true);
   });
 
   it('writes the workout name when there is one', async () => {
@@ -226,12 +280,101 @@ describe('buildSetsCsv', () => {
   it('shows the original time in logged_at for an edited set', async () => {
     const lines = await csvOf([detail('w1', '2026-01-01')]);
     const cols = lines[2]!.split(',');
-    expect(cols[cols.length - 10]).toBe('2026-01-01T14:30:00.000Z'); // completed_at (edited)
-    expect(cols[cols.length - 9]).toBe('2026-01-01T14:10:00.000Z'); // logged_at (original)
+    expect(cols[cols.length - 18]).toBe('2026-01-01T14:30:00.000Z'); // completed_at (edited)
+    expect(cols[cols.length - 17]).toBe('2026-01-01T14:10:00.000Z'); // logged_at (original)
   });
 
   it('skips workouts that are not finished', async () => {
     const lines = await csvOf([detail('w1', '2026-01-01', { status: 'in_progress' })]);
+    expect(lines).toEqual([HEADER]);
+  });
+});
+
+describe('buildSetsCsv with cardio', () => {
+  const columns = HEADER.split(',');
+  const asRecord = (line: string): Record<string, string> => {
+    const cells = line.split(',');
+    expect(cells).toHaveLength(columns.length);
+    return Object.fromEntries(columns.map((c, i) => [c, cells[i]!]));
+  };
+  /** The strength exercise's name has a line break and commas, which would upset the splitting. */
+  const plainNames = (d: WorkoutDetail): WorkoutDetail => {
+    d.exercises[0]!.exercise = { ...d.exercises[0]!.exercise, name: 'Press' };
+    return d;
+  };
+
+  it('writes one row per piece, in piece order, after the strength rows', async () => {
+    const first = piece(0, {
+      seconds: 1200,
+      distance: 1.25,
+      speed: 3.5,
+      incline: -2,
+      level: 4,
+      effort: 0,
+    });
+    const second = piece(1, { seconds: 300, speed: 4 });
+    const lines = await csvOf([plainNames(withCardio([second, first]))]);
+    expect(lines).toHaveLength(5);
+    expect(lines.slice(1, 3).map((l) => asRecord(l).set_id)).toEqual(['w1-s0', 'w1-s1']);
+    expect(asRecord(lines[3]!)).toEqual({
+      date: '2026-01-01',
+      workout_start: '2026-01-01T14:00:00.000Z',
+      time_zone: 'America/New_York',
+      workout_name: '',
+      exercise: 'Walk (Treadmill)',
+      equipment: 'machine',
+      primary_muscle: 'quads',
+      exercise_order: '1',
+      set_order: '0',
+      set_kind: '',
+      weight: '',
+      weight_unit: '',
+      weight_means: '',
+      sides: '',
+      reps: '',
+      rir: '',
+      completed_at: '2026-01-01T14:50:00.000Z',
+      logged_at: '2026-01-01T14:40:00.000Z',
+      workout_id: 'w1',
+      exercise_id: 'ex2',
+      set_id: 'w1-p0',
+      workout_paused_seconds: '0',
+      workout_end: '2026-01-01T15:00:00.000Z',
+      session_effort: '',
+      session_effort_at: '',
+      exercise_note: '',
+      exercise_type: 'cardio',
+      piece_seconds: '1200',
+      distance: '1.25',
+      distance_unit: 'mi',
+      speed: '3.5',
+      incline: '-2',
+      level: '4',
+      piece_effort: '0',
+    });
+    expect(asRecord(lines[4]!)).toMatchObject({ set_order: '1', set_id: 'w1-p1', speed: '4' });
+  });
+
+  it('leaves what a piece did not record empty, but keeps the distance unit', async () => {
+    const lines = await csvOf([plainNames(withCardio([piece(0)]))]);
+    expect(asRecord(lines[3]!)).toMatchObject({
+      piece_seconds: '600',
+      distance: '',
+      distance_unit: 'mi',
+      speed: '',
+      incline: '',
+      level: '',
+      piece_effort: '',
+    });
+  });
+
+  it('quotes the exercise note on a cardio row', async () => {
+    const lines = await csvOf([plainNames(withCardio([piece(0)], { notes: 'Fan on, low' }))]);
+    expect(lines[3]).toContain(',"Fan on, low",cardio,600,,mi,,,,');
+  });
+
+  it('leaves out the pieces of a workout that is not finished', async () => {
+    const lines = await csvOf([withCardio([piece(0)], { status: 'in_progress' })]);
     expect(lines).toEqual([HEADER]);
   });
 });

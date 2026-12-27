@@ -27,6 +27,14 @@ export const SETS_CSV_HEADER = [
   'session_effort',
   'session_effort_at',
   'exercise_note',
+  'exercise_type',
+  'piece_seconds',
+  'distance',
+  'distance_unit',
+  'speed',
+  'incline',
+  'level',
+  'piece_effort',
 ] as const;
 
 /** Total paused time of a workout in whole seconds; 0 when never paused. */
@@ -53,7 +61,7 @@ export function csvLine(fields: ReadonlyArray<string | number | null | undefined
   return fields.map(csvField).join(',');
 }
 
-/** One row per set of every finished workout, oldest first. UTF-8, no byte order mark, \r\n line ends. */
+/** One row per set and per cardio piece of every finished workout, oldest first. UTF-8, no byte order mark, \r\n line ends. */
 export async function buildSetsCsv(args: {
   history: HistoryQuery;
   from?: LocalDate;
@@ -67,17 +75,29 @@ export async function buildSetsCsv(args: {
     if (!detail || detail.workout.status !== 'finished') continue;
     const { workout } = detail;
     for (const { workoutExercise, exercise, sets } of detail.exercises) {
+      // The columns a set row and a cardio row share, in the three places they sit.
+      const before = [
+        workout.localDate,
+        workout.startedAt,
+        workout.timeZone,
+        workout.name ?? '',
+        exercise.name,
+        exercise.equipment,
+        exercise.primaryMuscle,
+        workoutExercise.order,
+      ];
+      const ids = [workout.id, exercise.id];
+      const after = [
+        pausedSeconds(workout),
+        workout.finishedAt,
+        workout.sessionEffort,
+        workout.sessionEffortAt,
+        workoutExercise.notes ?? '',
+      ];
       for (const set of sets) {
         lines.push(
           csvLine([
-            workout.localDate,
-            workout.startedAt,
-            workout.timeZone,
-            workout.name ?? '',
-            exercise.name,
-            exercise.equipment,
-            exercise.primaryMuscle,
-            workoutExercise.order,
+            ...before,
             set.order,
             set.kind,
             set.weight,
@@ -88,14 +108,34 @@ export async function buildSetsCsv(args: {
             set.rir,
             set.completedAt,
             set.createdAt,
-            workout.id,
-            exercise.id,
+            ...ids,
             set.id,
-            pausedSeconds(workout),
-            workout.finishedAt,
-            workout.sessionEffort,
-            workout.sessionEffortAt,
-            workoutExercise.notes ?? '',
+            ...after,
+            'strength',
+            ...['', '', '', '', '', '', ''], // the cardio columns
+          ]),
+        );
+      }
+      const pieces = [...(workoutExercise.pieces ?? [])].sort((a, b) => a.order - b.order);
+      for (const piece of pieces) {
+        lines.push(
+          csvLine([
+            ...before,
+            piece.order,
+            ...['', '', '', '', '', '', ''], // set_kind to rir
+            piece.completedAt,
+            piece.createdAt,
+            ...ids,
+            piece.id,
+            ...after,
+            'cardio',
+            piece.seconds,
+            piece.distance,
+            piece.distanceUnit,
+            piece.speed,
+            piece.incline,
+            piece.level,
+            piece.effort,
           ]),
         );
       }
