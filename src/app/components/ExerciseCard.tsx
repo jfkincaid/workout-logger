@@ -8,6 +8,7 @@ import { useQuery } from '../hooks/useQuery';
 import { ExerciseCardMenu } from './ExerciseCardMenu';
 import { ExerciseNoteSheet } from './ExerciseNoteSheet';
 import { ExercisePicker } from './ExercisePicker';
+import { PieceEditSheet } from './PieceEditSheet';
 import { PieceEntryRow } from './PieceEntryRow';
 import { PieceList, totalsText } from './PieceList';
 import { cardioPrefill, nextPrefill } from './prefill';
@@ -168,6 +169,7 @@ export function ExerciseCard({
   // The `item` prop is a snapshot, so keep the rest choice here once it is changed.
   const [rest, setRest] = useState<number | undefined>(item.restSeconds);
   const [editing, setEditing] = useState<WorkoutSet | null>(null);
+  const [editingPiece, setEditingPiece] = useState<CardioPiece | null>(null);
   const [note, setNote] = useState(item.notes ?? '');
   const [noteOpen, setNoteOpen] = useState(false);
 
@@ -217,7 +219,7 @@ export function ExerciseCard({
       ) : null}
       {cardio ? (
         <>
-          <PieceList pieces={pieces} />
+          <PieceList pieces={pieces} onSelect={setEditingPiece} />
           {data && (pieces.length === 0 || adding) ? (
             <PieceEntryRow
               // A new last piece means new prefill numbers, so start the row afresh.
@@ -358,6 +360,23 @@ export function ExerciseCard({
                 afterWorkoutExerciseId: item.id,
               }),
             );
+        }}
+      />
+      <PieceEditSheet
+        piece={editingPiece}
+        settings={exercise?.cardioSettings ?? []}
+        onClose={() => setEditingPiece(null)}
+        onSave={(changes) => {
+          const target = editingPiece;
+          setEditingPiece(null);
+          if (target && Object.keys(changes).length > 0) {
+            run(() => core.workouts.editPiece(item.id, target.id, changes));
+          }
+        }}
+        onDelete={() => {
+          const target = editingPiece;
+          setEditingPiece(null);
+          if (target) run(() => core.workouts.deletePiece(item.id, target.id));
         }}
       />
       <SetEditSheet

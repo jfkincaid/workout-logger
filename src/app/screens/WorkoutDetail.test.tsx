@@ -239,6 +239,72 @@ describe('workout detail screen', () => {
     expect(screen.getByText('60 × 8 each side')).toBeTruthy();
   });
 
+  describe('cardio', () => {
+    /** The finished workout of `setup`, with a bike and two intervals added to it. */
+    async function withBike(): Promise<{ core: Core; bikeRow: string }> {
+      const { core, workoutId } = await setup();
+      await core.repository.putExercise({
+        ...exercise,
+        id: 'bike',
+        name: 'Bike (Stationary)',
+        equipment: 'machine',
+        primaryMuscle: 'full_body',
+        type: 'cardio',
+        cardioSettings: ['level'],
+      });
+      const we = await core.workouts.addExercise(workoutId, 'bike');
+      for (const seconds of [60, 120]) {
+        await core.workouts.logPiece(we.id, {
+          seconds,
+          distance: null,
+          speed: null,
+          incline: null,
+          level: null,
+          effort: 3,
+        });
+      }
+      return { core, bikeRow: we.id };
+    }
+
+    const bike = (): HTMLElement => screen.getByRole('region', { name: 'Bike (Stationary)' });
+
+    it('shows the pieces and total and no set rows, and leaves strength as it was', async () => {
+      const { core } = await withBike();
+      mount(core);
+      await screen.findByText('Total 3:00');
+      expect(within(bike()).getByText('1:00 · effort 3')).toBeTruthy();
+      expect(within(bike()).queryByRole('list', { name: 'Sets' })).toBeNull();
+      expect(within(bike()).queryByText('No sets logged')).toBeNull();
+      expect(within(bike()).queryByRole('button')).toBeNull();
+      const bench = screen.getByRole('region', { name: exercise.name });
+      expect(within(bench).getByText('185 × 8')).toBeTruthy();
+    });
+
+    it('edits a piece and adds an interval in edit mode', async () => {
+      const { core, bikeRow } = await withBike();
+      const editPiece = vi.spyOn(core.workouts, 'editPiece');
+      const logPiece = vi.spyOn(core.workouts, 'logPiece');
+      mount(core);
+      fireEvent.click(await screen.findByText('Edit'));
+      fireEvent.click(await screen.findByRole('button', { name: 'Interval 2, 2:00, effort 3' }));
+      const dialog = screen.getByRole('dialog');
+      fireEvent.input(within(dialog).getByLabelText('Min'), { target: { value: '3' } });
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
+      await screen.findByText('Total 4:00');
+      expect(editPiece).toHaveBeenCalledWith(bikeRow, expect.any(String), { seconds: 180 });
+
+      fireEvent.click(within(bike()).getByRole('button', { name: 'Add interval' }));
+      fireEvent.click(await within(bike()).findByRole('button', { name: 'Log' }));
+      await screen.findByRole('button', { name: /^Interval 3, / });
+      expect(logPiece).toHaveBeenCalledWith(bikeRow, expect.objectContaining({ effort: 3 }));
+
+      fireEvent.click(screen.getByText('Done'));
+      // The new interval started from the one before it: 1:00 + 3:00 + 3:00.
+      await screen.findByText('Total 7:00');
+      expect(within(bike()).getAllByText('3:00 · effort 3')).toHaveLength(2);
+    });
+  });
+
   it('says so when the workout does not exist', async () => {
     const { core } = await setup();
     window.location.hash = '#/workout/nope';

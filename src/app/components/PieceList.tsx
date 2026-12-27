@@ -39,16 +39,33 @@ export function totalsText(pieces: readonly CardioPiece[]): string {
   return `${time} · ${distanceText(distances.reduce((sum, d) => sum + d, 0))}`;
 }
 
+export interface PieceListProps {
+  pieces: readonly CardioPiece[];
+  /** Makes each row a button, called when it is tapped. Without it the rows are plain text. */
+  onSelect?: (piece: CardioPiece) => void;
+}
+
 /** The pieces logged so far, in order, with a total on top once there are two. */
-export function PieceList({ pieces }: { pieces: readonly CardioPiece[] }): JSX.Element | null {
+export function PieceList({ pieces, onSelect }: PieceListProps): JSX.Element | null {
   if (pieces.length === 0) return null;
   return (
     <div class="piece-list">
       {pieces.length > 1 ? <p class="piece-list__total">Total {totalsText(pieces)}</p> : null}
       <ol class="piece-list__items" aria-label="Logged time">
-        {pieces.map((p) => (
+        {pieces.map((p, i) => (
           <li key={p.id} class="piece-list__item">
-            {pieceText(p)}
+            {onSelect ? (
+              <button
+                type="button"
+                class="piece-list__btn"
+                aria-label={`Interval ${i + 1}, ${pieceText(p).split(' · ').join(', ')}`}
+                onClick={() => onSelect(p)}
+              >
+                {pieceText(p)}
+              </button>
+            ) : (
+              pieceText(p)
+            )}
           </li>
         ))}
       </ol>

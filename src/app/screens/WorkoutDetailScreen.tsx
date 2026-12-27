@@ -8,6 +8,7 @@ import { Slot } from '../../plugin-host/Slot';
 import { Button, EFFORT_WORDS, Stack, confirm, effortText, setText, showToast } from '../../ui';
 import { ExerciseCard } from '../components/ExerciseCard';
 import { ExercisePicker } from '../components/ExercisePicker';
+import { PieceList } from '../components/PieceList';
 import { SessionEffortSheet } from '../components/SessionEffortSheet';
 import { useCore } from '../coreContext';
 import { useQuery } from '../hooks/useQuery';
@@ -67,6 +68,9 @@ export function WorkoutDetailScreen(): JSX.Element {
         'set.logged',
         'set.edited',
         'set.deleted',
+        'piece.logged',
+        'piece.edited',
+        'piece.deleted',
         'exercise.changed',
         'data.restored',
       ],
@@ -275,7 +279,13 @@ export function WorkoutDetailScreen(): JSX.Element {
                 {workoutExercise.notes}
               </p>
             ) : null}
-            {sets.length === 0 ? (
+            {exercise.type === 'cardio' ? (
+              workoutExercise.pieces?.length ? (
+                <PieceList pieces={[...workoutExercise.pieces].sort((a, b) => a.order - b.order)} />
+              ) : (
+                <p class="card__last card__empty">No time logged</p>
+              )
+            ) : sets.length === 0 ? (
               <p class="card__last card__empty">No sets logged</p>
             ) : (
               <ol class="set-list" aria-label="Sets">
