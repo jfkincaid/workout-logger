@@ -6,6 +6,18 @@ export const RIR_MIN = 0;
 export const RIR_MAX = 10;
 export const NAME_MIN_LENGTH = 1;
 export const NAME_MAX_LENGTH = 80;
+export const PIECE_SECONDS_MIN = 1;
+export const PIECE_SECONDS_MAX = 86_400;
+export const DISTANCE_MIN = 0;
+export const DISTANCE_MAX = 1000;
+export const SPEED_MIN = 0;
+export const SPEED_MAX = 50;
+export const INCLINE_MIN = -10;
+export const INCLINE_MAX = 40;
+export const LEVEL_MIN = 0;
+export const LEVEL_MAX = 100;
+export const EFFORT_MIN = 0;
+export const EFFORT_MAX = 10;
 
 export function isValidWeight(weight: number): boolean {
   return Number.isFinite(weight) && weight >= WEIGHT_MIN && weight <= WEIGHT_MAX;
@@ -19,6 +31,33 @@ export function isValidReps(reps: number): boolean {
 export function isValidRir(rir: number | null): boolean {
   if (rir === null) return true;
   return Number.isInteger(rir) && rir >= RIR_MIN && rir <= RIR_MAX;
+}
+
+const isWithin = (value: number, min: number, max: number): boolean =>
+  Number.isFinite(value) && value >= min && value <= max;
+
+export function isValidPieceSeconds(seconds: number): boolean {
+  return Number.isInteger(seconds) && isWithin(seconds, PIECE_SECONDS_MIN, PIECE_SECONDS_MAX);
+}
+
+export function isValidDistance(distance: number): boolean {
+  return isWithin(distance, DISTANCE_MIN, DISTANCE_MAX);
+}
+
+export function isValidSpeed(speed: number): boolean {
+  return isWithin(speed, SPEED_MIN, SPEED_MAX);
+}
+
+export function isValidIncline(incline: number): boolean {
+  return isWithin(incline, INCLINE_MIN, INCLINE_MAX);
+}
+
+export function isValidLevel(level: number): boolean {
+  return isWithin(level, LEVEL_MIN, LEVEL_MAX);
+}
+
+export function isValidEffort(effort: number): boolean {
+  return Number.isInteger(effort) && isWithin(effort, EFFORT_MIN, EFFORT_MAX);
 }
 
 /** The trimmed name if it is 1 to 80 characters long, otherwise null. */

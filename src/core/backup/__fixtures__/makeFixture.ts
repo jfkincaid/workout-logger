@@ -5,7 +5,7 @@ const T0 = Date.parse('2026-03-02T17:00:00.000Z');
 const iso = (ms: number): string => new Date(ms).toISOString();
 
 /**
- * Made-up data only: 4 exercises (one archived, one custom set to each side and one side at a time), 2 routines, 10 finished workouts and one
+ * Made-up data only: 5 exercises (one archived, one custom set to each side and one side at a time, one cardio with two pieces in one workout), 2 routines, 10 finished workouts and one
  * in-progress workout, a kg set, every optional field (notes, restSeconds, a session effort rating) used once, plugin data.
  */
 export function makeFixture(): DataSnapshot {
@@ -29,6 +29,20 @@ export function makeFixture(): DataSnapshot {
     createdAt: iso(T0),
     updatedAt: iso(T0),
   }));
+
+  exercises.push({
+    id: 'ex-cardio',
+    name: 'Basement Treadmill',
+    equipment: 'machine',
+    primaryMuscle: 'full_body',
+    secondaryMuscles: [],
+    type: 'cardio',
+    cardioSettings: ['speed', 'incline'],
+    source: 'custom',
+    archived: false,
+    createdAt: iso(T0),
+    updatedAt: iso(T0),
+  });
 
   const routines: Routine[] = [
     {
@@ -112,6 +126,48 @@ export function makeFixture(): DataSnapshot {
       });
     }
   }
+
+  // Cardio after the lifting in one finished workout: a piece with every field, and one with only time.
+  const cardioStart = T0 + 6 * 86_400_000;
+  const cardioAt = (minutes: number): string => iso(cardioStart + minutes * 60_000);
+  const times = (minutes: number) => ({
+    completedAt: cardioAt(minutes),
+    createdAt: cardioAt(minutes),
+    updatedAt: cardioAt(minutes),
+  });
+  workoutExercises.push({
+    id: 'we-cardio',
+    workoutId: 'w-6',
+    exerciseId: 'ex-cardio',
+    order: 1,
+    routineItemId: null,
+    pieces: [
+      {
+        id: 'p-1',
+        order: 0,
+        seconds: 600,
+        distance: 0.5,
+        distanceUnit: 'mi',
+        speed: 3,
+        incline: 10,
+        level: 4,
+        effort: 6,
+        ...times(30),
+      },
+      {
+        id: 'p-2',
+        order: 1,
+        seconds: 90,
+        distance: null,
+        distanceUnit: 'mi',
+        speed: null,
+        incline: null,
+        level: null,
+        effort: null,
+        ...times(32),
+      },
+    ],
+  });
 
   // One workout still in progress (no finish time) with one logged set.
   const liveStart = T0 + 10 * 86_400_000;

@@ -25,6 +25,11 @@ export function migrateBackup_v3_to_v4(file: RawBackup): RawBackup {
   return { ...file, schemaVersion: 4 };
 }
 
+/** Version 5 adds optional cardio fields to exercises and workout exercises (task 42); absent means strength, no pieces. */
+export function migrateBackup_v4_to_v5(file: RawBackup): RawBackup {
+  return { ...file, schemaVersion: 5 };
+}
+
 /**
  * Key n holds `migrateBackup_v{n}_to_v{n+1}` (docs section 6.4).
  * When DATA_SCHEMA_VERSION goes up, add the step here with a frozen fixture and a test.
@@ -33,6 +38,7 @@ export const backupMigrations: Record<number, BackupMigration> = {
   1: migrateBackup_v1_to_v2,
   2: migrateBackup_v2_to_v3,
   3: migrateBackup_v3_to_v4,
+  4: migrateBackup_v4_to_v5,
 };
 
 /** Runs migrations one step at a time until the file reaches `target`. */

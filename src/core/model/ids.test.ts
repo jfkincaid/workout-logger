@@ -11,8 +11,8 @@ describe('newId', () => {
 });
 
 describe('schema', () => {
-  it('starts at version 4 with distinct table names', () => {
-    expect(DATA_SCHEMA_VERSION).toBe(4);
+  it('starts at version 5 with distinct table names', () => {
+    expect(DATA_SCHEMA_VERSION).toBe(5);
     const names = Object.values(TABLE_NAMES);
     expect(new Set(names).size).toBe(names.length);
   });
