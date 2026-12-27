@@ -1,4 +1,4 @@
-import type { HistoryQuery, LocalDate, Muscle, WorkoutDetail } from '../../plugin-api';
+import type { CardioPiece, HistoryQuery, LocalDate, Muscle, WorkoutDetail } from '../../plugin-api';
 
 /** Every muscle, in the order of the `Muscle` type (used for tie-breaks). */
 export const MUSCLES: readonly Muscle[] = [
@@ -35,6 +35,8 @@ export interface Totals {
   hardSets: number;
   hasRir: boolean; // some working set in scope has an RIR
   hardSetsByMuscle: [Muscle, number][]; // most first, ties in Muscle-type order, zeros left out
+  cardioSeconds: number; // sum of every cardio piece's time
+  cardioMiles: number; // pieces with a distance in miles, rounded to 0.1
 }
 
 export interface Week {
@@ -60,6 +62,26 @@ export function workoutSeconds(workout: {
   return Math.max(0, Math.round((end - Date.parse(workout.startedAt) - paused) / 1000));
 }
 
+/** Time and distance of cardio pieces; a piece with no distance adds no miles. */
+export function pieceTotals(pieces: readonly Readonly<CardioPiece>[]): {
+  seconds: number;
+  miles: number;
+} {
+  let seconds = 0;
+  let miles = 0;
+  for (const piece of pieces) {
+    seconds += piece.seconds;
+    if (piece.distance !== null && piece.distanceUnit === 'mi') miles += piece.distance;
+  }
+  return { seconds, miles: Math.round(miles * 10) / 10 };
+}
+
+/** 1800 s and 2.1 mi becomes '30 min · 2.1 mi'; no distance leaves the miles out. */
+export function cardioLabel(seconds: number, miles: number): string {
+  const time = seconds < 30 ? '<1 min' : `${Math.round(seconds / 60)} min`;
+  return miles > 0 ? `${time} · ${miles} mi` : time;
+}
+
 /** Sums finished workouts only; warm-ups never count. */
 export function totals(
   details: readonly WorkoutDetail[],
@@ -73,13 +95,15 @@ export function totals(
   let hardSets = 0;
   let hasRir = false;
   const byMuscle = new Map<Muscle, number>();
+  const pieces: Readonly<CardioPiece>[] = [];
 
   for (const { workout, exercises } of details) {
     if (workout.status !== 'finished' || workout.finishedAt === null) continue;
     workoutCount += 1;
     durationSeconds += workoutSeconds(workout);
     exerciseCount += exercises.length;
-    for (const { exercise, sets } of exercises) {
+    for (const { workoutExercise, exercise, sets } of exercises) {
+      pieces.push(...(workoutExercise.pieces ?? []));
       const loadFactor = exercise.weightMeans === 'each' ? 2 : 1;
       const repFactor = exercise.sides === 'unilateral' ? 2 : 1;
       for (const set of sets) {
@@ -103,6 +127,8 @@ export function totals(
     .filter(([, n]) => n > 0)
     .sort((a, b) => b[1] - a[1] || MUSCLES.indexOf(a[0]) - MUSCLES.indexOf(b[0]));
 
+  const cardio = pieceTotals(pieces);
+
   return {
     workoutCount,
     durationSeconds,
@@ -112,6 +138,8 @@ export function totals(
     hardSets,
     hasRir,
     hardSetsByMuscle,
+    cardioSeconds: cardio.seconds,
+    cardioMiles: cardio.miles,
   };
 }
 

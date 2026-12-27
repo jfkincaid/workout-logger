@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import type { PluginContext, WorkoutSummary } from '../../plugin-api';
 import { dayLabel, durationLabel, groupBy, monthKey, monthLabel } from './format';
+import { cardioLabel } from './summary';
 import { WeekCard } from './WeekCard';
 
 /** How far the row slides to show the Delete button (matches `.history__delete` in history.css). */
@@ -29,7 +30,7 @@ interface RowProps {
 }
 
 function WorkoutRow({ summary, ctx, swipeable, open, onOpen }: RowProps): JSX.Element {
-  const { workout, exerciseCount, workingSetCount, durationSeconds } = summary;
+  const { workout, exerciseCount, workingSetCount, cardioSeconds, durationSeconds } = summary;
   const [dragX, setDragX] = useState<number | null>(null);
   const gesture = useRef<{
     id: number;
@@ -120,7 +121,9 @@ function WorkoutRow({ summary, ctx, swipeable, open, onOpen }: RowProps): JSX.El
         {[
           durationLabel(durationSeconds),
           `${exerciseCount} ${exerciseCount === 1 ? 'exercise' : 'exercises'}`,
-          `${workingSetCount} ${workingSetCount === 1 ? 'set' : 'sets'}`,
+          workingSetCount === 0 && cardioSeconds > 0
+            ? `Cardio ${cardioLabel(cardioSeconds, 0)}`
+            : `${workingSetCount} ${workingSetCount === 1 ? 'set' : 'sets'}`,
         ]
           .filter(Boolean)
           .join(' · ')}

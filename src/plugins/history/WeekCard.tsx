@@ -4,6 +4,7 @@ import type { LocalDate, PluginContext, WorkoutDetail } from '../../plugin-api';
 import { dayLabel, durationLabel } from './format';
 import { Tiles } from './SummaryTiles';
 import {
+  cardioLabel,
   localDateOf,
   muscleLabel,
   previousWeek,
@@ -24,6 +25,8 @@ async function load(ctx: PluginContext, week: Week): Promise<WorkoutDetail[]> {
   const details = await Promise.all(list.map((s) => ctx.history.getWorkout(s.workout.id)));
   return details.filter((d): d is WorkoutDetail => d !== null);
 }
+
+const minutes = (seconds: number): string => (seconds > 0 ? cardioLabel(seconds, 0) : '0 min');
 
 const short = (d: LocalDate): string => dayLabel(d).replace(/^\w+, /, '');
 
@@ -70,6 +73,11 @@ export function WeekCard({
         </span>
       </div>
       <Tiles now={now} last={last} />
+      {now.cardioSeconds > 0 || last.cardioSeconds > 0 ? (
+        <p class="summary__sub summary__cardio">
+          Cardio: {minutes(now.cardioSeconds)} this week, {minutes(last.cardioSeconds)} last week
+        </p>
+      ) : null}
       <p class="summary__head">
         {now.workoutCount} {now.workoutCount === 1 ? 'workout' : 'workouts'} ·{' '}
         {durationLabel(now.durationSeconds) || '0 min'}

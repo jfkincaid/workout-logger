@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type { Exercise, HistoryQuery, Muscle, WorkoutDetail, WorkoutSet } from '../../plugin-api';
-import { muscleLabel, previousWeek, totals, volumeLabel, weekOf } from './summary';
+import type {
+  CardioPiece,
+  Exercise,
+  HistoryQuery,
+  Muscle,
+  WorkoutDetail,
+  WorkoutSet,
+} from '../../plugin-api';
+import { cardioLabel, muscleLabel, previousWeek, totals, volumeLabel, weekOf } from './summary';
 
 const convert: HistoryQuery['convertWeight'] = (v, from, to) =>
   from === to ? v : from === 'kg' ? v * 2.2 : v / 2.2;
@@ -168,6 +175,71 @@ describe('totals', () => {
     );
     expect(t.workoutCount).toBe(0);
     expect(t.hardSets).toBe(0);
+  });
+});
+
+function piece(seconds: number, distance: number | null): CardioPiece {
+  return {
+    id: `p${seconds}`,
+    order: 0,
+    seconds,
+    distance,
+    distanceUnit: 'mi',
+    speed: null,
+    incline: null,
+    level: null,
+    effort: null,
+    completedAt: '2026-12-01T12:00:00.000Z',
+    createdAt: '2026-12-01T12:00:00.000Z',
+    updatedAt: '2026-12-01T12:00:00.000Z',
+  };
+}
+
+function withCardio(d: WorkoutDetail, pieces: CardioPiece[]): WorkoutDetail {
+  const walk = ex('walk', 'full_body', { type: 'cardio' });
+  return {
+    workout: d.workout,
+    exercises: [
+      ...d.exercises,
+      {
+        workoutExercise: {
+          id: 'cardio',
+          workoutId: 'w',
+          exerciseId: walk.id,
+          order: d.exercises.length,
+          routineItemId: null,
+          pieces,
+        },
+        exercise: walk,
+        sets: [],
+      },
+    ],
+  };
+}
+
+describe('cardio', () => {
+  it('adds up time, and distance where a piece has one', () => {
+    const t = totals([withCardio(detail([]), [piece(600, 0.5), piece(1200, null)])], convert);
+    expect(t.cardioSeconds).toBe(1800);
+    expect(t.cardioMiles).toBe(0.5);
+  });
+
+  it('never changes hard sets, volume or working sets', () => {
+    const lifting = detail([[ex('a', 'chest'), [set('working', 100, 5, 1)]]]);
+    const before = totals([lifting], convert);
+    const after = totals([withCardio(lifting, [piece(600, 1)])], convert);
+    expect(after).toMatchObject({
+      hardSets: before.hardSets,
+      hardSetsByMuscle: before.hardSetsByMuscle,
+      volumeLb: before.volumeLb,
+      workingSetCount: before.workingSetCount,
+    });
+  });
+
+  it('writes time and distance', () => {
+    expect(cardioLabel(1800, 2.1)).toBe('30 min · 2.1 mi');
+    expect(cardioLabel(1800, 0)).toBe('30 min');
+    expect(cardioLabel(20, 0)).toBe('<1 min');
   });
 });
 

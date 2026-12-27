@@ -88,6 +88,9 @@
 .history__sets {
   margin-top: var(--space-1);
 }
+.history__total {
+  margin: var(--space-1) 0 0;
+}
 .history__back,
 .history__more {
   min-height: 44px;
@@ -142,6 +145,9 @@
   font-size: 24px;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+.summary__cardio {
+  margin: var(--space-2) 0 0;
 }
 .summary__muscles {
   margin: var(--space-2) 0 0;

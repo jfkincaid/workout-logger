@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import type {
+  CardioPiece,
   SlotProps,
   WorkoutDetail,
   CoreEventName,
@@ -36,13 +37,16 @@ function workout(id: string, localDate: string, name: string): Workout {
   };
 }
 
+const cardioOnly = new Set<string>(); // workout ids listed as cardio with no sets
+
 function summary(w: Workout): WorkoutSummary {
+  const cardio = cardioOnly.has(w.id);
   return {
     workout: w,
     exerciseCount: 3,
-    workingSetCount: 9,
-    warmupSetCount: 1,
-    cardioSeconds: 0,
+    workingSetCount: cardio ? 0 : 9,
+    warmupSetCount: cardio ? 0 : 1,
+    cardioSeconds: cardio ? 1200 : 0,
     durationSeconds: 3120,
   };
 }
@@ -208,6 +212,16 @@ describe('History plugin', () => {
     expect(screen.getAllByText('52 min · 3 exercises · 9 sets')).toHaveLength(3);
     const link = screen.getByText('Pull Day').closest('a');
     expect(link?.getAttribute('href')).toBe('#/workout/w2');
+  });
+
+  it('shows cardio time in place of 0 sets for a cardio-only workout', async () => {
+    const { emit, setWorkouts } = setup(base);
+    await screen.findByText('Push Day');
+    setWorkouts([workout('c1', '2026-12-04', 'Walk Day')]);
+    cardioOnly.add('c1');
+    await emit('piece.logged');
+    await screen.findByText('52 min · 3 exercises · Cardio 20 min');
+    cardioOnly.clear();
   });
 
   it('refreshes when a workout finishes, is edited or deleted, or data is restored', async () => {
@@ -445,6 +459,96 @@ function summaryCtx(initial: WorkoutDetail[], weekStartsOn: 0 | 1 = 0) {
   return { ctx, emit, set: (d: WorkoutDetail[]) => (details = d) };
 }
 
+function piece(id: string, seconds: number, distance: number | null): CardioPiece {
+  return {
+    id,
+    order: 0,
+    seconds,
+    distance,
+    distanceUnit: 'mi',
+    speed: null,
+    incline: null,
+    level: null,
+    effort: null,
+    completedAt: '2026-12-01T12:00:00.000Z',
+    createdAt: '2026-12-01T12:00:00.000Z',
+    updatedAt: '2026-12-01T12:00:00.000Z',
+  };
+}
+
+const walk: Exercise = { ...exercise('walk', 'Walk (Treadmill)'), type: 'cardio' };
+
+function addCardio(d: WorkoutDetail, pieces: CardioPiece[]): WorkoutDetail {
+  return {
+    workout: d.workout,
+    exercises: [
+      ...d.exercises,
+      {
+        workoutExercise: {
+          id: `${d.workout.id}-cardio`,
+          workoutId: d.workout.id,
+          exerciseId: walk.id,
+          order: d.exercises.length,
+          routineItemId: null,
+          pieces,
+        },
+        exercise: walk,
+        sets: [],
+      },
+    ],
+  };
+}
+
+describe('cardio exercise history', () => {
+  afterEach(cleanup);
+
+  it('lists sessions with totals and interval counts, and reloads after a piece event', async () => {
+    const one = workout('c1', '2026-12-01', 'Steady');
+    const many = workout('c2', '2026-12-03', 'Intervals');
+    let rows = [
+      ...Array.from({ length: 6 }, (_, i) => ({
+        piece: piece(`m${i}`, 120, 0.2),
+        workoutExerciseId: 'we2',
+        workout: many,
+      })),
+      { piece: piece('o', 1920, null), workoutExerciseId: 'we1', workout: one },
+    ];
+    const handlers = new Map<string, () => void>();
+    const ctx = {
+      pluginId: 'history',
+      history: {
+        getExercise: async () => walk,
+        piecesForExercise: async () => rows,
+      },
+      events: {
+        on: (name: string, fn: () => void) => {
+          handlers.set(name, fn);
+          return () => handlers.delete(name);
+        },
+      },
+      ui: { linkTo: (t: { workoutId: string }) => `#/workout/${t.workoutId}` },
+    } as unknown as PluginContext;
+    render(<ExerciseHistoryScreen params={{ exerciseId: 'walk' }} ctx={ctx} />);
+    await screen.findByText('12 min · 1.2 mi · 6 intervals');
+    const sessions = [...document.querySelectorAll('.history__session')].map((e) => e.textContent);
+    expect(sessions).toEqual([
+      'Thu, Dec 3, 202612 min · 1.2 mi · 6 intervals',
+      'Tue, Dec 1, 202632 min',
+    ]);
+    expect(screen.getByText('Thu, Dec 3, 2026').getAttribute('href')).toBe('#/workout/c2');
+
+    for (const [name, seconds] of [
+      ['piece.logged', 600],
+      ['piece.edited', 900],
+      ['piece.deleted', 1200],
+    ] as const) {
+      rows = [{ piece: piece('o', seconds, null), workoutExerciseId: 'we1', workout: one }];
+      await act(async () => handlers.get(name)?.());
+      await screen.findByText(`${seconds / 60} min`);
+    }
+  });
+});
+
 describe('Week card', () => {
   afterEach(cleanup);
   const card = (): HTMLElement => screen.getByLabelText('Week summary');
@@ -497,6 +601,23 @@ describe('Week card', () => {
     await screen.findByLabelText('Week summary');
     expect(card().textContent).toContain('0 lb');
     expect(card().textContent).toContain('last week 3,000 lb');
+  });
+
+  it('adds a cardio line only when either week has cardio', async () => {
+    const s = summaryCtx([thisWeek, lastWeek]);
+    render(<HistoryScreen params={{}} ctx={s.ctx} />);
+    await screen.findByLabelText('Week summary');
+    expect(card().textContent).not.toContain('Cardio');
+    s.set([addCardio(thisWeek, [piece('p1', 5700, 3)]), lastWeek]);
+    await s.emit('piece.logged');
+    await waitFor(() =>
+      expect(card().textContent).toContain('Cardio: 95 min this week, 0 min last week'),
+    );
+    s.set([thisWeek, addCardio(lastWeek, [piece('p2', 3600, null)])]);
+    await s.emit('piece.edited');
+    await waitFor(() =>
+      expect(card().textContent).toContain('Cardio: 0 min this week, 60 min last week'),
+    );
   });
 
   it('ignores in-progress workouts and hides when neither week has a finished one', async () => {
@@ -586,6 +707,27 @@ describe('Session card', () => {
     expect(text).toContain('Total volume');
     expect(text).toContain('3,800 lb');
     expect(text).toContain('Quads 2 · Chest 1');
+  });
+
+  it('adds the cardio part to the head line', async () => {
+    const d = addCardio(detailOf('x', '2026-12-01', [{ muscle: 'chest', sets: [[100, 10, 1]] }]), [
+      piece('p1', 1200, 1.1),
+    ]);
+    const { ctx } = summaryCtx([d]);
+    render(<SessionCard ctx={ctx} workoutId="x" />);
+    const card = await screen.findByLabelText('Session summary');
+    expect(card.textContent).toContain('2 exercises · 1 working set · Cardio 20 min · 1.1 mi');
+  });
+
+  it('leaves out 0 working sets for a cardio-only workout', async () => {
+    const d = addCardio(detailOf('x', '2026-12-01', []), [piece('p1', 1200, null)]);
+    const { ctx } = summaryCtx([d]);
+    render(<SessionCard ctx={ctx} workoutId="x" />);
+    const card = await screen.findByLabelText('Session summary');
+    expect(card.textContent).toContain('1 exercise · Cardio 20 min');
+    expect(card.textContent).not.toContain('working set');
+    expect(card.textContent).not.toContain('Hard sets');
+    expect(card.textContent).not.toContain('Total volume');
   });
 
   it('shows nothing for an in-progress workout', async () => {
