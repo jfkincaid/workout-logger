@@ -85,6 +85,7 @@ export function ExercisePicker({ open, onClose, onPick }: ExercisePickerProps): 
   const [search, setSearch] = useState('');
   const [equipment, setEquipment] = useState<Equipment | null>(null);
   const [muscle, setMuscle] = useState<Muscle | null>(null);
+  const [cardioOnly, setCardioOnly] = useState(false);
 
   const { data, error } = useQuery<PickerData>(
     async () => {
@@ -111,13 +112,15 @@ export function ExercisePicker({ open, onClose, onPick }: ExercisePickerProps): 
     (e) =>
       matchesSearch(e.name, search) &&
       (equipment === null || e.equipment === equipment) &&
-      (muscle === null || e.primaryMuscle === muscle),
+      (muscle === null || e.primaryMuscle === muscle) &&
+      (!cardioOnly || e.type === 'cardio'),
   );
 
   const close = (): void => {
     setSearch('');
     setEquipment(null);
     setMuscle(null);
+    setCardioOnly(false);
     onClose();
   };
 
@@ -141,12 +144,23 @@ export function ExercisePicker({ open, onClose, onPick }: ExercisePickerProps): 
         ))}
       </div>
       <div role="group" aria-label="Muscle">
+        <Chip
+          label="Cardio"
+          selected={cardioOnly}
+          onClick={() => {
+            setCardioOnly(!cardioOnly);
+            setMuscle(null);
+          }}
+        />
         {MUSCLES.map((value) => (
           <Chip
             key={value}
             label={label(value)}
             selected={muscle === value}
-            onClick={() => setMuscle(muscle === value ? null : value)}
+            onClick={() => {
+              setMuscle(muscle === value ? null : value);
+              setCardioOnly(false);
+            }}
           />
         ))}
       </div>

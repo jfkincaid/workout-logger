@@ -1,6 +1,14 @@
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import type { Equipment, Exercise, Muscle, Sides, WeightMeans } from '../../core/model/types';
+import type {
+  CardioSetting,
+  Equipment,
+  Exercise,
+  ExerciseType,
+  Muscle,
+  Sides,
+  WeightMeans,
+} from '../../core/model/types';
 import { normalizeName } from '../../core/model/validation';
 import { useExtensionList, usePluginHost } from '../../plugin-host/extensionPoints';
 import { Button, Chip, Stack, confirm, showToast } from '../../ui';
@@ -23,8 +31,20 @@ interface Draft {
   secondaryMuscles: Muscle[];
   weightMeans: WeightMeans;
   sides: Sides;
+  type: ExerciseType;
+  cardioSettings: CardioSetting[];
   notes: string;
 }
+
+const CARDIO_SETTINGS: { value: CardioSetting; label: string }[] = [
+  { value: 'speed', label: 'Speed (mph)' },
+  { value: 'incline', label: 'Incline (%)' },
+  { value: 'level', label: 'Level' },
+];
+
+/** "speed", "speed and incline", "speed, incline and level". */
+const sentenceList = (words: string[]): string =>
+  words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
 
 const NEW_DRAFT: Draft = {
   name: '',
@@ -33,6 +53,8 @@ const NEW_DRAFT: Draft = {
   secondaryMuscles: [],
   weightMeans: 'total',
   sides: 'bilateral',
+  type: 'strength',
+  cardioSettings: [],
   notes: '',
 };
 
@@ -43,6 +65,8 @@ const toDraft = (e: Exercise): Draft => ({
   secondaryMuscles: [...e.secondaryMuscles],
   weightMeans: e.weightMeans ?? 'total',
   sides: e.sides ?? 'bilateral',
+  type: e.type ?? 'strength',
+  cardioSettings: [...(e.cardioSettings ?? [])],
   notes: e.notes ?? '',
 });
 
@@ -70,7 +94,7 @@ const BACK = (
 function Segmented<T extends string>(props: {
   legend: string;
   value: T;
-  options: { value: T; label: string; help: string }[];
+  options: { value: T; label: string; help?: string }[];
   onChange: (value: T) => void;
 }): JSX.Element {
   return (
@@ -86,7 +110,9 @@ function Segmented<T extends string>(props: {
           />
         ))}
       </div>
-      <small>{props.options.find((o) => o.value === props.value)?.help}</small>
+      {props.options.some((o) => o.help) && (
+        <small>{props.options.find((o) => o.value === props.value)?.help}</small>
+      )}
     </fieldset>
   );
 }
@@ -184,6 +210,10 @@ export function ExerciseEditScreen(): JSX.Element {
         {BACK}
         <h2>{exercise.name}</h2>
         {exercise.archived && <p>Archived</p>}
+        {exercise.type === 'cardio' && <p>Cardio</p>}
+        {exercise.cardioSettings && exercise.cardioSettings.length > 0 && (
+          <p>Logs {sentenceList(exercise.cardioSettings)}</p>
+        )}
         <p>Equipment: {label(exercise.equipment)}</p>
         <p>Primary muscle: {label(exercise.primaryMuscle)}</p>
         {exercise.secondaryMuscles.length > 0 && (
@@ -215,14 +245,26 @@ export function ExerciseEditScreen(): JSX.Element {
         : [...draft.secondaryMuscles, m],
     );
 
+  const isCardio = draft.type === 'cardio';
+  // Keeps the list in the order the boxes are shown, however they were ticked.
+  const toggleSetting = (setting: CardioSetting): void =>
+    set(
+      'cardioSettings',
+      CARDIO_SETTINGS.map((s) => s.value).filter(
+        (v) => draft.cardioSettings.includes(v) !== (v === setting),
+      ),
+    );
+
   const save = async (): Promise<void> => {
     const input = {
       name: draft.name,
       equipment: draft.equipment,
       primaryMuscle: draft.primaryMuscle,
       secondaryMuscles: draft.secondaryMuscles.filter((m) => m !== draft.primaryMuscle),
-      weightMeans: draft.weightMeans,
-      sides: draft.sides,
+      type: draft.type,
+      ...(isCardio
+        ? { cardioSettings: draft.cardioSettings }
+        : { weightMeans: draft.weightMeans, sides: draft.sides }),
       notes: draft.notes,
     };
     const saved = await run(() =>
@@ -247,6 +289,19 @@ export function ExerciseEditScreen(): JSX.Element {
         }}
       >
         <Stack>
+          {exercise ? (
+            <p>Type: {isCardio ? 'Cardio' : 'Strength'}</p>
+          ) : (
+            <Segmented<ExerciseType>
+              legend="Type"
+              value={draft.type}
+              options={[
+                { value: 'strength', label: 'Strength' },
+                { value: 'cardio', label: 'Cardio' },
+              ]}
+              onChange={(v) => set('type', v)}
+            />
+          )}
           <label>
             Name
             <input
@@ -296,40 +351,63 @@ export function ExerciseEditScreen(): JSX.Element {
               ))}
             </div>
           </fieldset>
-          <Segmented<WeightMeans>
-            legend="Weight is"
-            value={draft.weightMeans}
-            options={[
-              {
-                value: 'total',
-                label: 'Total',
-                help: 'Total: the weight you enter is everything you lift, such as the bar plus all plates.',
-              },
-              {
-                value: 'each',
-                label: 'Each side',
-                help: 'Each side: one dumbbell, one cable stack or one side of a plate-loaded machine.',
-              },
-            ]}
-            onChange={(v) => set('weightMeans', v)}
-          />
-          <Segmented<Sides>
-            legend="How you do it"
-            value={draft.sides}
-            options={[
-              {
-                value: 'bilateral',
-                label: 'Both sides together',
-                help: 'Both sides together: both arms or legs work at once, so each rep counts once.',
-              },
-              {
-                value: 'unilateral',
-                label: 'One side at a time',
-                help: 'Reps count per side.',
-              },
-            ]}
-            onChange={(v) => set('sides', v)}
-          />
+          {isCardio ? (
+            <fieldset>
+              <legend>Settings to log</legend>
+              <Stack>
+                {CARDIO_SETTINGS.map((s) => (
+                  <label key={s.value}>
+                    <input
+                      type="checkbox"
+                      checked={draft.cardioSettings.includes(s.value)}
+                      onChange={() => toggleSetting(s.value)}
+                    />{' '}
+                    {s.label}
+                  </label>
+                ))}
+                <small class="muted">
+                  Pick the ones your machine shows. You can leave them all off.
+                </small>
+              </Stack>
+            </fieldset>
+          ) : (
+            <>
+              <Segmented<WeightMeans>
+                legend="Weight is"
+                value={draft.weightMeans}
+                options={[
+                  {
+                    value: 'total',
+                    label: 'Total',
+                    help: 'Total: the weight you enter is everything you lift, such as the bar plus all plates.',
+                  },
+                  {
+                    value: 'each',
+                    label: 'Each side',
+                    help: 'Each side: one dumbbell, one cable stack or one side of a plate-loaded machine.',
+                  },
+                ]}
+                onChange={(v) => set('weightMeans', v)}
+              />
+              <Segmented<Sides>
+                legend="How you do it"
+                value={draft.sides}
+                options={[
+                  {
+                    value: 'bilateral',
+                    label: 'Both sides together',
+                    help: 'Both sides together: both arms or legs work at once, so each rep counts once.',
+                  },
+                  {
+                    value: 'unilateral',
+                    label: 'One side at a time',
+                    help: 'Reps count per side.',
+                  },
+                ]}
+                onChange={(v) => set('sides', v)}
+              />
+            </>
+          )}
           {data.hasSets && <small>This changes how this exercise's past sets read.</small>}
           <label>
             Notes

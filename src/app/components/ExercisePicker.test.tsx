@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { createCore } from '../../core';
+import { builtinExercises, seedExercises } from '../../core/data/seed';
 import type { Exercise } from '../../core/model/types';
 import { createMemoryRepository } from '../../core/services/testRepo';
 import { CoreContext } from '../coreContext';
@@ -55,6 +56,36 @@ describe('ExercisePicker', () => {
     await waitFor(() => expect(screen.queryByText('Squat (Barbell)')).toBeNull());
     fireEvent.click(screen.getByText('Bench Press (Dumbbell)'));
     expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ id: 'b' }));
+  });
+});
+
+describe('ExercisePicker Cardio chip', () => {
+  afterEach(cleanup);
+
+  it('shows the eight built-in cardio exercises plus custom ones', async () => {
+    const { repo } = createMemoryRepository();
+    const clock = () => new Date('2026-12-01T10:00:00Z');
+    const core = createCore({ repository: repo as never, platform: {} as never, clock });
+    await seedExercises(repo, clock);
+    await core.exercises.createCustom({
+      name: 'Boxing (Bag)',
+      equipment: 'other',
+      primaryMuscle: 'full_body',
+      type: 'cardio',
+    });
+    render(
+      <CoreContext.Provider value={core}>
+        <ExercisePicker open onClose={() => undefined} onPick={() => undefined} />
+      </CoreContext.Provider>,
+    );
+    await screen.findByText('Boxing (Bag)');
+    fireEvent.click(screen.getByRole('button', { name: 'Cardio' }));
+    const builtins = builtinExercises.filter((e) => e.type === 'cardio').map((e) => e.name);
+    expect(builtins).toHaveLength(8);
+    await waitFor(() =>
+      expect(screen.getByRole('list', { name: 'Exercises' }).children).toHaveLength(9),
+    );
+    for (const name of [...builtins, 'Boxing (Bag)']) expect(screen.getByText(name)).toBeTruthy();
   });
 });
 

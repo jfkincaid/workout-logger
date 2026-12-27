@@ -7,6 +7,8 @@ import { RestTimePicker } from './RestTimePicker';
 export interface RoutineItemRowProps {
   item: RoutineItem;
   exerciseName: string;
+  /** Cardio has no sets or reps to aim for; anything stored is left alone. */
+  cardio: boolean;
   isFirst: boolean;
   isLast: boolean;
   onTargets: (targets: RoutineItemTargets) => void;
@@ -22,10 +24,11 @@ const toNumber = (text: string): number | null => {
   return Number.isNaN(n) ? null : n;
 };
 
-/** One exercise in a routine: its name, targets (sets, reps, rest) and move/remove buttons. */
+/** One exercise in a routine: its name, targets (rest; sets and reps for strength) and move/remove buttons. */
 export function RoutineItemRow({
   item,
   exerciseName,
+  cardio,
   isFirst,
   isLast,
   onTargets,
@@ -54,8 +57,8 @@ export function RoutineItemRow({
     <li class="routine-item">
       <strong class="routine-item__name">{exerciseName}</strong>
       <div class="routine-item__fields">
-        {field('Sets', item.targetSets, 'targetSets')}
-        {field('Reps', item.targetReps, 'targetReps')}
+        {!cardio && field('Sets', item.targetSets, 'targetSets')}
+        {!cardio && field('Reps', item.targetReps, 'targetReps')}
         <label class="routine-item__field">
           <span class="routine-item__label">Rest</span>
           <RestTimePicker

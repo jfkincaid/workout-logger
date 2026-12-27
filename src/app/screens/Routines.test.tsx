@@ -140,6 +140,26 @@ describe('Routines screens', () => {
     expect(down.disabled).toBe(true);
   });
 
+  it('hides Sets and Reps for a cardio item but not a strength one', async () => {
+    const { core, view } = await setup();
+    const walk = await core.exercises.createCustom({
+      name: 'Walk',
+      equipment: 'other',
+      primaryMuscle: 'full_body',
+      type: 'cardio',
+    });
+    const routine = await core.routines.create('Mixed');
+    await core.routines.addItem(routine.id, 'a');
+    await core.routines.addItem(routine.id, walk.id);
+    window.location.hash = `#/routines/${routine.id}`;
+    view(<RoutineEditScreen />);
+    await screen.findByLabelText('Sets for Bench Press (Barbell)');
+    expect(screen.getByLabelText('Reps for Bench Press (Barbell)')).toBeTruthy();
+    expect(screen.queryByLabelText('Sets for Walk')).toBeNull();
+    expect(screen.queryByLabelText('Reps for Walk')).toBeNull();
+    expect(screen.getByLabelText('Rest for Walk')).toBeTruthy();
+  });
+
   it('sets a routine item rest time from the picker and back to Default', async () => {
     const { core, view } = await setup();
     const routine = await core.routines.create('Push Day');

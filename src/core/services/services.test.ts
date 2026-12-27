@@ -250,6 +250,69 @@ describe('exerciseService', () => {
     );
   });
 
+  const boxing = {
+    name: 'Boxing',
+    equipment: 'other' as const,
+    primaryMuscle: 'full_body' as const,
+    type: 'cardio' as const,
+  };
+
+  it('stores a cardio exercise with its settings and without loading fields', async () => {
+    const ex = await s.exercises.createCustom({
+      ...boxing,
+      cardioSettings: ['level'],
+      weightMeans: 'each',
+      sides: 'unilateral',
+    });
+    expect(ex).toMatchObject({ type: 'cardio', cardioSettings: ['level'] });
+    expect(ex).not.toHaveProperty('weightMeans');
+    expect(ex).not.toHaveProperty('sides');
+    const edited = await s.exercises.editCustom(ex.id, { weightMeans: 'each' });
+    expect(edited).not.toHaveProperty('weightMeans');
+  });
+
+  it('does not store type or settings keys that have nothing to say', async () => {
+    const jog = await s.exercises.createCustom({ ...boxing, cardioSettings: [] });
+    expect(jog).not.toHaveProperty('cardioSettings');
+    const lift = await s.exercises.createCustom({ ...boxing, name: 'Lift', type: 'strength' });
+    expect(lift).not.toHaveProperty('type');
+  });
+
+  it('refuses cardio settings on a strength exercise', async () => {
+    await expect(
+      s.exercises.createCustom({ ...boxing, type: 'strength', cardioSettings: ['level'] }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    const lift = await seedExercise(s);
+    await expect(
+      s.exercises.editCustom(lift.id, { cardioSettings: ['speed'] }),
+    ).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it('refuses changing the type', async () => {
+    const ex = await s.exercises.createCustom(boxing);
+    await expect(s.exercises.editCustom(ex.id, { type: 'strength' })).rejects.toThrow(
+      "An exercise's type is set when it is made",
+    );
+    const lift = await seedExercise(s);
+    await expect(s.exercises.editCustom(lift.id, { type: 'cardio' })).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    expect((await s.exercises.editCustom(ex.id, { type: 'cardio' })).type).toBe('cardio');
+  });
+
+  it('changes and clears cardio settings, refusing duplicates', async () => {
+    const ex = await s.exercises.createCustom({ ...boxing, cardioSettings: ['level', 'speed'] });
+    expect(ex.cardioSettings).toEqual(['level', 'speed']);
+    await expect(
+      s.exercises.editCustom(ex.id, { cardioSettings: ['speed', 'speed'] }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    await expect(
+      s.exercises.createCustom({ ...boxing, name: 'Two', cardioSettings: ['level', 'level'] }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    const cleared = await s.exercises.editCustom(ex.id, { cardioSettings: [] });
+    expect(cleared).not.toHaveProperty('cardioSettings');
+  });
+
   it('still refuses to edit loading on a built-in', async () => {
     await s.repo.putExercise({
       id: 'b2',
