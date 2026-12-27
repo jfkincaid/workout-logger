@@ -51,7 +51,7 @@ Builders: change only your task's row, inside your pull request. On `main` a row
 | 39 | [Keep screen on during workouts](docs/tasks/39-keep-screen-on-during-workouts.md) | 9 | 11, 18 | done | #90 |
 | 40 | [Content Security Policy and privacy audit](docs/tasks/40-content-security-policy-and-privacy.md) | 9 | 25 | done | #91 |
 | 41 | [User guide and version 1.0.0](docs/tasks/41-user-guide-and-version-1.md) | 9 | all earlier tasks | done | #98 |
-| 42 | [Cardio data shape (schema version 5)](docs/tasks/42-cardio-data-shape.md) | 10 | 3d, 18e, 18f, 19a, 35b | done | |
+| 42 | [Cardio data shape (schema version 5)](docs/tasks/42-cardio-data-shape.md) | 10 | 3d, 18e, 18f, 19a, 35b | done | #126 |
 | 43 | [Cardio built-in exercises](docs/tasks/43-cardio-built-in-exercises.md) | 10 | 42 | todo | |
 | 44 | [Cardio pieces in the workout and history services](docs/tasks/44-cardio-pieces-in-the-workout-service.md) | 10 | 42, 43 | todo | |
 | 45 | [Cardio card on the Log screen](docs/tasks/45-cardio-card-on-the-log-screen.md) | 10 | 44 | todo | |
