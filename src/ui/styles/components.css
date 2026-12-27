@@ -315,6 +315,23 @@
 .piece-list__item + .piece-list__item {
   border-top: 1px solid var(--color-border);
 }
+/* A tappable row looks like the plain one, at a full tap height. */
+.piece-list__item:has(.piece-list__btn) {
+  padding: 0;
+}
+.piece-list__btn {
+  display: block;
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-1);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: inherit;
+  text-align: left;
+  cursor: pointer;
+}
 
 /* Settings */
 .setting-row {
