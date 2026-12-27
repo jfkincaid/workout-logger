@@ -1,19 +1,23 @@
 import type { WorkoutExercise, WorkoutSet } from '../model/types';
 
 /**
- * The workout's exercises in the order they were done: by the `createdAt` of each one's
- * earliest set, earliest first; ties keep planned order; exercises with no sets follow, in
- * planned order. `rows` must be in planned order (sorted by `order`).
+ * The workout's exercises in the order they were done: by the earliest `createdAt` among each
+ * one's sets and cardio pieces, earliest first; ties keep planned order; exercises with neither
+ * follow, in planned order. `rows` must be in planned order (sorted by `order`).
  */
 export function actualOrder(
   rows: readonly WorkoutExercise[],
   sets: readonly WorkoutSet[],
 ): WorkoutExercise[] {
   const first = new Map<string, number>();
-  for (const s of sets) {
-    const t = Date.parse(s.createdAt);
-    const seen = first.get(s.workoutExerciseId);
-    if (seen === undefined || t < seen) first.set(s.workoutExerciseId, t);
+  const note = (workoutExerciseId: string, createdAt: string): void => {
+    const t = Date.parse(createdAt);
+    const seen = first.get(workoutExerciseId);
+    if (seen === undefined || t < seen) first.set(workoutExerciseId, t);
+  };
+  for (const s of sets) note(s.workoutExerciseId, s.createdAt);
+  for (const row of rows) {
+    for (const piece of row.pieces ?? []) note(row.id, piece.createdAt);
   }
   return rows
     .map((row, planned) => ({ row, planned, at: first.get(row.id) }))

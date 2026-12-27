@@ -5,6 +5,7 @@ import { newId } from '../model/ids';
 import { clampPauses, isPaused } from '../model/pauses';
 import { currentTimeZone, localDateOf, nowIso, type Clock } from '../model/time';
 import type {
+  CardioPiece,
   Id,
   IsoDateTime,
   SetKind,
@@ -12,7 +13,18 @@ import type {
   WorkoutExercise,
   WorkoutSet,
 } from '../model/types';
-import { isValidReps, isValidRir, isValidWeight, normalizeName } from '../model/validation';
+import {
+  isValidDistance,
+  isValidEffort,
+  isValidIncline,
+  isValidLevel,
+  isValidPieceSeconds,
+  isValidReps,
+  isValidRir,
+  isValidSpeed,
+  isValidWeight,
+  normalizeName,
+} from '../model/validation';
 import {
   ActiveWorkoutExists,
   NotFoundError,
@@ -40,6 +52,17 @@ export interface SetEdit {
   completedAt?: IsoDateTime;
 }
 
+export interface PieceInput {
+  seconds: number;
+  distance: number | null;
+  speed: number | null;
+  incline: number | null;
+  level: number | null;
+  effort: number | null;
+}
+
+export type PieceEdit = Partial<PieceInput> & { completedAt?: IsoDateTime };
+
 export interface WorkoutService {
   /**
    * Refuses (`ActiveWorkoutExists`) if one is already in progress. With `routineId`, the routine's
@@ -55,7 +78,7 @@ export interface WorkoutService {
     opts?: { afterWorkoutExerciseId?: Id },
   ): Promise<WorkoutExercise>;
   removeExercise(workoutExerciseId: Id): Promise<void>;
-  /** Only while the exercise has no sets; otherwise throws `SwapNotAllowed`. */
+  /** Only while the exercise has no sets and no pieces; otherwise throws `SwapNotAllowed`. */
   swapExercise(workoutExerciseId: Id, newExerciseId: Id): Promise<WorkoutExercise>;
   moveExercise(workoutExerciseId: Id, direction: 'up' | 'down'): Promise<void>;
   /** `undefined` clears the override so the default applies again. */
@@ -67,6 +90,17 @@ export interface WorkoutService {
   editSet(workoutExerciseId: Id, setId: Id, changes: SetEdit): Promise<WorkoutSet>;
   /** The remaining sets are renumbered so `order` has no gaps. */
   deleteSet(workoutExerciseId: Id, setId: Id): Promise<void>;
+
+  /**
+   * Adds one timed piece to a cardio exercise (`ValidationError` on a strength one). Distance is
+   * in miles. Like `logSet`, it ends a pause.
+   */
+  logPiece(workoutExerciseId: Id, input: PieceInput): Promise<CardioPiece>;
+  editPiece(workoutExerciseId: Id, pieceId: Id, changes: PieceEdit): Promise<CardioPiece>;
+  /** The remaining pieces are renumbered; with none left, the `pieces` key is removed. */
+  deletePiece(workoutExerciseId: Id, pieceId: Id): Promise<void>;
+  /** Logs copies of the last `count` pieces (1 up to the number logged), in the same order. */
+  repeatPieces(workoutExerciseId: Id, count: number): Promise<CardioPiece[]>;
 
   /**
    * Starts a pause on a workout in progress (`WorkoutNotInProgress` if it is finished or already
@@ -87,7 +121,7 @@ export interface WorkoutService {
   /**
    * `finishedAt` defaults to now. It may not be before the workout started or after now
    * (`ValidationError`). The exercises are saved in the order they were done (by each one's
-   * first logged set); exercises with no sets follow in planned order.
+   * first logged set or piece); exercises with neither follow in planned order.
    */
   finishWorkout(workoutId: Id, opts?: { finishedAt?: IsoDateTime }): Promise<Workout>;
   discardWorkout(workoutId: Id): Promise<void>;
@@ -233,6 +267,74 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
     }
   };
 
+  /** Checks the fields that are given; `null` means "not recorded". */
+  const checkPieceValues = (v: Partial<PieceInput>): void => {
+    if (v.seconds !== undefined && !isValidPieceSeconds(v.seconds)) {
+      throw new ValidationError('seconds must be a whole number from 1 to 86400');
+    }
+    if (v.distance !== undefined && v.distance !== null && !isValidDistance(v.distance)) {
+      throw new ValidationError('distance must be 0 to 1000, or empty');
+    }
+    if (v.speed !== undefined && v.speed !== null && !isValidSpeed(v.speed)) {
+      throw new ValidationError('speed must be 0 to 50, or empty');
+    }
+    if (v.incline !== undefined && v.incline !== null && !isValidIncline(v.incline)) {
+      throw new ValidationError('incline must be -10 to 40, or empty');
+    }
+    if (v.level !== undefined && v.level !== null && !isValidLevel(v.level)) {
+      throw new ValidationError('level must be 0 to 100, or empty');
+    }
+    if (v.effort !== undefined && v.effort !== null && !isValidEffort(v.effort)) {
+      throw new ValidationError('effort must be a whole number from 0 to 10, or empty');
+    }
+  };
+
+  const isCardio = async (exerciseId: Id): Promise<boolean> =>
+    (await repo.getExercise(exerciseId))?.type === 'cardio';
+
+  const sortedPieces = (we: WorkoutExercise): CardioPiece[] =>
+    [...(we.pieces ?? [])].sort((a, b) => a.order - b.order);
+
+  /** Logging ends a pause, at the moment of logging. */
+  const endPause = async (workout: Workout, at: IsoDateTime, emit: Emit): Promise<void> => {
+    if (workout.status !== 'in_progress' || !isPaused(workout)) return;
+    const pauses = workout.pauses.map((p) => (p.endedAt === null ? { ...p, endedAt: at } : p));
+    await repo.putWorkout({ ...workout, pauses, updatedAt: at });
+    emit('workout.unpaused', { workoutId: workout.id, at });
+  };
+
+  /** Appends new pieces to a cardio exercise and announces each one. */
+  const addPieces = async (
+    we: WorkoutExercise,
+    workout: Workout,
+    inputs: readonly PieceInput[],
+    emit: Emit,
+  ): Promise<CardioPiece[]> => {
+    const existing = sortedPieces(we);
+    const at = nowIso(clock);
+    const added = inputs.map((input, i): CardioPiece => ({
+      id: newId(),
+      order: existing.length + i,
+      seconds: input.seconds,
+      distance: input.distance,
+      distanceUnit: 'mi',
+      speed: input.speed,
+      incline: input.incline,
+      level: input.level,
+      effort: input.effort,
+      completedAt: at,
+      createdAt: at,
+      updatedAt: at,
+    }));
+    await repo.putWorkoutExercise({ ...we, pieces: [...existing, ...added] });
+    await noteEdit(workout, emit);
+    for (const piece of added) {
+      emit('piece.logged', { workoutId: workout.id, workoutExerciseId: we.id, piece });
+    }
+    await endPause(workout, at, emit);
+    return added;
+  };
+
   const effectiveRest = async (we: WorkoutExercise, workout: Workout): Promise<number> => {
     if (we.restSeconds !== undefined) return we.restSeconds;
     if (we.routineItemId !== null && workout.routineId !== null) {
@@ -342,6 +444,9 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
       return commit(async (emit) => {
         const { we, workout } = await requireWorkoutExercise(workoutExerciseId);
         if ((await repo.listSets({ workoutExerciseId })).length > 0) throw new SwapNotAllowed();
+        if ((we.pieces?.length ?? 0) > 0) {
+          throw new SwapNotAllowed('Remove the logged time before swapping this exercise');
+        }
         if (!(await repo.getExercise(newExerciseId))) {
           throw new NotFoundError(`Exercise ${newExerciseId} not found`);
         }
@@ -406,6 +511,9 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
         checkSetValues(input);
         checkKind(input.kind);
         const { we, workout } = await requireWorkoutExercise(workoutExerciseId);
+        if (await isCardio(we.exerciseId)) {
+          throw new ValidationError('Cardio exercises log time, not sets');
+        }
         const existing = await repo.listSets({ workoutExerciseId });
         const at = nowIso(clock);
         const set: WorkoutSet = {
@@ -426,14 +534,7 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
         await repo.putSet(set);
         await noteEdit(workout, emit);
         emit('set.logged', { set, restSeconds: await effectiveRest(we, workout) });
-        if (workout.status === 'in_progress' && isPaused(workout)) {
-          // Logging a set ends the pause, at the moment the set was logged.
-          const pauses = workout.pauses.map((p) =>
-            p.endedAt === null ? { ...p, endedAt: at } : p,
-          );
-          await repo.putWorkout({ ...workout, pauses, updatedAt: at });
-          emit('workout.unpaused', { workoutId: workout.id, at });
-        }
+        await endPause(workout, at, emit);
         return set;
       });
     },
@@ -480,6 +581,71 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
         }
         await noteEdit(workout, emit);
         emit('set.deleted', { set: target });
+      });
+    },
+
+    logPiece(workoutExerciseId, input) {
+      return commit(async (emit) => {
+        checkPieceValues(input);
+        const { we, workout } = await requireWorkoutExercise(workoutExerciseId);
+        if (!(await isCardio(we.exerciseId))) {
+          throw new ValidationError('Only cardio exercises log time');
+        }
+        const [piece] = await addPieces(we, workout, [input], emit);
+        return piece!;
+      });
+    },
+
+    editPiece(workoutExerciseId, pieceId, changes) {
+      return commit(async (emit) => {
+        checkPieceValues(changes);
+        if (changes.completedAt !== undefined && Number.isNaN(Date.parse(changes.completedAt))) {
+          throw new ValidationError('completedAt must be a valid date and time');
+        }
+        const { we, workout } = await requireWorkoutExercise(workoutExerciseId);
+        const pieces = sortedPieces(we);
+        const index = pieces.findIndex((p) => p.id === pieceId);
+        const before = pieces[index];
+        if (!before) throw new NotFoundError(`Piece ${pieceId} not found`);
+        const after: CardioPiece = { ...before, updatedAt: nowIso(clock) };
+        if (changes.seconds !== undefined) after.seconds = changes.seconds;
+        if (changes.distance !== undefined) after.distance = changes.distance;
+        if (changes.speed !== undefined) after.speed = changes.speed;
+        if (changes.incline !== undefined) after.incline = changes.incline;
+        if (changes.level !== undefined) after.level = changes.level;
+        if (changes.effort !== undefined) after.effort = changes.effort;
+        if (changes.completedAt !== undefined) after.completedAt = changes.completedAt;
+        pieces[index] = after;
+        await repo.putWorkoutExercise({ ...we, pieces });
+        await noteEdit(workout, emit);
+        emit('piece.edited', { workoutId: workout.id, workoutExerciseId, before, after });
+        return after;
+      });
+    },
+
+    deletePiece(workoutExerciseId, pieceId) {
+      return commit(async (emit) => {
+        const { we, workout } = await requireWorkoutExercise(workoutExerciseId);
+        const pieces = sortedPieces(we);
+        const target = pieces.find((p) => p.id === pieceId);
+        if (!target) throw new NotFoundError(`Piece ${pieceId} not found`);
+        const rest = pieces.filter((p) => p.id !== pieceId).map((p, order) => ({ ...p, order }));
+        const next: WorkoutExercise = { ...we, pieces: rest };
+        if (rest.length === 0) delete next.pieces;
+        await repo.putWorkoutExercise(next);
+        await noteEdit(workout, emit);
+        emit('piece.deleted', { workoutId: workout.id, workoutExerciseId, piece: target });
+      });
+    },
+
+    repeatPieces(workoutExerciseId, count) {
+      return commit(async (emit) => {
+        const { we, workout } = await requireWorkoutExercise(workoutExerciseId);
+        const pieces = sortedPieces(we);
+        if (!Number.isInteger(count) || count < 1 || count > pieces.length) {
+          throw new ValidationError('count must be from 1 to the number of pieces logged');
+        }
+        return addPieces(we, workout, pieces.slice(-count), emit);
       });
     },
 

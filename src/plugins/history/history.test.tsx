@@ -42,6 +42,7 @@ function summary(w: Workout): WorkoutSummary {
     exerciseCount: 3,
     workingSetCount: 9,
     warmupSetCount: 1,
+    cardioSeconds: 0,
     durationSeconds: 3120,
   };
 }
