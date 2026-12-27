@@ -123,12 +123,13 @@ A Done button on exercise cards, an optional shorter rest after warm-up sets, sw
 
 ## Milestone 10: Cardio
 
-Exercises can be strength or cardio. A cardio exercise logs time, with optional distance, machine settings and a 0 to 10 effort, as one block or as intervals; built-in treadmill, outdoor, elliptical, bike, rower and stair climber exercises; custom cardio exercises; cardio in backups, the CSV and History. Strength numbers never include cardio. Design and research: `docs/data-model.md` section 4.6.
+Exercises can be strength or cardio. A cardio exercise logs time, with optional distance, machine settings and a 0 to 10 effort, as one block or as intervals; built-in treadmill, outdoor, elliptical, bike, rower, stair climber and boxing exercises; custom cardio exercises; cardio in backups, the CSV and History. Strength numbers never include cardio. Design and research: `docs/data-model.md` section 4.6.
 
 | Task | Title | Depends on |
 |---|---|---|
 | 42 | [Cardio data shape (schema version 5)](tasks/42-cardio-data-shape.md) | 3d, 18e, 18f, 19a, 35b |
 | 43 | [Cardio built-in exercises](tasks/43-cardio-built-in-exercises.md) | 42 |
+| 43a | [Boxing built-in exercises](tasks/43a-boxing-built-in-exercises.md) | 43, 47 |
 | 44 | [Cardio pieces in the workout and history services](tasks/44-cardio-pieces-in-the-workout-service.md) | 42, 43 |
 | 45 | [Cardio card on the Log screen](tasks/45-cardio-card-on-the-log-screen.md) | 44 |
 | 46 | [Edit and delete cardio pieces, and cardio on workout detail](tasks/46-edit-cardio-pieces-and-workout-detail.md) | 45 |

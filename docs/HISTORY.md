@@ -4,6 +4,18 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-27: Boxing built-ins (task 43a)
+
+**What happened:** Joel asked for a deep dive on how apps and the research track heavy bag work and sparring, for his son, who lifts and boxes. The planner found that rounds, minutes and the 0 to 10 session rating are the research-backed way, which the cardio plan already does; sensor punch counts are rough and head impacts need special mouthguards. Joel said "Write the plan" to adding boxing to the built-in list.
+
+**Decision:** four built-in cardio exercises, Boxing (Heavy Bag), Boxing (Pads), Boxing (Sparring) and Shadowboxing, with no machine settings; one piece per round, rest not logged. Separate exercises because the kinds of session load differently and only sparring has head contact. Seeding skips a built-in whose name a user's exercise already has. No punch counts, head-impact counts or bell timer.
+
+**Later, not planned:** a Data line for sparring rounds per week, with no limit, since none is known.
+
+**Plan change:** milestone 10 gains task 43a; section 4.6 has the research.
+
+---
+
 ## 2026-12-27: A Start and Stop timer for cardio (tasks 50, 51)
 
 **What happened:** Joel asked whether he starts and ends a cardio session so the timing is right. In the milestone 10 plan he types the minutes, and a piece's start is only a guess. He said yes to planning a timer, then "Write the plan".
