@@ -203,6 +203,8 @@ Joel's design (2026-12-27): cardio is a second kind of exercise that logs time, 
 
 **Totals** are sums over pieces: time always, distance over pieces that have one. A piece's `completedAt` is when it was logged; a piece logged live covers roughly the `seconds` before it, which is what a heart rate join needs. Pieces added with "Repeat last 2" or typed in afterward carry the time they were entered, not the time they were done.
 
+**Timer (tasks 50 and 51, Joel 2026-12-27, "Write the plan").** A piece can also be timed: Start saves `WorkoutExercise.timerStartedAt`, and Stop (or Next, which starts the next piece at the same moment) logs a piece with `seconds` worked out from it and `CardioPiece.startedAt` set, so its start and end are exact for a heart rate join. Only the start moment is stored, so the clock is right after a lock or a reopen; like the rest timer, a home screen web app can't show it or alert on the lock screen (section 7). One timer per workout. Pausing the workout or an ordinary Finish stops it and logs the piece; the 12-hour "Finish" cancels it instead. Editing a timed piece's time removes `startedAt`. Schema version 6; both fields are optional, so no upgrade step. Typing minutes still works and is unchanged.
+
 **Built-ins (task 43):** Walk and Run (Treadmill), with speed and incline; Walk and Run (Outdoor), no settings; Elliptical (Machine), level and incline; Bike (Stationary), Rower (Machine) and Stair Climber (Machine), level. Primary muscle `full_body`. Boxing and anything else are custom cardio exercises (task 47).
 
 **Research behind the choices:**

@@ -97,7 +97,7 @@ Joel's two principles for every feature and UI decision, in his words (Dec 5, 20
 7. Calendar (36)
 8. Exercise library and custom exercises (36a, 37)
 9. iPhone polish and version 1.0 (37c, 37d, fix 33c, 37e, 37f, 37g, 38 to 41)
-10. Cardio: time-based exercises, blocks and intervals (42 to 49)
+10. Cardio: time-based exercises, blocks, intervals and a timer (42 to 51)
 
 Details and the task index: docs/milestones.md.
 
