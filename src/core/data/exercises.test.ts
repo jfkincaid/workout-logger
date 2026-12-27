@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Equipment, Muscle } from '../model/types';
+import type { CardioSetting, Equipment, Muscle } from '../model/types';
 import { builtinExercises } from './seed';
 
 const EQUIPMENT: Equipment[] = [
@@ -173,10 +173,47 @@ describe('built-in loading presets', () => {
   });
 });
 
+const CARDIO: Record<string, CardioSetting[] | undefined> = {
+  'walk-treadmill': ['speed', 'incline'],
+  'run-treadmill': ['speed', 'incline'],
+  'walk-outdoor': undefined,
+  'run-outdoor': undefined,
+  'elliptical-machine': ['level', 'incline'],
+  'bike-stationary': ['level'],
+  'rower-machine': ['level'],
+  'stair-climber-machine': ['level'],
+};
+
+describe('built-in cardio exercises', () => {
+  it('marks exactly the eight listed entries as cardio', () => {
+    const cardio = builtinExercises.filter((e) => e.type === 'cardio').map((e) => e.key);
+    expect(cardio.sort()).toEqual(Object.keys(CARDIO).sort());
+  });
+
+  it('gives each the listed settings, in order', () => {
+    for (const [key, settings] of Object.entries(CARDIO)) {
+      const entry = builtinExercises.find((e) => e.key === key);
+      expect(entry?.cardioSettings, key).toEqual(settings);
+      expect('cardioSettings' in entry!, key).toBe(settings !== undefined);
+    }
+  });
+
+  it('leaves type and cardioSettings off every strength entry', () => {
+    for (const e of builtinExercises) {
+      if (e.key in CARDIO) continue;
+      expect('type' in e || 'cardioSettings' in e, e.name).toBe(false);
+    }
+  });
+});
+
 describe('built-in exercise list', () => {
   it('has about 100 entries', () => {
     expect(builtinExercises.length).toBeGreaterThanOrEqual(95);
     expect(builtinExercises.length).toBeLessThanOrEqual(130);
+  });
+
+  it('has 109 entries', () => {
+    expect(builtinExercises).toHaveLength(109);
   });
 
   it('has unique, kebab-case keys', () => {

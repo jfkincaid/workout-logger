@@ -131,4 +131,58 @@ describe('seedExercises', () => {
       builtinExercises.length + 1,
     );
   });
+
+  it('gives a fresh database the cardio built-ins with their fields', async () => {
+    const repo = freshRepo();
+    await seedExercises(repo);
+    const all = await repo.listExercises({ includeArchived: true });
+    expect(all.filter((e) => e.type === 'cardio')).toHaveLength(8);
+    const walk = await repo.getExerciseByBuiltinKey('walk-treadmill');
+    expect(walk).toMatchObject({ type: 'cardio', cardioSettings: ['speed', 'incline'] });
+    const outdoor = await repo.getExerciseByBuiltinKey('run-outdoor');
+    expect(outdoor?.type).toBe('cardio');
+    expect(outdoor && 'cardioSettings' in outdoor).toBe(false);
+  });
+
+  it('upgrades an older database without giving strength built-ins cardio fields', async () => {
+    const repo = freshRepo();
+    await seedExercises(repo);
+    for (const e of await repo.listExercises({ includeArchived: true })) {
+      if (e.type === undefined) continue;
+      const old = { ...e };
+      delete old.type;
+      delete old.cardioSettings;
+      await repo.putExercise(old);
+    }
+    let writes = 0;
+    const put = repo.putExercise;
+    repo.putExercise = async (e) => {
+      writes += 1;
+      await put(e);
+    };
+    await seedExercises(repo);
+    expect(writes).toBe(8);
+    const bench = await repo.getExerciseByBuiltinKey('bench-press-barbell');
+    expect(bench && ('type' in bench || 'cardioSettings' in bench)).toBe(false);
+  });
+
+  it('puts hand-changed cardio settings back in line, then writes nothing', async () => {
+    const repo = freshRepo();
+    await seedExercises(repo);
+    const elliptical = (await repo.getExerciseByBuiltinKey('elliptical-machine'))!;
+    await repo.putExercise({ ...elliptical, cardioSettings: ['incline', 'level'] });
+    const outdoor = (await repo.getExerciseByBuiltinKey('walk-outdoor'))!;
+    await repo.putExercise({ ...outdoor, cardioSettings: ['speed'] });
+    await seedExercises(repo);
+    const fixed = await repo.getExerciseByBuiltinKey('elliptical-machine');
+    expect(fixed?.cardioSettings).toEqual(['level', 'incline']);
+    const after = await repo.getExerciseByBuiltinKey('walk-outdoor');
+    expect(after && 'cardioSettings' in after).toBe(false);
+    let writes = 0;
+    repo.putExercise = async () => {
+      writes += 1;
+    };
+    await seedExercises(repo);
+    expect(writes).toBe(0);
+  });
 });
