@@ -46,3 +46,32 @@ test('log a workout', async ({ page }) => {
 
   expect(errors).toEqual([]);
 });
+
+test('log a cardio workout', async ({ page }) => {
+  const errors = collectErrors(page);
+  await openApp(page);
+  await startWorkoutWith(page, 'Walk (Treadmill)');
+
+  const card = page.getByRole('region', { name: 'Walk (Treadmill)' });
+  await card.getByRole('textbox', { name: 'Min' }).fill('20');
+  await card.getByRole('textbox', { name: 'Speed' }).fill('3');
+  await card.getByRole('button', { name: 'Log', exact: true }).click();
+  await expect(card.getByRole('list', { name: 'Logged time' })).toContainText('20:00 · 3.0 mph');
+  await card.getByRole('button', { name: 'Done with Walk (Treadmill)' }).click();
+  await expect(page.getByRole('button', { name: 'Reopen Walk (Treadmill)' })).toContainText(
+    '20:00',
+  );
+
+  await page.getByRole('button', { name: 'Finish workout', exact: true }).click();
+  await page.getByRole('button', { name: 'Finish', exact: true }).last().click();
+  await page.getByRole('button', { name: '3 Moderate' }).click();
+  await expect(page.getByRole('button', { name: 'Start empty workout' })).toBeVisible();
+
+  await goToTab(page, 'History');
+  const row = page.getByRole('link', { name: /1 exercise/ });
+  await expect(row).toBeVisible();
+  await row.click();
+  await expect(page.getByRole('heading', { name: 'Walk (Treadmill)' })).toBeVisible();
+
+  expect(errors).toEqual([]);
+});

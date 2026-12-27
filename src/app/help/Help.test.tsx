@@ -11,6 +11,7 @@ import { HELP_SECTIONS } from './helpContent';
 const TITLES = [
   'Install',
   'Log a workout',
+  'Cardio',
   'Routines',
   'Rest timer',
   'Backup and restore',
@@ -52,7 +53,7 @@ describe('Help screen', () => {
     expect(await screen.findByRole('heading', { name: 'Help' })).toBeTruthy();
   });
 
-  it('shows the eight sections in order, all closed', async () => {
+  it('shows the nine sections in order, all closed', async () => {
     window.location.hash = '#/help';
     mount();
     await screen.findByRole('heading', { name: 'Help' });
@@ -90,8 +91,8 @@ describe('Help screen', () => {
 });
 
 describe('Help content', () => {
-  it('has eight sections with a title, at least one block and unique ids', () => {
-    expect(HELP_SECTIONS).toHaveLength(8);
+  it('has nine sections with a title, at least one block and unique ids', () => {
+    expect(HELP_SECTIONS).toHaveLength(9);
     for (const s of HELP_SECTIONS) {
       expect(s.title.trim()).not.toBe('');
       expect(s.blocks.length).toBeGreaterThan(0);

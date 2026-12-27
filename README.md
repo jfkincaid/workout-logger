@@ -36,6 +36,10 @@ To jot something down, like a seat setting, tap ⋯ on an exercise and choose Ad
 
 History and Calendar show finished workouts. Tap one to see it or fix a number. In History, swipe a workout left to delete it.
 
+### Cardio
+
+Cardio exercises, like Walk (Treadmill), log time instead of sets. Type the minutes, and if you like the miles, a machine setting and how hard it felt from 0 to 10, then tap Log. For intervals, tap Add interval after the first piece, or Repeat last 2 to add another round. The app doesn't show machine calories: studies of elliptical trainers found their readouts often run high.
+
 ### Routines
 
 A routine is a saved list of exercises. Make one in the Routines tab, then tap **Start** to begin a workout from it. When you change the exercises during a workout, the app asks whether to save the changes to the routine.

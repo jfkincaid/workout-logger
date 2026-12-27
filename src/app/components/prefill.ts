@@ -1,4 +1,5 @@
-import type { WorkoutSet } from '../../core/model/types';
+import type { CardioPiece, WorkoutSet } from '../../core/model/types';
+import type { PieceInput } from '../../core/services/workoutService';
 import type { SetPrefill } from './SetEntryRow';
 
 /** Starting numbers for the next entry row; see fix 19a. */
@@ -24,4 +25,27 @@ export function nextPrefill(
     return { weight: previous.weight, reps: previous.reps, rir: previous.rir, warmup: false };
   }
   return { weight: null, reps: null, rir: null, warmup: false };
+}
+
+/** Starting numbers for a cardio entry row; `seconds` is null when there is nothing to copy. */
+export type PiecePrefill = Omit<PieceInput, 'seconds'> & { seconds: number | null };
+
+/** Last time's piece at the same position, else the piece just logged, else blank. */
+export function cardioPrefill(
+  logged: readonly CardioPiece[], // this card's pieces, in order
+  lastTime: readonly CardioPiece[], // last time's pieces, as lastPerformance returns them
+): PiecePrefill {
+  const source = lastTime[logged.length] ?? logged[logged.length - 1];
+  if (!source) {
+    return {
+      seconds: null,
+      distance: null,
+      speed: null,
+      incline: null,
+      level: null,
+      effort: null,
+    };
+  }
+  const { seconds, distance, speed, incline, level, effort } = source;
+  return { seconds, distance, speed, incline, level, effort };
 }
