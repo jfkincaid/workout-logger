@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   capitalizeWords,
+  comparableName,
   isValidDistance,
   isValidEffort,
   isValidIncline,
@@ -117,5 +118,12 @@ describe('capitalizeWords', () => {
     ['walk of the farmer', 'Walk of the Farmer'],
   ])('%s -> %s', (input, expected) => {
     expect(capitalizeWords(input)).toBe(expected);
+  });
+});
+
+describe('comparableName', () => {
+  it('ignores case and extra spaces', () => {
+    expect(comparableName('  Boxing   (PADS) ')).toBe(comparableName('boxing (pads)'));
+    expect(comparableName('Boxing (Pads)')).not.toBe(comparableName('Boxing (Bag)'));
   });
 });

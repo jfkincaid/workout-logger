@@ -182,10 +182,14 @@ const CARDIO: Record<string, CardioSetting[] | undefined> = {
   'bike-stationary': ['level'],
   'rower-machine': ['level'],
   'stair-climber-machine': ['level'],
+  'boxing-heavy-bag': undefined,
+  'boxing-pads': undefined,
+  'boxing-sparring': undefined,
+  shadowboxing: undefined,
 };
 
 describe('built-in cardio exercises', () => {
-  it('marks exactly the eight listed entries as cardio', () => {
+  it('marks exactly the twelve listed entries as cardio', () => {
     const cardio = builtinExercises.filter((e) => e.type === 'cardio').map((e) => e.key);
     expect(cardio.sort()).toEqual(Object.keys(CARDIO).sort());
   });
@@ -212,8 +216,8 @@ describe('built-in exercise list', () => {
     expect(builtinExercises.length).toBeLessThanOrEqual(130);
   });
 
-  it('has 109 entries', () => {
-    expect(builtinExercises).toHaveLength(109);
+  it('has 113 entries', () => {
+    expect(builtinExercises).toHaveLength(113);
   });
 
   it('has unique, kebab-case keys', () => {

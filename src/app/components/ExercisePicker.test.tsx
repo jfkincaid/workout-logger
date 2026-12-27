@@ -62,7 +62,7 @@ describe('ExercisePicker', () => {
 describe('ExercisePicker Cardio chip', () => {
   afterEach(cleanup);
 
-  it('shows the eight built-in cardio exercises plus custom ones', async () => {
+  it('shows the twelve built-in cardio exercises plus custom ones', async () => {
     const { repo } = createMemoryRepository();
     const clock = () => new Date('2026-12-01T10:00:00Z');
     const core = createCore({ repository: repo as never, platform: {} as never, clock });
@@ -81,9 +81,9 @@ describe('ExercisePicker Cardio chip', () => {
     await screen.findByText('Boxing (Bag)');
     fireEvent.click(screen.getByRole('button', { name: 'Cardio' }));
     const builtins = builtinExercises.filter((e) => e.type === 'cardio').map((e) => e.name);
-    expect(builtins).toHaveLength(8);
+    expect(builtins).toHaveLength(12);
     await waitFor(() =>
-      expect(screen.getByRole('list', { name: 'Exercises' }).children).toHaveLength(9),
+      expect(screen.getByRole('list', { name: 'Exercises' }).children).toHaveLength(13),
     );
     for (const name of [...builtins, 'Boxing (Bag)']) expect(screen.getByText(name)).toBeTruthy();
   });

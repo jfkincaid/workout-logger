@@ -801,5 +801,37 @@
     "secondaryMuscles": [],
     "type": "cardio",
     "cardioSettings": ["level"]
+  },
+  {
+    "key": "boxing-heavy-bag",
+    "name": "Boxing (Heavy Bag)",
+    "equipment": "other",
+    "primaryMuscle": "full_body",
+    "secondaryMuscles": [],
+    "type": "cardio"
+  },
+  {
+    "key": "boxing-pads",
+    "name": "Boxing (Pads)",
+    "equipment": "other",
+    "primaryMuscle": "full_body",
+    "secondaryMuscles": [],
+    "type": "cardio"
+  },
+  {
+    "key": "boxing-sparring",
+    "name": "Boxing (Sparring)",
+    "equipment": "bodyweight",
+    "primaryMuscle": "full_body",
+    "secondaryMuscles": [],
+    "type": "cardio"
+  },
+  {
+    "key": "shadowboxing",
+    "name": "Shadowboxing",
+    "equipment": "bodyweight",
+    "primaryMuscle": "full_body",
+    "secondaryMuscles": [],
+    "type": "cardio"
   }
 ]

@@ -70,6 +70,10 @@ export function isValidName(name: string): boolean {
   return normalizeName(name) !== null;
 }
 
+/** Names match ignoring case and extra spaces. */
+export const comparableName = (name: string): string =>
+  (normalizeName(name) ?? name).replace(/\s+/g, ' ').toLowerCase();
+
 const SMALL_WORDS = new Set([
   'a',
   'an',
