@@ -10,6 +10,7 @@ import type {
   Sides,
   WeightMeans,
 } from '../model/types';
+import { comparableName } from '../model/validation';
 import exerciseList from './exercises.json';
 
 export interface BuiltinExercise {
@@ -27,8 +28,10 @@ export interface BuiltinExercise {
 export const builtinExercises = exerciseList as BuiltinExercise[];
 
 /**
- * Adds every built-in exercise that is not stored yet (matched by `builtinKey`). For one that is
- * stored, only `weightMeans`, `sides`, `type` and `cardioSettings` are brought in line with the
+ * Adds every built-in exercise that is not stored yet (matched by `builtinKey`), unless a stored
+ * exercise, archived too, already has its name (ignoring case and extra spaces): that one is left
+ * out, so seeding never makes a duplicate name, and is added at a later boot once the other
+ * exercise is renamed. For one that is stored, only `weightMeans`, `sides`, `type` and `cardioSettings` are brought in line with the
  * list (set when the list has them, removed when it doesn't), because built-ins cannot be edited.
  * Nothing else changes, so a user's archived built-ins stay archived, and a record is written only
  * when something changed.
@@ -43,6 +46,7 @@ export async function seedExercises(
   return repo.transaction(async () => {
     const existing = await repo.listExercises({ includeArchived: true });
     const have = new Map<string, Exercise>();
+    const names = new Set(existing.map((e) => comparableName(e.name)));
     for (const e of existing) {
       if (e.builtinKey) have.set(e.builtinKey, e);
     }
@@ -70,6 +74,7 @@ export async function seedExercises(
         await repo.putExercise(next);
         continue;
       }
+      if (names.has(comparableName(entry.name))) continue;
       const now = nowIso(clock);
       const exercise: Exercise = {
         id: newId(),

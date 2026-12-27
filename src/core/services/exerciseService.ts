@@ -13,7 +13,7 @@ import type {
   Sides,
   WeightMeans,
 } from '../model/types';
-import { capitalizeWords, normalizeName } from '../model/validation';
+import { capitalizeWords, comparableName, normalizeName } from '../model/validation';
 import { BuiltinExerciseLocked, NotFoundError, ValidationError } from './errors';
 
 export interface NewExercise {
@@ -49,10 +49,6 @@ export interface ExerciseServiceDeps {
   events: EventBus<CoreEvents>;
   clock: Clock;
 }
-
-/** Names match ignoring case and extra spaces. */
-const comparable = (name: string): string =>
-  (normalizeName(name) ?? name).replace(/\s+/g, ' ').toLowerCase();
 
 export function createExerciseService(deps: ExerciseServiceDeps): ExerciseService {
   const { repository, events, clock } = deps;
@@ -103,9 +99,9 @@ export function createExerciseService(deps: ExerciseServiceDeps): ExerciseServic
 
   /** Throws when another exercise (built-in or custom, archived too) already has this name. */
   const refuseDuplicate = async (name: string, selfId: Id | null): Promise<void> => {
-    const wanted = comparable(name);
+    const wanted = comparableName(name);
     const all = await repository.listExercises({ includeArchived: true });
-    if (all.some((e) => e.id !== selfId && comparable(e.name) === wanted))
+    if (all.some((e) => e.id !== selfId && comparableName(e.name) === wanted))
       throw new ValidationError('You already have an exercise with this name.');
   };
 
@@ -170,7 +166,8 @@ export function createExerciseService(deps: ExerciseServiceDeps): ExerciseServic
         if (typed !== current.name) {
           const name = capitalizeWords(typed);
           // A capitals-only rename can't make a new duplicate.
-          if (comparable(name) !== comparable(current.name)) await refuseDuplicate(name, id);
+          if (comparableName(name) !== comparableName(current.name))
+            await refuseDuplicate(name, id);
           next.name = name;
         }
       }

@@ -74,7 +74,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     blocks: [
       {
         kind: 'text',
-        text: "Cardio exercises, like Walk (Treadmill), log time instead of sets. Type the minutes, and if you like the miles, a machine setting and how hard it felt from 0 to 10, then tap Log. For intervals, tap Add interval after the first piece, or Repeat last 2 to add another round. The app doesn't show machine calories: studies of elliptical trainers found their readouts often run high. To add your own, like boxing rounds, make a new exercise in the Library and pick Cardio.",
+        text: "Cardio exercises, like Walk (Treadmill), log time instead of sets. Type the minutes, and if you like the miles, a machine setting and how hard it felt from 0 to 10, then tap Log. For intervals, tap Add interval after the first piece, or Repeat last 2 to add another round. The app doesn't show machine calories: studies of elliptical trainers found their readouts often run high. For boxing, log each round as one piece and leave out the rest between rounds, so the total is time worked. Boxing (Sparring) keeps sparring rounds apart from bag and pad work. To add your own, like a jump rope, make a new exercise in the Library and pick Cardio.",
       },
     ],
   },

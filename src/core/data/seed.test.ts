@@ -136,7 +136,7 @@ describe('seedExercises', () => {
     const repo = freshRepo();
     await seedExercises(repo);
     const all = await repo.listExercises({ includeArchived: true });
-    expect(all.filter((e) => e.type === 'cardio')).toHaveLength(8);
+    expect(all.filter((e) => e.type === 'cardio')).toHaveLength(12);
     const walk = await repo.getExerciseByBuiltinKey('walk-treadmill');
     expect(walk).toMatchObject({ type: 'cardio', cardioSettings: ['speed', 'incline'] });
     const outdoor = await repo.getExerciseByBuiltinKey('run-outdoor');
@@ -161,7 +161,7 @@ describe('seedExercises', () => {
       await put(e);
     };
     await seedExercises(repo);
-    expect(writes).toBe(8);
+    expect(writes).toBe(12);
     const bench = await repo.getExerciseByBuiltinKey('bench-press-barbell');
     expect(bench && ('type' in bench || 'cardioSettings' in bench)).toBe(false);
   });
@@ -183,6 +183,65 @@ describe('seedExercises', () => {
       writes += 1;
     };
     await seedExercises(repo);
+    expect(writes).toBe(0);
+  });
+
+  const BOXING = ['boxing-heavy-bag', 'boxing-pads', 'boxing-sparring', 'shadowboxing'];
+
+  it('gives a fresh database the boxing built-ins, with no settings', async () => {
+    const repo = freshRepo();
+    await seedExercises(repo);
+    for (const key of BOXING) {
+      const e = await repo.getExerciseByBuiltinKey(key);
+      expect(e?.type, key).toBe('cardio');
+      expect(e && 'cardioSettings' in e, key).toBe(false);
+    }
+  });
+
+  it('adds exactly the boxing built-ins to an older database', async () => {
+    const repo = freshRepo();
+    await seedExercises(repo);
+    const before = (await repo.listExercises({ includeArchived: true })).filter(
+      (e) => !BOXING.includes(e.builtinKey!),
+    );
+    const older = freshRepo();
+    for (const e of before) await older.putExercise(e);
+    expect(await seedExercises(older)).toBe(4);
+    const after = await older.listExercises({ includeArchived: true });
+    expect(after.slice(0, before.length)).toEqual(before);
+    expect(after.slice(before.length).map((e) => e.builtinKey)).toEqual(BOXING);
+  });
+
+  it('leaves out a built-in whose name is taken, until that exercise is renamed', async () => {
+    const repo = freshRepo();
+    const mine: Exercise = {
+      id: 'custom-1',
+      name: '  boxing   (PADS) ',
+      equipment: 'other',
+      primaryMuscle: 'full_body',
+      secondaryMuscles: [],
+      source: 'custom',
+      type: 'cardio',
+      archived: true,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    };
+    await repo.putExercise(mine);
+    expect(await seedExercises(repo)).toBe(builtinExercises.length - 1);
+    expect(await repo.getExerciseByBuiltinKey('boxing-pads')).toBeUndefined();
+    for (const key of BOXING.filter((k) => k !== 'boxing-pads')) {
+      expect(await repo.getExerciseByBuiltinKey(key), key).toBeDefined();
+    }
+
+    await repo.putExercise({ ...mine, name: 'My Pads' });
+    expect(await seedExercises(repo)).toBe(1);
+    expect((await repo.getExerciseByBuiltinKey('boxing-pads'))?.name).toBe('Boxing (Pads)');
+
+    let writes = 0;
+    repo.putExercise = async () => {
+      writes += 1;
+    };
+    expect(await seedExercises(repo)).toBe(0);
     expect(writes).toBe(0);
   });
 });
