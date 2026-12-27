@@ -37,13 +37,16 @@ function workout(id: string, localDate: string, name: string): Workout {
   };
 }
 
+const cardioOnly = new Set<string>(); // workout ids listed as cardio with no sets
+
 function summary(w: Workout): WorkoutSummary {
+  const cardio = cardioOnly.has(w.id);
   return {
     workout: w,
     exerciseCount: 3,
-    workingSetCount: 9,
-    warmupSetCount: 1,
-    cardioSeconds: 0,
+    workingSetCount: cardio ? 0 : 9,
+    warmupSetCount: cardio ? 0 : 1,
+    cardioSeconds: cardio ? 1200 : 0,
     durationSeconds: 3120,
   };
 }
@@ -209,6 +212,16 @@ describe('History plugin', () => {
     expect(screen.getAllByText('52 min · 3 exercises · 9 sets')).toHaveLength(3);
     const link = screen.getByText('Pull Day').closest('a');
     expect(link?.getAttribute('href')).toBe('#/workout/w2');
+  });
+
+  it('shows cardio time in place of 0 sets for a cardio-only workout', async () => {
+    const { emit, setWorkouts } = setup(base);
+    await screen.findByText('Push Day');
+    setWorkouts([workout('c1', '2026-12-04', 'Walk Day')]);
+    cardioOnly.add('c1');
+    await emit('piece.logged');
+    await screen.findByText('52 min · 3 exercises · Cardio 20 min');
+    cardioOnly.clear();
   });
 
   it('refreshes when a workout finishes, is edited or deleted, or data is restored', async () => {
@@ -713,6 +726,8 @@ describe('Session card', () => {
     const card = await screen.findByLabelText('Session summary');
     expect(card.textContent).toContain('1 exercise · Cardio 20 min');
     expect(card.textContent).not.toContain('working set');
+    expect(card.textContent).not.toContain('Hard sets');
+    expect(card.textContent).not.toContain('Total volume');
   });
 
   it('shows nothing for an in-progress workout', async () => {

@@ -40,7 +40,8 @@ export function SessionCard({ ctx, workoutId }: SlotProps): JSX.Element | null {
   return (
     <section class="summary" aria-label="Session summary">
       <p class="summary__head">{head}</p>
-      <Tiles now={sum} />
+      {/* A cardio-only workout has no hard sets or volume to show. */}
+      {sum.workingSetCount === 0 && sum.cardioSeconds > 0 ? null : <Tiles now={sum} />}
       <MuscleLine totals={sum} />
     </section>
   );
