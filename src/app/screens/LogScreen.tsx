@@ -177,6 +177,11 @@ export function LogScreen(): JSX.Element {
   const countSets = async (workoutId: string): Promise<WorkoutSet[]> =>
     core.repository.listSets({ workoutId });
 
+  const listPieces = async (workoutId: string) =>
+    (await core.repository.listWorkoutExercises(workoutId)).flatMap((we) =>
+      (we.pieces ?? []).map((piece) => ({ ...piece, workoutExerciseId: we.id })),
+    );
+
   const clearDone = (): Promise<void> => core.settings.set('doneExercises', null);
 
   // Reads the saved list fresh, one change at a time, so two quick taps on Done both count.
@@ -210,7 +215,8 @@ export function LogScreen(): JSX.Element {
 
   const finish = async (w: Workout): Promise<void> => {
     const sets = await countSets(w.id);
-    if (sets.length === 0) {
+    const pieces = await listPieces(w.id);
+    if (sets.length === 0 && pieces.length === 0) {
       const ok = await confirm({
         title: 'Discard empty workout?',
         message: 'This workout has no sets, so there is nothing to save.',
@@ -255,14 +261,18 @@ export function LogScreen(): JSX.Element {
     if (changes) setRoutineChanges(changes);
     const askEffort = await core.settings.get('askSessionEffort');
     const working = sets.filter((s) => s.kind === 'working').length;
-    const exercises = new Set(sets.map((s) => s.workoutExerciseId)).size;
+    const exercises = new Set([...sets, ...pieces].map((s) => s.workoutExerciseId)).size;
+    // A cardio-only workout has no working sets to report.
+    const setsText =
+      working === 0 && pieces.length > 0
+        ? ''
+        : `, ${working} working ${working === 1 ? 'set' : 'sets'}`;
     setAfterFinish({
       workoutId: w.id,
       current: w.sessionEffort,
       askEffort,
       message:
-        `Workout finished: ${exercises} ${exercises === 1 ? 'exercise' : 'exercises'}, ` +
-        `${working} working ${working === 1 ? 'set' : 'sets'}`,
+        `Workout finished: ${exercises} ${exercises === 1 ? 'exercise' : 'exercises'}` + setsText,
     });
   };
 
@@ -279,17 +289,17 @@ export function LogScreen(): JSX.Element {
     }
   };
 
-  // Finish a stale workout at the time of its last set (or its start if it has none).
+  // Finish a stale workout at the time of its last set or cardio piece (or discard it if none).
   const finishStale = async (w: Workout): Promise<void> => {
-    const sets = await countSets(w.id);
-    if (sets.length === 0) {
+    const logged = [...(await countSets(w.id)), ...(await listPieces(w.id))];
+    if (logged.length === 0) {
       await core.workouts.discardWorkout(w.id);
       await clearDone();
       showToast('Empty workout discarded');
       return;
     }
     const last =
-      sets
+      logged
         .map((s) => s.completedAt)
         .sort()
         .at(-1) ?? w.startedAt;

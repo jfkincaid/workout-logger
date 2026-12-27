@@ -1,14 +1,16 @@
 import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
-import type { Exercise, WorkoutExercise, WorkoutSet } from '../../core/model/types';
-import type { SetInput } from '../../core/services/workoutService';
+import type { CardioPiece, Exercise, WorkoutExercise, WorkoutSet } from '../../core/model/types';
+import type { PieceInput, SetInput } from '../../core/services/workoutService';
 import { Button, confirm, IconButton, showToast } from '../../ui';
 import { useCore } from '../coreContext';
 import { useQuery } from '../hooks/useQuery';
 import { ExerciseCardMenu } from './ExerciseCardMenu';
 import { ExerciseNoteSheet } from './ExerciseNoteSheet';
 import { ExercisePicker } from './ExercisePicker';
-import { nextPrefill } from './prefill';
+import { PieceEntryRow } from './PieceEntryRow';
+import { PieceList, totalsText } from './PieceList';
+import { cardioPrefill, nextPrefill } from './prefill';
 import { SetEditSheet } from './SetEditSheet';
 import { SetEntryRow } from './SetEntryRow';
 import { SetList } from './SetList';
@@ -33,6 +35,15 @@ export interface ExerciseCardProps {
 
 const MAX_LAST_TIME_SETS = 4;
 
+/** `Nov 26`. */
+function shortDate(localDate: string): string {
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: 'UTC',
+    month: 'short',
+    day: 'numeric',
+  }).format(new Date(`${localDate}T12:00:00Z`));
+}
+
 /** `Last time (Nov 26): 185×8 RIR 2, 185×7 RIR 1`, working sets only; "First time" if none. */
 export function lastTimeText(
   perf: { localDate: string } | null,
@@ -41,16 +52,23 @@ export function lastTimeText(
 ): string {
   if (!loaded) return '';
   if (!perf || working.length === 0) return 'First time';
-  const date = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'UTC',
-    month: 'short',
-    day: 'numeric',
-  }).format(new Date(`${perf.localDate}T12:00:00Z`));
+  const date = shortDate(perf.localDate);
   const shown = working
     .slice(0, MAX_LAST_TIME_SETS)
     .map((s) => `${s.weight}×${s.reps}${s.rir !== null ? ` RIR ${s.rir}` : ''}`)
     .join(', ');
   return `Last time (${date}): ${shown}${working.length > MAX_LAST_TIME_SETS ? ', …' : ''}`;
+}
+
+/** `Last time (Dec 20): 10 intervals, 25:00 · 1.8 mi`; "First time" if none. */
+export function cardioLastTimeText(
+  perf: { localDate: string; pieces: readonly CardioPiece[] } | null,
+  loaded: boolean,
+): string {
+  if (!loaded) return '';
+  if (!perf || perf.pieces.length === 0) return 'First time';
+  const count = perf.pieces.length > 1 ? `${perf.pieces.length} intervals, ` : '';
+  return `Last time (${shortDate(perf.localDate)}): ${count}${totalsText(perf.pieces)}`;
 }
 
 /** `3 × 8`, `3 sets` or `8 reps`; empty when the routine item has no targets. */
@@ -72,7 +90,7 @@ export function setProgressText(
   return workingDone >= target.sets ? 'Target reached' : `Set ${workingDone + 1} of ${target.sets}`;
 }
 
-/** One exercise in the active workout: logged sets, then the entry row. */
+/** One exercise in the active workout: logged sets (or cardio time), then the entry row. */
 export function ExerciseCard({
   item,
   exercise,
@@ -85,6 +103,7 @@ export function ExerciseCard({
   onRemoved,
 }: ExerciseCardProps): JSX.Element {
   const core = useCore();
+  const cardio = exercise?.type === 'cardio';
   const { data } = useQuery(
     async () => {
       const sets = (await core.repository.listSets({ workoutExerciseId: item.id })).sort(
@@ -93,27 +112,56 @@ export function ExerciseCard({
       const lastTime = await core.history.lastPerformance(item.exerciseId, {
         beforeWorkoutId: item.workoutId,
       });
-      return { sets, lastTime, weightStep: await core.settings.get('weightStep') };
+      // Cardio pieces live on the workout exercise itself; `item` may be out of date.
+      const row = (await core.repository.listWorkoutExercises(item.workoutId)).find(
+        (we) => we.id === item.id,
+      );
+      const pieces = [...(row?.pieces ?? [])].sort((a, b) => a.order - b.order);
+      return { sets, pieces, lastTime, weightStep: await core.settings.get('weightStep') };
     },
     [item.id, item.exerciseId, item.workoutId],
-    { events: ['set.logged', 'set.edited', 'set.deleted', 'data.restored'] },
+    {
+      events: [
+        'set.logged',
+        'set.edited',
+        'set.deleted',
+        'piece.logged',
+        'piece.edited',
+        'piece.deleted',
+        'data.restored',
+      ],
+    },
   );
 
   // A ref blocks a second tap in the same instant; the state greys the button.
   const savingRef = useRef(false);
   const [saving, setSaving] = useState(false);
-  const log = (input: SetInput): void => {
+  const save = (action: () => Promise<unknown>, failed: string): void => {
     if (savingRef.current) return;
     savingRef.current = true;
     setSaving(true);
-    core.workouts
-      .logSet(item.id, input)
-      .catch((e: unknown) => showToast(e instanceof Error ? e.message : 'Could not log the set'))
+    action()
+      .catch((e: unknown) => showToast(e instanceof Error ? e.message : failed))
       .finally(() => {
         savingRef.current = false;
         setSaving(false);
       });
   };
+  const log = (input: SetInput): void =>
+    save(() => core.workouts.logSet(item.id, input), 'Could not log the set');
+
+  // Cardio: the entry row folds away after the first piece; Add interval brings it back.
+  const [adding, setAdding] = useState(false);
+  const logPiece = (input: PieceInput): void =>
+    save(async () => {
+      await core.workouts.logPiece(item.id, input);
+      setAdding(false);
+    }, 'Could not log the time');
+  const repeatLast = (): void =>
+    save(async () => {
+      await core.workouts.repeatPieces(item.id, 2);
+      setAdding(false);
+    }, 'Could not log the time');
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [picker, setPicker] = useState<'swap' | 'after' | null>(null);
@@ -130,6 +178,7 @@ export function ExerciseCard({
   };
 
   const sets = data?.sets ?? [];
+  const pieces = data?.pieces ?? [];
   const last = sets[sets.length - 1];
   const lastWorking = (data?.lastTime?.sets ?? []).filter((s) => s.kind === 'working');
   const warmNow = sets.filter((s) => s.kind === 'warmup').length;
@@ -156,7 +205,9 @@ export function ExerciseCard({
         </p>
       ) : null}
       <p class="card__last">
-        {lastTimeText(data?.lastTime ?? null, lastWorking, data !== undefined)}
+        {cardio
+          ? cardioLastTimeText(data?.lastTime ?? null, data !== undefined)
+          : lastTimeText(data?.lastTime ?? null, lastWorking, data !== undefined)}
       </p>
       {hint ? (
         <p class="card__last">
@@ -164,18 +215,46 @@ export function ExerciseCard({
           {progress ? ` · ${progress}` : ''}
         </p>
       ) : null}
-      <SetList sets={sets} onSelect={setEditing} />
-      {data ? (
-        <SetEntryRow
-          // New counts or a new last set mean new prefill numbers, so start the row afresh.
-          key={`${warmNow}:${workNow}:${last?.id ?? 'none'}`}
-          weightStep={data.weightStep}
-          loading={exercise}
-          prefill={nextPrefill(sets, data.lastTime?.sets ?? [])}
-          onLog={log}
-          saving={saving}
-        />
-      ) : null}
+      {cardio ? (
+        <>
+          <PieceList pieces={pieces} />
+          {data && (pieces.length === 0 || adding) ? (
+            <PieceEntryRow
+              // A new last piece means new prefill numbers, so start the row afresh.
+              key={`${pieces.length}:${pieces[pieces.length - 1]?.id ?? 'none'}`}
+              settings={exercise.cardioSettings ?? []}
+              prefill={cardioPrefill(pieces, data.lastTime?.pieces ?? [])}
+              onLog={logPiece}
+              saving={saving}
+            />
+          ) : null}
+          {pieces.length > 0 ? (
+            <div class="set-entry__actions">
+              {adding ? null : <Button onClick={() => setAdding(true)}>Add interval</Button>}
+              {pieces.length > 1 ? (
+                <Button onClick={repeatLast} disabled={saving}>
+                  Repeat last 2
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+        </>
+      ) : (
+        <>
+          <SetList sets={sets} onSelect={setEditing} />
+          {data ? (
+            <SetEntryRow
+              // New counts or a new last set mean new prefill numbers, so start the row afresh.
+              key={`${warmNow}:${workNow}:${last?.id ?? 'none'}`}
+              weightStep={data.weightStep}
+              loading={exercise}
+              prefill={nextPrefill(sets, data.lastTime?.sets ?? [])}
+              onLog={log}
+              saving={saving}
+            />
+          ) : null}
+        </>
+      )}
       <Slot
         name="workoutExercise.footer"
         workoutId={item.workoutId}
@@ -185,7 +264,8 @@ export function ExerciseCard({
       <ExerciseCardMenu
         open={menuOpen}
         exerciseName={exercise?.name ?? 'Exercise'}
-        hasSets={sets.length > 0}
+        hasSets={sets.length > 0 || pieces.length > 0}
+        cardio={cardio}
         restSeconds={rest}
         canMoveUp={canMoveUp ?? true}
         canMoveDown={canMoveDown ?? true}
@@ -229,10 +309,18 @@ export function ExerciseCard({
         onRemove={() => {
           setMenuOpen(false);
           run(async () => {
-            if (sets.length > 0) {
+            const count = cardio ? pieces.length : sets.length;
+            if (count > 0) {
+              const what = cardio
+                ? count === 1
+                  ? 'interval is'
+                  : 'intervals are'
+                : count === 1
+                  ? 'set is'
+                  : 'sets are';
               const yes = await confirm({
                 title: 'Remove this exercise?',
-                message: `Its ${sets.length} logged ${sets.length === 1 ? 'set is' : 'sets are'} deleted too.`,
+                message: `Its ${count} logged ${what} deleted too.`,
                 confirmLabel: 'Remove',
                 destructive: true,
               });

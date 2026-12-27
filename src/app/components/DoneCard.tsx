@@ -4,6 +4,7 @@ import { Icon } from '../../ui';
 import { setText } from '../../ui/loading';
 import { useCore } from '../coreContext';
 import { useQuery } from '../hooks/useQuery';
+import { totalsText } from './PieceList';
 
 export interface DoneCardProps {
   item: WorkoutExercise;
@@ -11,25 +12,42 @@ export interface DoneCardProps {
   onReopen: () => void;
 }
 
-/** An exercise marked Done: one row with its working sets. Tap to reopen. */
+/** An exercise marked Done: one row with its working sets or cardio time. Tap to reopen. */
 export function DoneCard({ item, exercise, onReopen }: DoneCardProps): JSX.Element {
   const core = useCore();
+  const cardio = exercise?.type === 'cardio';
   const { data } = useQuery(
-    async () =>
-      (await core.repository.listSets({ workoutExerciseId: item.id })).sort(
+    async () => {
+      const sets = (await core.repository.listSets({ workoutExerciseId: item.id })).sort(
         (a, b) => a.order - b.order,
-      ),
-    [item.id],
-    { events: ['set.logged', 'set.edited', 'set.deleted', 'data.restored'] },
+      );
+      const row = (await core.repository.listWorkoutExercises(item.workoutId)).find(
+        (we) => we.id === item.id,
+      );
+      return { sets, pieces: row?.pieces ?? [] };
+    },
+    [item.id, item.workoutId],
+    {
+      events: [
+        'set.logged',
+        'set.edited',
+        'set.deleted',
+        'piece.logged',
+        'piece.edited',
+        'piece.deleted',
+        'data.restored',
+      ],
+    },
   );
   const name = exercise?.name ?? 'Unknown exercise';
-  const working = (data ?? []).filter((s) => s.kind === 'working');
-  const text =
-    data === undefined
-      ? ''
-      : working.length === 0
-        ? 'No working sets'
-        : working.map((s) => setText(s.weight, s.reps, exercise ?? {})).join(', ');
+  const summary = (): string => {
+    if (data === undefined) return '';
+    if (cardio) return data.pieces.length === 0 ? 'No time logged' : totalsText(data.pieces);
+    const working = data.sets.filter((s) => s.kind === 'working');
+    if (working.length === 0) return 'No working sets';
+    return working.map((s) => setText(s.weight, s.reps, exercise ?? {})).join(', ');
+  };
+  const text = summary();
   return (
     <button
       type="button"

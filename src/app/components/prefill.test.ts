@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { WorkoutSet } from '../../core/model/types';
-import { nextPrefill } from './prefill';
+import type { CardioPiece, WorkoutSet } from '../../core/model/types';
+import { cardioPrefill, nextPrefill } from './prefill';
 
 const mk = (
   order: number,
@@ -97,6 +97,59 @@ describe('nextPrefill', () => {
       reps: 5,
       rir: 3,
       warmup: false,
+    });
+  });
+});
+
+const piece = (seconds: number, extra: Partial<CardioPiece> = {}): CardioPiece => ({
+  id: `p${seconds}`,
+  order: 0,
+  seconds,
+  distance: null,
+  distanceUnit: 'mi',
+  speed: null,
+  incline: null,
+  level: null,
+  effort: null,
+  completedAt: '2026-11-26T15:00:00.000Z',
+  createdAt: '2026-11-26T15:00:00.000Z',
+  updatedAt: '2026-11-26T15:00:00.000Z',
+  ...extra,
+});
+
+describe('cardioPrefill', () => {
+  const lastTime = [
+    piece(120, { distance: 0.2, speed: 6, incline: 2, level: 7, effort: 8 }),
+    piece(60, { effort: 3 }),
+  ];
+  const values = {
+    seconds: 120,
+    distance: 0.2,
+    speed: 6,
+    incline: 2,
+    level: 7,
+    effort: 8,
+  };
+
+  it('follows last time by position, copying every field', () => {
+    expect(cardioPrefill([], lastTime)).toEqual(values);
+    expect(cardioPrefill([piece(90)], lastTime)).toMatchObject({ seconds: 60, effort: 3 });
+  });
+  it('copies the piece just logged once past the end of last time', () => {
+    expect(cardioPrefill([piece(90), piece(45, { level: 4 })], lastTime)).toMatchObject({
+      seconds: 45,
+      level: 4,
+    });
+    expect(cardioPrefill([piece(90)], [])).toMatchObject({ seconds: 90 });
+  });
+  it('is blank with neither', () => {
+    expect(cardioPrefill([], [])).toEqual({
+      seconds: null,
+      distance: null,
+      speed: null,
+      incline: null,
+      level: null,
+      effort: null,
     });
   });
 });
