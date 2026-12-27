@@ -30,17 +30,26 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
 
 /**
  * Every set, workout exercise and routine item must point at something that exists, and sets,
- * pieces and cardio settings must match the exercise's type.
+ * pieces, timers and cardio settings must match the exercise's type.
  */
 export function referenceProblem(d: DataSnapshot): string | null {
   const exercises = new Set(d.exercises.map((e) => e.id));
   const cardio = new Set(d.exercises.filter((e) => e.type === 'cardio').map((e) => e.id));
   if (d.exercises.some((e) => e.cardioSettings && !cardio.has(e.id))) return 'cardio';
   const workouts = new Set(d.workouts.map((w) => w.id));
+  const finished = new Set(d.workouts.filter((w) => w.status === 'finished').map((w) => w.id));
+  const timed = new Set<string>(); // workouts with a running timer
   const workoutExercises = new Set(d.workoutExercises.map((we) => we.id));
   for (const we of d.workoutExercises) {
     if (!workouts.has(we.workoutId) || !exercises.has(we.exerciseId)) return 'workout exercise';
     if (we.pieces?.length && !cardio.has(we.exerciseId)) return 'cardio';
+    if (we.timerStartedAt !== undefined) {
+      // One running timer per workout, on a cardio exercise, only while the workout is in progress.
+      if (!cardio.has(we.exerciseId) || finished.has(we.workoutId) || timed.has(we.workoutId)) {
+        return 'cardio';
+      }
+      timed.add(we.workoutId);
+    }
   }
   for (const s of d.sets) {
     if (!workouts.has(s.workoutId) || !workoutExercises.has(s.workoutExerciseId)) return 'set';

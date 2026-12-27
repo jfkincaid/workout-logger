@@ -30,6 +30,11 @@ export function migrateBackup_v4_to_v5(file: RawBackup): RawBackup {
   return { ...file, schemaVersion: 5 };
 }
 
+/** Version 6 adds the optional cardio timer fields (task 50); absent means no timer and typed in. */
+export function migrateBackup_v5_to_v6(file: RawBackup): RawBackup {
+  return { ...file, schemaVersion: 6 };
+}
+
 /**
  * Key n holds `migrateBackup_v{n}_to_v{n+1}` (docs section 6.4).
  * When DATA_SCHEMA_VERSION goes up, add the step here with a frozen fixture and a test.
@@ -39,6 +44,7 @@ export const backupMigrations: Record<number, BackupMigration> = {
   2: migrateBackup_v2_to_v3,
   3: migrateBackup_v3_to_v4,
   4: migrateBackup_v4_to_v5,
+  5: migrateBackup_v5_to_v6,
 };
 
 /** Runs migrations one step at a time until the file reaches `target`. */

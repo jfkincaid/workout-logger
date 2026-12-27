@@ -117,6 +117,7 @@ export interface WorkoutExercise {
   restSeconds?: number; // overrides the default rest for this workout
   notes?: string;
   pieces?: CardioPiece[]; // cardio exercises only, sorted by order; absent = none logged
+  timerStartedAt?: IsoDateTime; // cardio only: a timer is running for the next piece; absent = none
 }
 
 /** One timed piece of a cardio exercise. A steady block is one piece; intervals are several. */
@@ -130,6 +131,7 @@ export interface CardioPiece {
   incline: number | null; // percent grade, -10 to 40; null = not recorded
   level: number | null; // machine resistance or level, 0 to 100; null = not recorded
   effort: number | null; // whole number 0 to 10, same scale as sessionEffort; null = not rated
+  startedAt?: IsoDateTime; // set only when the app timed this piece; absent = typed in
   completedAt: IsoDateTime; // when it was logged (editable for past workouts)
   createdAt: IsoDateTime;
   updatedAt: IsoDateTime;

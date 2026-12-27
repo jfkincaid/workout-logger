@@ -96,5 +96,17 @@ export class WorkoutLoggerDb extends Dexie {
       pluginMeta: 'pluginId',
       meta: 'key',
     });
+    // Version 6 adds optional cardio timer fields (task 50): absent means no timer and typed in, so no upgrade step.
+    this.version(6).stores({
+      exercises: 'id, &builtinKey, name, archived',
+      routines: 'id, name, archived',
+      workouts: 'id, status, localDate, startedAt',
+      workoutExercises: 'id, workoutId, exerciseId, [workoutId+order]',
+      sets: 'id, workoutId, workoutExerciseId, exerciseId, completedAt, [exerciseId+completedAt]',
+      settings: 'key',
+      pluginData: '[pluginId+key], pluginId',
+      pluginMeta: 'pluginId',
+      meta: 'key',
+    });
   }
 }

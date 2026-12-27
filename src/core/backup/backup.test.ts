@@ -10,6 +10,7 @@ import v1File from './__fixtures__/backup-v1.json';
 import v2File from './__fixtures__/backup-v2.json';
 import v3File from './__fixtures__/backup-v3.json';
 import v4File from './__fixtures__/backup-v4.json';
+import v5File from './__fixtures__/backup-v5.json';
 import { migrateBackup, type RawBackup } from './migrate';
 import { dataSnapshotSchema } from './format';
 import { parseBackup } from './restore';
@@ -118,8 +119,8 @@ describe('refusing bad files', () => {
     );
   });
 
-  it('schema version 6 is refused', async () => {
-    const text = await backupText((f) => (f.schemaVersion = 6));
+  it('schema version 7 is refused', async () => {
+    const text = await backupText((f) => (f.schemaVersion = 7));
     expect(await refusal(text)).toContain('newer version');
   });
 
@@ -166,7 +167,7 @@ describe('preview, restore and undo', () => {
     expect(preview.counts).toEqual({ exercises: 5, routines: 2, workouts: 11, sets: 31 });
     expect(preview.currentCounts).toEqual({ exercises: 5, routines: 2, workouts: 1, sets: 0 });
     expect(preview.hasInProgressWorkout).toBe(true);
-    expect(preview.schemaVersion).toBe(5);
+    expect(preview.schemaVersion).toBe(6);
   });
 
   it('preview changes nothing', async () => {
@@ -233,7 +234,7 @@ describe('migration chain', () => {
   it('fails on a missing or wrong step', () => {
     expect(() => migrateBackup({ schemaVersion: 1 }, 2, {})).toThrow();
     expect(() =>
-      migrateBackup({ schemaVersion: 1 }, 2, { 1: (f) => ({ ...f, schemaVersion: 5 }) }),
+      migrateBackup({ schemaVersion: 1 }, 2, { 1: (f) => ({ ...f, schemaVersion: 6 }) }),
     ).toThrow();
   });
 });
@@ -246,22 +247,22 @@ describe('schema version 1 files and undo copies', () => {
     workouts: data.workouts.map((w) => ({ ...w, pauses: [] })),
   });
 
-  it('the frozen version 1 backup restores into version 5 with no pauses and every other record unchanged', async () => {
+  it('the frozen version 1 backup restores into version 6 with no pauses and every other record unchanged', async () => {
     expect(v1File.schemaVersion).toBe(1);
     const { service, mem } = setup(createEmpty());
     await service.restore(fileOf(JSON.stringify(v1File)));
     const after = await mem.repo.exportAll();
     expect(after).toEqual(withNoPauses(v1File.data));
     const out = await service.createBackupBlob();
-    expect((JSON.parse(await textOf(out.blob)) as { schemaVersion: number }).schemaVersion).toBe(5);
+    expect((JSON.parse(await textOf(out.blob)) as { schemaVersion: number }).schemaVersion).toBe(6);
   });
 
-  it('migrates a version 1 file to version 5, adding only empty pauses to workouts', () => {
+  it('migrates a version 1 file to version 6, adding only empty pauses to workouts', () => {
     const out = migrateBackup(v1());
-    expect(out).toEqual({ ...v1(), schemaVersion: 5, data: withNoPauses(v1File.data) });
+    expect(out).toEqual({ ...v1(), schemaVersion: 6, data: withNoPauses(v1File.data) });
   });
 
-  it('the frozen version 2 backup restores into version 5 with pauses: [] on every workout', async () => {
+  it('the frozen version 2 backup restores into version 6 with pauses: [] on every workout', async () => {
     expect(v2File.schemaVersion).toBe(2);
     expect(v2File.data.workouts.length).toBeGreaterThan(0);
     const { service, mem } = setup(createEmpty());
@@ -273,11 +274,11 @@ describe('schema version 1 files and undo copies', () => {
     );
   });
 
-  it('the frozen version 3 backup restores into version 5 with every record unchanged', async () => {
+  it('the frozen version 3 backup restores into version 6 with every record unchanged', async () => {
     expect(v3File.schemaVersion).toBe(3);
     expect(migrateBackup(JSON.parse(JSON.stringify(v3File)) as RawBackup)).toEqual({
       ...v3File,
-      schemaVersion: 5,
+      schemaVersion: 6,
     });
     const { service, mem } = setup(createEmpty());
     await service.restore(fileOf(JSON.stringify(v3File)));
@@ -330,7 +331,7 @@ describe('schema version 1 files and undo copies', () => {
     const { service, mem } = setup(start);
     await mem.repo.setMeta('restoreUndo', {
       savedAt: '2026-06-01T00:00:00.000Z',
-      schemaVersion: 6,
+      schemaVersion: 7,
       data: v1().data,
     });
     await expect(service.undoRestore()).rejects.toBeInstanceOf(RestoreError);
@@ -346,11 +347,11 @@ describe('cardio (schema version 5)', () => {
     sets: Loose[];
   };
 
-  it('the frozen version 4 backup restores into version 5 with every record unchanged', async () => {
+  it('the frozen version 4 backup restores into version 6 with every record unchanged', async () => {
     expect(v4File.schemaVersion).toBe(4);
     expect(migrateBackup(JSON.parse(JSON.stringify(v4File)) as RawBackup)).toEqual({
       ...v4File,
-      schemaVersion: 5,
+      schemaVersion: 6,
     });
     const { service, mem } = setup(createEmpty());
     await service.restore(fileOf(JSON.stringify(v4File)));
@@ -392,5 +393,73 @@ describe('cardio (schema version 5)', () => {
     await expect(service.restore(fileOf(text))).rejects.toBeInstanceOf(RestoreError);
     expect(await mem.repo.exportAll()).toEqual(before);
     expect(await service.canUndoRestore()).toBe(false);
+  });
+});
+
+describe('cardio timer (schema version 6)', () => {
+  it('the frozen version 5 backup restores into version 6 with every record unchanged', async () => {
+    expect(v5File.schemaVersion).toBe(5);
+    expect(migrateBackup(JSON.parse(JSON.stringify(v5File)) as RawBackup)).toEqual({
+      ...v5File,
+      schemaVersion: 6,
+    });
+    const { service, mem } = setup(createEmpty());
+    await service.restore(fileOf(JSON.stringify(v5File)));
+    expect(await mem.repo.exportAll()).toStrictEqual(v5File.data);
+  });
+
+  it('a timed piece round trips', async () => {
+    const { service, mem } = setup(createEmpty());
+    await service.restore(fileOf(await backupText()));
+    const after = await mem.repo.exportAll();
+    expect(after).toStrictEqual(makeFixture());
+    const pieces = after.workoutExercises.find((we) => we.id === 'we-cardio')?.pieces;
+    expect(pieces?.[0]?.startedAt).toBeDefined();
+    expect(pieces?.[1]).not.toHaveProperty('startedAt');
+  });
+
+  /** The fixture plus two cardio exercises in its in-progress workout, the first one timing. */
+  const running = () => {
+    const data = makeFixture();
+    const row = (id: string, order: number) => ({
+      id,
+      workoutId: 'w-live',
+      exerciseId: 'ex-cardio',
+      order,
+      routineItemId: null,
+    });
+    data.workoutExercises.push(
+      { ...row('we-timing', 1), timerStartedAt: '2026-03-12T17:20:00.000Z' },
+      row('we-idle', 2),
+    );
+    return data;
+  };
+
+  it('an in-progress workout with a running timer round trips', async () => {
+    const first = setup(running());
+    const text = await textOf((await first.service.createBackupBlob()).blob);
+    const second = setup(createEmpty());
+    await second.service.restore(fileOf(text));
+    expect(await second.mem.repo.exportAll()).toStrictEqual(running());
+  });
+
+  type Rows = { workoutExercises: { id: string; timerStartedAt?: string }[] };
+  const startOn = (data: Rows, id: string) => {
+    data.workoutExercises.find((we) => we.id === id)!.timerStartedAt = '2026-03-12T17:25:00.000Z';
+  };
+
+  it.each<[string, string]>([
+    ['on a strength exercise', 'we-live'],
+    ['in a finished workout', 'we-cardio'],
+    ['twice in one workout', 'we-idle'],
+  ])('refuses a timer %s', async (_name, id) => {
+    const data = running();
+    // Only the double case keeps the first timer running.
+    if (id !== 'we-idle') {
+      delete data.workoutExercises.find((we) => we.id === 'we-timing')!.timerStartedAt;
+    }
+    startOn(data, id);
+    const text = await textOf((await setup(data).service.createBackupBlob()).blob);
+    expect(await refusal(text)).toContain('missing');
   });
 });

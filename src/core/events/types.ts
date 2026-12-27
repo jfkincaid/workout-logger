@@ -34,6 +34,9 @@ export interface CoreEvents {
     after: Readonly<CardioPiece>;
   };
   'piece.deleted': { workoutId: Id; workoutExerciseId: Id; piece: Readonly<CardioPiece> };
+  'cardioTimer.started': { workoutId: Id; workoutExerciseId: Id; at: IsoDateTime };
+  // `next`: stopped by Next, so a new timer started at the same moment.
+  'cardioTimer.stopped': { workoutId: Id; workoutExerciseId: Id; at: IsoDateTime; next: boolean };
   'exercise.changed': { exerciseId: Id }; // created, edited, archived, unarchived
   'routine.changed': { routineId: Id };
   'data.restored': { at: IsoDateTime }; // everything was replaced; reload any cached state

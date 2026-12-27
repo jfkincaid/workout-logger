@@ -35,6 +35,7 @@ export const SETS_CSV_HEADER = [
   'incline',
   'level',
   'piece_effort',
+  'piece_started_at',
 ] as const;
 
 /** Total paused time of a workout in whole seconds; 0 when never paused. */
@@ -112,7 +113,7 @@ export async function buildSetsCsv(args: {
             set.id,
             ...after,
             'strength',
-            ...['', '', '', '', '', '', ''], // the cardio columns
+            ...['', '', '', '', '', '', '', ''], // the cardio columns
           ]),
         );
       }
@@ -136,6 +137,7 @@ export async function buildSetsCsv(args: {
             piece.incline,
             piece.level,
             piece.effort,
+            piece.startedAt,
           ]),
         );
       }
