@@ -115,6 +115,13 @@ What `/review-milestone N` and `/final-gate` check, and how they record it. Revi
 - Version shows in Settings and `package.json` is `1.0.0`.
 - Browser tests (fix 3a): the "Browser tests" CI job ran on the last merges and passed; the tests use web-first waits (`git grep -n "waitForTimeout" e2e` finds nothing); `retries` is 0; `e2e/` imports nothing from `src/`.
 
+**M10 Cardio** (the range since `m9` also holds the follow-ups merged after version 0.9.0, from 38a to 35b; they were checked in their own pull requests, so read them in risk order but don't re-review them line by line)
+- Schema version 5 with the frozen `backup-v4.json` and its test; files at versions 1 to 4 and an old undo copy still restore; restore refuses pieces on a strength exercise and sets on a cardio one; a database made at version 4 opens at 5 unchanged.
+- Strength math ignores cardio: run the reviewer's own throwaway test with a workout that has both, and check that History's hard sets and volume and the Data screen's two cards give the same numbers with and without the cardio exercise. Logging a piece never starts the rest timer.
+- `repeatPieces`, `actualOrder` and the 12-hour finish use pieces; swap is blocked once a piece exists; an exercise's `type` can't change after it is made.
+- CSV: the eight new columns are last, strength rows otherwise unchanged, one row per piece with the strength columns empty.
+- iPhone: log a steady treadmill walk and a bike interval session (Add interval, Repeat last 2), edit and delete a piece, check workout detail, History and the CSV, and that the entry row fits at 320 px in light and dark mode.
+
 ## 6. Recording the review
 
 1. **STATUS.md review log:** add an entry at the top: date, "Milestone N", the model used, verdict, up to five findings in one line each.
