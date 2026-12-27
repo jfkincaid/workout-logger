@@ -4,6 +4,20 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-27: Milestone 10, cardio (tasks 42 to 49)
+
+**What happened:** Joel asked how to add cardio (treadmill, elliptical, running, walking). The planner proposed cardio as a second kind of exercise that logs time; Joel asked for both steady blocks and intervals, asked about boxing out of curiosity, then said "write up the plan".
+
+**Decision:** exercises get a `type`, strength or cardio. A cardio exercise logs pieces of time (minutes required; miles, machine settings and a 0 to 10 effort optional); a block is one piece, intervals are several, with **Add interval** and **Repeat last 2** hidden until used. Pieces live on the workout exercise, not in the sets table, so volume, hard sets, last time's sets, the Data screen and the rest timer can't pick them up. Schema version 5. Eight cardio built-ins; boxing and the rest are custom cardio exercises. No machine calories. Research and the full design: `docs/data-model.md` section 4.6.
+
+**Refined from the first proposal:** the first idea was one machine setting per piece. Treadmills now offer speed and incline, and ellipticals level and incline, because incline changes the effort of walking about as much as speed does (ACSM walking equation). Each exercise lists its own settings: bikes, rowers and stair climbers show one box (level), outdoor walks and runs none. Joel can switch treadmills back to one setting before task 43.
+
+**Later, not in this milestone:** a Data card for weekly cardio minutes against the 150-minute guideline. Counting vigorous minutes double needs a moderate or vigorous rule that the research doesn't settle well, so that spec should decide it with Joel.
+
+**Plan change:** PLAN.md's non-goal on cardio now notes milestone 10; milestones.md, REVIEW.md (M10 checklist), and docs sections 4.6, 6.5 and 10 describe it.
+
+---
+
 ## 2026-12-24: A Data screen, built on the phone (fixes 35a, 35b)
 
 **What happened:** Joel sent his latest CSV export (about three weeks of workouts) and asked which charts and analyses fit this much data, whether they can run with nothing but the data on the phone, and to see the code so he can learn from it. A planning page ("Data tab: sample charts and plan", Claude artifact) showed five sample charts from his export (kept off the repository, which holds no real workout data), research for each, a data check, and a code walkthrough with R beside the TypeScript.

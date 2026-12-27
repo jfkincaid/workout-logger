@@ -80,7 +80,7 @@ Joel's two principles for every feature and UI decision, in his words (Dec 5, 20
 - No analytics, telemetry, ads or third-party scripts.
 - No kilogram setting in the interface (the data allows it; the UI comes later).
 - No progress charts (later, as plugins).
-- No cardio, nutrition or body weight tracking (possible later plugins).
+- No cardio, nutrition or body weight tracking (possible later plugins). Cardio was added after version 0.9.0 as milestone 10 (Joel, 2026-12-27); nutrition and body weight are still out.
 - No plugins loaded from the internet. Plugins are compiled into the app.
 - No Apple Health integration (needs the native app).
 - No assisted-machine negative weights, supersets or drop-set grouping in version 1.
@@ -97,6 +97,7 @@ Joel's two principles for every feature and UI decision, in his words (Dec 5, 20
 7. Calendar (36)
 8. Exercise library and custom exercises (36a, 37)
 9. iPhone polish and version 1.0 (37c, 37d, fix 33c, 37e, 37f, 37g, 38 to 41)
+10. Cardio: time-based exercises, blocks and intervals (42 to 49)
 
 Details and the task index: docs/milestones.md.
 
