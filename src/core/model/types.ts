@@ -8,6 +8,11 @@ export type SetKind = 'warmup' | 'working';
 export type WeightMeans = 'total' | 'each';
 /** Both sides together ('bilateral') or one side at a time ('unilateral', reps per side). */
 export type Sides = 'bilateral' | 'unilateral';
+/** Lifting (sets of weight and reps) or cardio (timed pieces). */
+export type ExerciseType = 'strength' | 'cardio';
+/** A machine setting a cardio piece can record. */
+export type CardioSetting = 'speed' | 'incline' | 'level';
+export type DistanceUnit = 'mi' | 'km';
 
 export type Equipment =
   | 'barbell'
@@ -49,6 +54,8 @@ export interface Exercise {
   secondaryMuscles: Muscle[];
   weightMeans?: WeightMeans; // absent = 'total'; 'each' = one dumbbell, stack or side
   sides?: Sides; // absent = 'bilateral'; 'unilateral' = one side at a time, reps per side
+  type?: ExerciseType; // absent = 'strength'
+  cardioSettings?: CardioSetting[]; // cardio only: the settings its entry row offers, in this order; absent = none
   source: 'builtin' | 'custom';
   builtinKey?: string; // stable key from exercises.json, e.g. "bench-press-barbell"; builtin only
   archived: boolean;
@@ -109,6 +116,23 @@ export interface WorkoutExercise {
   routineItemId: Id | null; // set when it came from a routine item
   restSeconds?: number; // overrides the default rest for this workout
   notes?: string;
+  pieces?: CardioPiece[]; // cardio exercises only, sorted by order; absent = none logged
+}
+
+/** One timed piece of a cardio exercise. A steady block is one piece; intervals are several. */
+export interface CardioPiece {
+  id: Id;
+  order: number; // 0-based within the workout exercise
+  seconds: number; // whole seconds, 1 to 86400
+  distance: number | null; // >= 0, in distanceUnit; null = not recorded
+  distanceUnit: DistanceUnit; // 'mi' for everything logged in this version
+  speed: number | null; // in distanceUnit per hour (mph); null = not recorded
+  incline: number | null; // percent grade, -10 to 40; null = not recorded
+  level: number | null; // machine resistance or level, 0 to 100; null = not recorded
+  effort: number | null; // whole number 0 to 10, same scale as sessionEffort; null = not rated
+  completedAt: IsoDateTime; // when it was logged (editable for past workouts)
+  createdAt: IsoDateTime;
+  updatedAt: IsoDateTime;
 }
 
 export interface WorkoutSet {

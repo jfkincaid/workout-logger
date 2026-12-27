@@ -1,5 +1,7 @@
 import 'fake-indexeddb/auto';
+import Dexie from 'dexie';
 import { describe, expect, it } from 'vitest';
+import v4File from '../core/backup/__fixtures__/backup-v4.json';
 import { makeFixture } from '../core/backup/__fixtures__/makeFixture';
 import { createBackupService } from '../core/backup/backupService';
 import { EventBus } from '../core/events/eventBus';
@@ -37,5 +39,49 @@ describe('backup on Dexie', () => {
     expect(await b.service.canUndoRestore()).toBe(true);
     await b.service.undoRestore();
     expect((await b.repository.counts()).workouts).toBe(0);
+  });
+
+  it('restores a cardio backup over a seeded database and backs up the same data', async () => {
+    const repository = createDexieRepository(new WorkoutLoggerDb('backup-cardio'));
+    const service = createBackupService({
+      repository,
+      settings: createSettingsService(repository),
+      events: new EventBus<CoreEvents>(),
+      clock: () => new Date('2026-06-15T12:00:00.000Z'),
+      appVersion: '0.0.0',
+    });
+    await repository.replaceAll(makeFixture());
+    const text = await (await service.createBackupBlob()).blob.text();
+    await service.restore(new File([text], 'b.json'));
+    const again = await (await service.createBackupBlob()).blob.text();
+    const data = (JSON.parse(again) as { data: ReturnType<typeof makeFixture> }).data;
+    expect(data).toEqual((JSON.parse(text) as { data: unknown }).data);
+    expect(data.workoutExercises.find((we) => we.id === 'we-cardio')?.pieces).toHaveLength(2);
+  });
+
+  it('opens a version 4 database at version 5 with its rows unchanged', async () => {
+    const old = new Dexie('upgrade-v4');
+    old.version(4).stores({
+      exercises: 'id, &builtinKey, name, archived',
+      routines: 'id, name, archived',
+      workouts: 'id, status, localDate, startedAt',
+      workoutExercises: 'id, workoutId, exerciseId, [workoutId+order]',
+      sets: 'id, workoutId, workoutExerciseId, exerciseId, completedAt, [exerciseId+completedAt]',
+      settings: 'key',
+      pluginData: '[pluginId+key], pluginId',
+      pluginMeta: 'pluginId',
+      meta: 'key',
+    });
+    const tables = Object.entries(v4File.data) as [string, object[]][];
+    for (const [name, rows] of tables) await old.table(name).bulkAdd(structuredClone(rows));
+    const before = await Promise.all(tables.map(([name]) => old.table(name).toArray()));
+    old.close();
+
+    const db = new WorkoutLoggerDb('upgrade-v4');
+    await db.open();
+    expect(db.verno).toBe(5);
+    const after = await Promise.all(tables.map(([name]) => db.table(name).toArray()));
+    expect(after).toStrictEqual(before);
+    db.close();
   });
 });

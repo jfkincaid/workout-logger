@@ -23,6 +23,10 @@ export type {
   SetKind,
   WeightUnit,
   Muscle,
+  CardioPiece,
+  ExerciseType,
+  CardioSetting,
+  DistanceUnit,
 } from '../core/model/types';
 export type { CoreEvents, CoreEventName, Disposer } from '../core/events/types';
 

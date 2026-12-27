@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   capitalizeWords,
+  isValidDistance,
+  isValidEffort,
+  isValidIncline,
+  isValidLevel,
   isValidName,
+  isValidPieceSeconds,
+  isValidSpeed,
   isValidReps,
   isValidRir,
   isValidWeight,
@@ -45,6 +51,30 @@ describe('RIR limits (integer 0 to 10 or null)', () => {
     expect(isValidRir(-1)).toBe(false);
     expect(isValidRir(11)).toBe(false);
     expect(isValidRir(2.5)).toBe(false);
+  });
+});
+
+describe.each([
+  { name: 'piece seconds', isValid: isValidPieceSeconds, min: 1, max: 86_400, whole: true },
+  { name: 'distance', isValid: isValidDistance, min: 0, max: 1000, whole: false },
+  { name: 'speed', isValid: isValidSpeed, min: 0, max: 50, whole: false },
+  { name: 'incline', isValid: isValidIncline, min: -10, max: 40, whole: false },
+  { name: 'level', isValid: isValidLevel, min: 0, max: 100, whole: false },
+  { name: 'effort', isValid: isValidEffort, min: 0, max: 10, whole: true },
+])('$name limits', ({ isValid, min, max, whole }) => {
+  it('accepts the edges', () => {
+    expect(isValid(min)).toBe(true);
+    expect(isValid(max)).toBe(true);
+  });
+  it('rejects one past each end and non-numbers', () => {
+    expect(isValid(min - 1)).toBe(false);
+    expect(isValid(max + 1)).toBe(false);
+    expect(isValid(Number.NaN)).toBe(false);
+    expect(isValid(Number.POSITIVE_INFINITY)).toBe(false);
+    expect(isValid(Number.NEGATIVE_INFINITY)).toBe(false);
+  });
+  it(whole ? 'rejects fractions' : 'accepts fractions', () => {
+    expect(isValid(min + 1.5)).toBe(!whole);
   });
 });
 

@@ -9,3 +9,4 @@ Every change to `src/plugin-api/index.ts` gets a dated line here, breaking or no
 - 2026-12-06: Added the `workoutDetail.summary` slot and re-exported the `Muscle` type (not breaking; API version stays 1).
 - 2026-12-09: Added the `workout.reopened` event, sent when a finished workout is put back in progress (not breaking; API version stays 1).
 - 2026-12-12: `Workout` gains optional `sessionEffort` and `sessionEffortAt` (not breaking; `PLUGIN_API_VERSION` stays 1).
+- 2026-12-27: `Exercise` gains optional `type` and `cardioSettings`, `WorkoutExercise` gains optional `pieces`, and the `CardioPiece`, `ExerciseType`, `CardioSetting` and `DistanceUnit` types are exported (not breaking; `PLUGIN_API_VERSION` stays 1).

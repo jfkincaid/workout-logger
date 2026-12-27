@@ -1,6 +1,20 @@
 import { z } from 'zod';
 import type { DataSnapshot } from '../../storage/repository';
 import type { IsoDateTime } from '../model/types';
+import {
+  DISTANCE_MAX,
+  DISTANCE_MIN,
+  EFFORT_MAX,
+  EFFORT_MIN,
+  INCLINE_MAX,
+  INCLINE_MIN,
+  LEVEL_MAX,
+  LEVEL_MIN,
+  PIECE_SECONDS_MAX,
+  PIECE_SECONDS_MIN,
+  SPEED_MAX,
+  SPEED_MIN,
+} from '../model/validation';
 
 export const BACKUP_FORMAT = 'workout-logger-backup';
 
@@ -54,6 +68,8 @@ const exerciseSchema = z.object({
   secondaryMuscles: z.array(muscle),
   weightMeans: z.enum(['total', 'each']).optional(),
   sides: z.enum(['bilateral', 'unilateral']).optional(),
+  type: z.enum(['strength', 'cardio']).optional(),
+  cardioSettings: z.array(z.enum(['speed', 'incline', 'level'])).optional(),
   source: z.enum(['builtin', 'custom']),
   builtinKey: z.string().optional(),
   archived: z.boolean(),
@@ -108,6 +124,21 @@ const workoutSchema = z
     message: 'sessionEffort and sessionEffortAt go together',
   });
 
+const pieceSchema = z.object({
+  id: z.string().min(1),
+  order: z.number().int().min(0),
+  seconds: z.number().int().min(PIECE_SECONDS_MIN).max(PIECE_SECONDS_MAX),
+  distance: z.number().min(DISTANCE_MIN).max(DISTANCE_MAX).nullable(),
+  distanceUnit: z.enum(['mi', 'km']),
+  speed: z.number().min(SPEED_MIN).max(SPEED_MAX).nullable(),
+  incline: z.number().min(INCLINE_MIN).max(INCLINE_MAX).nullable(),
+  level: z.number().min(LEVEL_MIN).max(LEVEL_MAX).nullable(),
+  effort: z.number().int().min(EFFORT_MIN).max(EFFORT_MAX).nullable(),
+  completedAt: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
 const workoutExerciseSchema = z.object({
   id: z.string().min(1),
   workoutId: z.string().min(1),
@@ -116,6 +147,7 @@ const workoutExerciseSchema = z.object({
   routineItemId: z.string().nullable(),
   restSeconds: z.number().optional(),
   notes: z.string().optional(),
+  pieces: z.array(pieceSchema).optional(),
 });
 
 const setSchema = z.object({
