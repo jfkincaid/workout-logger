@@ -135,3 +135,5 @@ Exercises can be strength or cardio. A cardio exercise logs time, with optional 
 | 47 | [Custom cardio exercises, Cardio filter, and cardio in routines](tasks/47-custom-cardio-exercises-library-and-routines.md) | 45 |
 | 48 | [Cardio in the CSV](tasks/48-cardio-in-the-csv.md) | 44 |
 | 49 | [Cardio in History](tasks/49-cardio-in-history.md) | 44, 46 |
+| 50 | [Cardio timer, data and service (schema version 6)](tasks/50-cardio-timer-data-and-service.md) | 44, 46, 48 |
+| 51 | [Start, Stop and Next on the cardio card](tasks/51-cardio-timer-on-the-card.md) | 50 |

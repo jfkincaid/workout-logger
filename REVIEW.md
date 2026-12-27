@@ -119,7 +119,8 @@ What `/review-milestone N` and `/final-gate` check, and how they record it. Revi
 - Schema version 5 with the frozen `backup-v4.json` and its test; files at versions 1 to 4 and an old undo copy still restore; restore refuses pieces on a strength exercise and sets on a cardio one; a database made at version 4 opens at 5 unchanged.
 - Strength math ignores cardio: run the reviewer's own throwaway test with a workout that has both, and check that History's hard sets and volume and the Data screen's two cards give the same numbers with and without the cardio exercise. Logging a piece never starts the rest timer.
 - `repeatPieces`, `actualOrder` and the 12-hour finish use pieces; swap is blocked once a piece exists; an exercise's `type` can't change after it is made.
-- CSV: the eight new columns are last, strength rows otherwise unchanged, one row per piece with the strength columns empty.
+- Timer (50, 51): schema version 6 with the frozen `backup-v5.json`; one timer per workout; pause and an ordinary finish log the running piece, the 12-hour finish discards it; a timed piece's `startedAt` plus `seconds` is its `completedAt` (to the second); the clock is right after a reload.
+- CSV: the eight new columns, then `piece_started_at`, are last, strength rows otherwise unchanged, one row per piece with the strength columns empty.
 - iPhone: log a steady treadmill walk and a bike interval session (Add interval, Repeat last 2), edit and delete a piece, check workout detail, History and the CSV, and that the entry row fits at 320 px in light and dark mode.
 
 ## 6. Recording the review

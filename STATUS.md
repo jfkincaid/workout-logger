@@ -59,6 +59,8 @@ Builders: change only your task's row, inside your pull request. On `main` a row
 | 47 | [Custom cardio exercises, Cardio filter, and cardio in routines](docs/tasks/47-custom-cardio-exercises-library-and-routines.md) | 10 | 45 | todo | |
 | 48 | [Cardio in the CSV](docs/tasks/48-cardio-in-the-csv.md) | 10 | 44 | todo | |
 | 49 | [Cardio in History](docs/tasks/49-cardio-in-history.md) | 10 | 44, 46 | todo | |
+| 50 | [Cardio timer, data and service (schema version 6)](docs/tasks/50-cardio-timer-data-and-service.md) | 10 | 44, 46, 48 | todo | |
+| 51 | [Start, Stop and Next on the cardio card](docs/tasks/51-cardio-timer-on-the-card.md) | 10 | 50 | todo | |
 
 ## Milestone tags
 

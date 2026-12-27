@@ -4,6 +4,16 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-27: A Start and Stop timer for cardio (tasks 50, 51)
+
+**What happened:** Joel asked whether he starts and ends a cardio session so the timing is right. In the milestone 10 plan he types the minutes, and a piece's start is only a guess. He said yes to planning a timer, then "Write the plan".
+
+**Decision:** Start, Stop and Next on the cardio card, with only the start moment stored (`WorkoutExercise.timerStartedAt`) so a lock or a reopen loses nothing, and timed pieces carry `startedAt` for an exact heart rate join. Stop opens the edit sheet for miles and effort; Next starts the next interval with no gap. Pause and Finish stop it; the 12-hour finish discards it. Schema version 6, and one more CSV column, `piece_started_at`. Typing minutes stays. Built after task 49, since it uses the edit sheet (46) and the CSV (48).
+
+**Plan change:** milestone 10 grows to tasks 42 to 51; docs sections 4.6, 6.5 and 10 describe the timer.
+
+---
+
 ## 2026-12-27: Milestone 10, cardio (tasks 42 to 49)
 
 **What happened:** Joel asked how to add cardio (treadmill, elliptical, running, walking). The planner proposed cardio as a second kind of exercise that logs time; Joel asked for both steady blocks and intervals, asked about boxing out of curiosity, then said "write up the plan".
