@@ -40,6 +40,8 @@ function setup() {
     'piece.logged',
     'piece.edited',
     'piece.deleted',
+    'cardioTimer.started',
+    'cardioTimer.stopped',
     'exercise.changed',
   ] as const) {
     events.on(name, (p) => {
@@ -1187,5 +1189,190 @@ describe('cardio pieces (task 44)', () => {
     const piece = await s.workouts.logPiece(we.id, block);
     expect((await s.repo.getWorkout(workout.id))?.pauses[0]?.endedAt).toBe(piece.createdAt);
     expect(s.names()).toEqual(['piece.logged', 'workout.unpaused']);
+  });
+});
+
+describe('cardio timer (task 50)', () => {
+  const extras = { distance: null, speed: 3, incline: null, level: null, effort: null };
+  const T = Date.parse('2026-11-30T15:00:00.000Z');
+  let now: number;
+  let s: ReturnType<typeof setup>;
+  let workouts: ReturnType<typeof createWorkoutService>;
+  const advance = (seconds: number) => (now += seconds * 1000);
+  const iso = () => new Date(now).toISOString();
+
+  // A clock that moves only when a test says so, so times come out exact.
+  beforeEach(() => {
+    s = setup();
+    now = T;
+    const events = new EventBus<CoreEvents>();
+    for (const name of [
+      'piece.logged',
+      'cardioTimer.started',
+      'cardioTimer.stopped',
+      'workout.paused',
+      'workout.finished',
+    ] as const) {
+      events.on(name, (p) => void s.log.push([name, p]));
+    }
+    workouts = createWorkoutService({
+      repository: s.repo,
+      settings: s.settings,
+      events,
+      clock: () => new Date(now),
+      timeZone: () => 'America/New_York',
+    });
+  });
+
+  async function start() {
+    const walk = await seedExercise(s, 'Treadmill walk');
+    await s.repo.putExercise({ ...walk, type: 'cardio' });
+    const squat = await seedExercise(s);
+    const workout = await workouts.startWorkout();
+    const we = await workouts.addExercise(workout.id, walk.id);
+    const lift = await workouts.addExercise(workout.id, squat.id);
+    s.log.length = 0;
+    return { walk, squat, workout, we, lift };
+  }
+
+  const stored = async (workoutId: string, id: string) =>
+    (await s.repo.listWorkoutExercises(workoutId)).find((x) => x.id === id)!;
+
+  it('times a piece from Start to Stop', async () => {
+    const { workout, we } = await start();
+    await workouts.startCardioTimer(we.id);
+    const startedAt = iso();
+    expect((await stored(workout.id, we.id)).timerStartedAt).toBe(startedAt);
+    advance(95.4);
+    const piece = await workouts.stopCardioTimer(we.id, extras);
+    expect(piece).toMatchObject({ ...extras, seconds: 95, startedAt, completedAt: iso() });
+    expect(Date.parse(piece.completedAt) - Date.parse(startedAt)).toBe(95_400);
+    const row = await stored(workout.id, we.id);
+    expect(row).not.toHaveProperty('timerStartedAt');
+    expect(row.pieces).toEqual([piece]);
+    expect(s.names()).toEqual(['cardioTimer.started', 'piece.logged', 'cardioTimer.stopped']);
+  });
+
+  it('starts the next piece at the same moment with Next', async () => {
+    const { workout, we } = await start();
+    await workouts.startCardioTimer(we.id);
+    advance(30);
+    const first = await workouts.stopCardioTimer(we.id, extras, { next: true });
+    expect((await stored(workout.id, we.id)).timerStartedAt).toBe(first.completedAt);
+    expect(s.log[s.log.length - 1]?.[1]).toMatchObject({ next: true });
+    advance(60);
+    const second = await workouts.stopCardioTimer(we.id, extras);
+    expect(second).toMatchObject({ order: 1, seconds: 60, startedAt: first.completedAt });
+  });
+
+  it('logs at least one second, and refuses bad extras or a Stop with no timer', async () => {
+    const { we } = await start();
+    await expect(workouts.stopCardioTimer(we.id, extras)).rejects.toBeInstanceOf(ValidationError);
+    await expect(workouts.cancelCardioTimer(we.id)).rejects.toBeInstanceOf(ValidationError);
+    await workouts.startCardioTimer(we.id);
+    await expect(workouts.stopCardioTimer(we.id, { ...extras, speed: 99 })).rejects.toThrow(
+      /^speed /,
+    );
+    expect((await workouts.stopCardioTimer(we.id, extras)).seconds).toBe(1);
+  });
+
+  it('refuses a second timer, a strength exercise, a pause and a finished workout', async () => {
+    const { walk, workout, we, lift } = await start();
+    const other = await workouts.addExercise(workout.id, walk.id);
+    await expect(workouts.startCardioTimer(lift.id)).rejects.toBeInstanceOf(ValidationError);
+    await workouts.startCardioTimer(we.id);
+    await expect(workouts.startCardioTimer(we.id)).rejects.toBeInstanceOf(ValidationError);
+    await expect(workouts.startCardioTimer(other.id)).rejects.toBeInstanceOf(ValidationError);
+    await workouts.cancelCardioTimer(we.id);
+    await workouts.pauseWorkout(workout.id);
+    await expect(workouts.startCardioTimer(we.id)).rejects.toBeInstanceOf(ValidationError);
+    await workouts.finishWorkout(workout.id);
+    await expect(workouts.startCardioTimer(we.id)).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it('cancels without logging', async () => {
+    const { workout, we } = await start();
+    await workouts.startCardioTimer(we.id);
+    advance(20);
+    await workouts.cancelCardioTimer(we.id);
+    const row = await stored(workout.id, we.id);
+    expect(row).not.toHaveProperty('timerStartedAt');
+    expect(row).not.toHaveProperty('pieces');
+    expect(s.names()).toEqual(['cardioTimer.started', 'cardioTimer.stopped']);
+    expect(s.log[1]?.[1]).toMatchObject({ next: false });
+  });
+
+  it('stops and logs the timer on pause', async () => {
+    const { workout, we } = await start();
+    await workouts.startCardioTimer(we.id);
+    advance(40);
+    await workouts.pauseWorkout(workout.id);
+    const row = await stored(workout.id, we.id);
+    expect(row).not.toHaveProperty('timerStartedAt');
+    expect(row.pieces?.[0]).toMatchObject({ seconds: 40, completedAt: iso(), speed: null });
+    expect(s.names()).toEqual([
+      'cardioTimer.started',
+      'piece.logged',
+      'cardioTimer.stopped',
+      'workout.paused',
+    ]);
+  });
+
+  it('stops and logs the timer on an ordinary finish, keeping the order done', async () => {
+    const { workout, we, lift } = await start();
+    await workouts.moveExercise(we.id, 'down'); // planned second, but the only one done
+    await workouts.startCardioTimer(we.id);
+    advance(50);
+    await workouts.finishWorkout(workout.id);
+    const row = await stored(workout.id, we.id);
+    expect(row).not.toHaveProperty('timerStartedAt');
+    expect(row.order).toBe(0);
+    expect((await stored(workout.id, lift.id)).order).toBe(1);
+    expect(row.pieces?.[0]).toMatchObject({ seconds: 50, completedAt: iso() });
+    expect(s.names()).toEqual([
+      'cardioTimer.started',
+      'piece.logged',
+      'cardioTimer.stopped',
+      'workout.finished',
+    ]);
+  });
+
+  it('cancels the timer on a finish with an earlier time', async () => {
+    const { workout, we } = await start();
+    advance(60);
+    const earlier = iso();
+    await workouts.startCardioTimer(we.id);
+    advance(13 * 3600);
+    await workouts.finishWorkout(workout.id, { finishedAt: earlier });
+    const row = await stored(workout.id, we.id);
+    expect(row).not.toHaveProperty('timerStartedAt');
+    expect(row).not.toHaveProperty('pieces');
+    expect(s.names()).toEqual(['cardioTimer.started', 'cardioTimer.stopped', 'workout.finished']);
+  });
+
+  it('refuses a swap while the timer runs', async () => {
+    const { squat, we } = await start();
+    await workouts.startCardioTimer(we.id);
+    await expect(workouts.swapExercise(we.id, squat.id)).rejects.toBeInstanceOf(SwapNotAllowed);
+  });
+
+  it('drops startedAt when a timed piece gets a new time, not on other edits', async () => {
+    const { we } = await start();
+    const timed = async () => {
+      await workouts.startCardioTimer(we.id);
+      advance(30);
+      return workouts.stopCardioTimer(we.id, extras);
+    };
+    const a = await timed();
+    const kept = await workouts.editPiece(we.id, a.id, { effort: 6, seconds: 30 });
+    expect(kept.startedAt).toBe(a.startedAt);
+    expect(await workouts.editPiece(we.id, a.id, { seconds: 45 })).not.toHaveProperty('startedAt');
+    const b = await timed();
+    const moved = await workouts.editPiece(we.id, b.id, { completedAt: new Date(T).toISOString() });
+    expect(moved).not.toHaveProperty('startedAt');
+    const c = await timed();
+    const [copy] = await workouts.repeatPieces(we.id, 1);
+    expect(c.startedAt).toBeDefined();
+    expect(copy).not.toHaveProperty('startedAt');
   });
 });

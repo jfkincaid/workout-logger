@@ -64,7 +64,7 @@ Go to More, then **Backup & export**.
 
 **Export sets (CSV)**, also on Backup & export, makes `workout-logger-sets-YYYY-MM-DD.csv`: one row per set, finished workouts only, oldest first. It is for spreadsheets, R or Python, and cannot be restored. Columns:
 
-`date, workout_start, time_zone, workout_name, exercise, equipment, primary_muscle, exercise_order, set_order, set_kind, weight, weight_unit, weight_means, sides, reps, rir, completed_at, logged_at, workout_id, exercise_id, set_id, workout_paused_seconds, workout_end, session_effort, session_effort_at, exercise_note, exercise_type, piece_seconds, distance, distance_unit, speed, incline, level, piece_effort`
+`date, workout_start, time_zone, workout_name, exercise, equipment, primary_muscle, exercise_order, set_order, set_kind, weight, weight_unit, weight_means, sides, reps, rir, completed_at, logged_at, workout_id, exercise_id, set_id, workout_paused_seconds, workout_end, session_effort, session_effort_at, exercise_note, exercise_type, piece_seconds, distance, distance_unit, speed, incline, level, piece_effort, piece_started_at`
 
 - `date` is the local date. Times are ISO UTC. `time_zone` is the workout's own time zone.
 - `completed_at` can be edited later; `logged_at` is when the set was first logged and never changes.
@@ -74,6 +74,7 @@ Go to More, then **Backup & export**.
 - `exercise_note` is the note you added to that exercise in the workout, repeated on each of its sets; empty when there is none.
 - `weight_means` is `total` or `each`, and `sides` is `bilateral` or `unilateral`. `weight` and `reps` are as you typed them: when `weight_means` is `each`, the total is `weight` times 2, and when `sides` is `unilateral`, reps are per side.
 - Cardio rows have `exercise_type` `cardio`, one row per piece (a steady block is one piece), with the weight, reps and RIR columns empty. `piece_seconds` is its time, `speed` is mph and `incline` is percent. A piece covers about the `piece_seconds` before its `completed_at` when it was logged live.
+- `piece_started_at` is filled only when the app timed the piece with Start; then the piece ran from `piece_started_at` to `completed_at`.
 
 ### Data
 

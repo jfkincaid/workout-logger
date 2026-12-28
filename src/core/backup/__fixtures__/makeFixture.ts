@@ -152,6 +152,7 @@ export function makeFixture(): DataSnapshot {
         incline: 10,
         level: 4,
         effort: 6,
+        startedAt: cardioAt(20), // timed: completedAt minus its 600 seconds
         ...times(30),
       },
       {

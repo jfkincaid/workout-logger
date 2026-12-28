@@ -134,6 +134,7 @@ const pieceSchema = z.object({
   incline: z.number().min(INCLINE_MIN).max(INCLINE_MAX).nullable(),
   level: z.number().min(LEVEL_MIN).max(LEVEL_MAX).nullable(),
   effort: z.number().int().min(EFFORT_MIN).max(EFFORT_MAX).nullable(),
+  startedAt: z.string().optional(),
   completedAt: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -148,6 +149,7 @@ const workoutExerciseSchema = z.object({
   restSeconds: z.number().optional(),
   notes: z.string().optional(),
   pieces: z.array(pieceSchema).optional(),
+  timerStartedAt: z.string().optional(),
 });
 
 const setSchema = z.object({

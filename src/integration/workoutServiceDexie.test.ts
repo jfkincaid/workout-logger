@@ -171,6 +171,27 @@ describe('workoutService on the real Dexie repository', () => {
     ]);
   });
 
+  it('times two cardio pieces back to back', async () => {
+    const walk = await s.exercises.createCustom({
+      name: 'Treadmill walk',
+      equipment: 'machine',
+      primaryMuscle: 'full_body',
+    });
+    await s.repo.putExercise({ ...walk, type: 'cardio' });
+    const w = await s.workouts.startWorkout();
+    const we = await s.workouts.addExercise(w.id, walk.id);
+    const extras = { distance: null, speed: null, incline: null, level: null, effort: null };
+    await s.workouts.startCardioTimer(we.id);
+    const a = await s.workouts.stopCardioTimer(we.id, extras, { next: true });
+    const b = await s.workouts.stopCardioTimer(we.id, extras);
+
+    const detail = await createHistoryService({ repository: s.repo }).getWorkout(w.id);
+    const row = detail?.exercises[0]?.workoutExercise;
+    expect(row).not.toHaveProperty('timerStartedAt');
+    expect(row?.pieces).toEqual([a, b]);
+    expect(b.startedAt).toBe(a.completedAt);
+  });
+
   it('discards a workout and everything in it', async () => {
     const ex = await s.exercises.createCustom({
       name: 'Squat',
@@ -295,7 +316,7 @@ describe('opening a version 2 database', () => {
 });
 
 describe('opening a version 3 database', () => {
-  it('opens as version 5 with its workouts unchanged', async () => {
+  it('opens as version 6 with its workouts unchanged', async () => {
     const name = `upgrade-test-${++dbCount}`;
     const old = new Dexie(name);
     old.version(3).stores({
@@ -324,7 +345,7 @@ describe('opening a version 3 database', () => {
     old.close();
     const db = new WorkoutLoggerDb(name);
     expect(await db.workouts.toArray()).toEqual([stored]);
-    expect(db.verno).toBe(5);
+    expect(db.verno).toBe(6);
     db.close();
   });
 });

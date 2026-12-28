@@ -24,6 +24,7 @@ import {
   isValidSpeed,
   isValidWeight,
   normalizeName,
+  PIECE_SECONDS_MAX,
 } from '../model/validation';
 import {
   ActiveWorkoutExists,
@@ -63,6 +64,17 @@ export interface PieceInput {
 
 export type PieceEdit = Partial<PieceInput> & { completedAt?: IsoDateTime };
 
+/** What a timed piece records besides its time, which the timer works out. */
+export type TimedPieceInput = Omit<PieceInput, 'seconds'>;
+
+const NO_EXTRAS: TimedPieceInput = {
+  distance: null,
+  speed: null,
+  incline: null,
+  level: null,
+  effort: null,
+};
+
 export interface WorkoutService {
   /**
    * Refuses (`ActiveWorkoutExists`) if one is already in progress. With `routineId`, the routine's
@@ -78,7 +90,7 @@ export interface WorkoutService {
     opts?: { afterWorkoutExerciseId?: Id },
   ): Promise<WorkoutExercise>;
   removeExercise(workoutExerciseId: Id): Promise<void>;
-  /** Only while the exercise has no sets and no pieces; otherwise throws `SwapNotAllowed`. */
+  /** Only while the exercise has no sets, no pieces and no running timer; otherwise throws `SwapNotAllowed`. */
   swapExercise(workoutExerciseId: Id, newExerciseId: Id): Promise<WorkoutExercise>;
   moveExercise(workoutExerciseId: Id, direction: 'up' | 'down'): Promise<void>;
   /** `undefined` clears the override so the default applies again. */
@@ -103,8 +115,25 @@ export interface WorkoutService {
   repeatPieces(workoutExerciseId: Id, count: number): Promise<CardioPiece[]>;
 
   /**
+   * Starts timing a piece. Only on a cardio exercise of a workout that is in progress, not paused
+   * and has no other timer running (`ValidationError`). Emits `cardioTimer.started`.
+   */
+  startCardioTimer(workoutExerciseId: Id): Promise<void>;
+  /**
+   * Logs the running timer as a piece with `startedAt`. With `next`, the next timer starts at the
+   * same moment. Emits `piece.logged`, then `cardioTimer.stopped`.
+   */
+  stopCardioTimer(
+    workoutExerciseId: Id,
+    extras: TimedPieceInput,
+    opts?: { next?: boolean },
+  ): Promise<CardioPiece>;
+  /** Drops the running timer and logs nothing. Emits `cardioTimer.stopped`. */
+  cancelCardioTimer(workoutExerciseId: Id): Promise<void>;
+
+  /**
    * Starts a pause on a workout in progress (`WorkoutNotInProgress` if it is finished or already
-   * paused). Emits `workout.paused`.
+   * paused). A running cardio timer is stopped and logged first. Emits `workout.paused`.
    */
   pauseWorkout(workoutId: Id): Promise<Workout>;
   /** Ends the open pause (`WorkoutNotInProgress` if the workout is not paused). Emits `workout.unpaused`. */
@@ -121,7 +150,8 @@ export interface WorkoutService {
   /**
    * `finishedAt` defaults to now. It may not be before the workout started or after now
    * (`ValidationError`). The exercises are saved in the order they were done (by each one's
-   * first logged set or piece); exercises with neither follow in planned order.
+   * first logged set or piece); exercises with neither follow in planned order. A running cardio
+   * timer is stopped and logged; with an earlier `finishedAt` it is cancelled instead.
    */
   finishWorkout(workoutId: Id, opts?: { finishedAt?: IsoDateTime }): Promise<Workout>;
   discardWorkout(workoutId: Id): Promise<void>;
@@ -335,6 +365,65 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
     return added;
   };
 
+  /** Removes a running timer without logging anything. */
+  const cancelTimer = async (
+    we: WorkoutExercise,
+    workout: Workout,
+    at: IsoDateTime,
+    emit: Emit,
+  ): Promise<void> => {
+    const next: WorkoutExercise = { ...we };
+    delete next.timerStartedAt;
+    await repo.putWorkoutExercise(next);
+    emit('cardioTimer.stopped', {
+      workoutId: workout.id,
+      workoutExerciseId: we.id,
+      at,
+      next: false,
+    });
+  };
+
+  /** Logs the running timer as a piece ending `at`; with `next`, the timer restarts there. */
+  const stopTimer = async (
+    we: WorkoutExercise,
+    workout: Workout,
+    extras: TimedPieceInput,
+    at: IsoDateTime,
+    next: boolean,
+    emit: Emit,
+  ): Promise<CardioPiece> => {
+    const startedAt = we.timerStartedAt;
+    if (startedAt === undefined) throw new ValidationError('No timer is running');
+    const elapsed = Math.floor((Date.parse(at) - Date.parse(startedAt)) / 1000);
+    const existing = sortedPieces(we);
+    const piece: CardioPiece = {
+      id: newId(),
+      order: existing.length,
+      seconds: Math.min(PIECE_SECONDS_MAX, Math.max(1, elapsed)),
+      distance: extras.distance,
+      distanceUnit: 'mi',
+      speed: extras.speed,
+      incline: extras.incline,
+      level: extras.level,
+      effort: extras.effort,
+      startedAt,
+      completedAt: at,
+      createdAt: at,
+      updatedAt: at,
+    };
+    const row: WorkoutExercise = { ...we, pieces: [...existing, piece] };
+    if (next) row.timerStartedAt = at;
+    else delete row.timerStartedAt;
+    await repo.putWorkoutExercise(row);
+    emit('piece.logged', { workoutId: workout.id, workoutExerciseId: we.id, piece });
+    emit('cardioTimer.stopped', { workoutId: workout.id, workoutExerciseId: we.id, at, next });
+    return piece;
+  };
+
+  /** The exercise of this workout with a timer running, if any. */
+  const runningTimer = async (workoutId: Id): Promise<WorkoutExercise | undefined> =>
+    (await repo.listWorkoutExercises(workoutId)).find((x) => x.timerStartedAt !== undefined);
+
   const effectiveRest = async (we: WorkoutExercise, workout: Workout): Promise<number> => {
     if (we.restSeconds !== undefined) return we.restSeconds;
     if (we.routineItemId !== null && workout.routineId !== null) {
@@ -446,6 +535,9 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
         if ((await repo.listSets({ workoutExerciseId })).length > 0) throw new SwapNotAllowed();
         if ((we.pieces?.length ?? 0) > 0) {
           throw new SwapNotAllowed('Remove the logged time before swapping this exercise');
+        }
+        if (we.timerStartedAt !== undefined) {
+          throw new SwapNotAllowed('Stop the timer before swapping this exercise');
         }
         if (!(await repo.getExercise(newExerciseId))) {
           throw new NotFoundError(`Exercise ${newExerciseId} not found`);
@@ -615,6 +707,13 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
         if (changes.level !== undefined) after.level = changes.level;
         if (changes.effort !== undefined) after.effort = changes.effort;
         if (changes.completedAt !== undefined) after.completedAt = changes.completedAt;
+        // A timed piece whose time was changed is no longer timed exactly.
+        if (
+          after.seconds !== before.seconds ||
+          Date.parse(after.completedAt) !== Date.parse(before.completedAt)
+        ) {
+          delete after.startedAt;
+        }
         pieces[index] = after;
         await repo.putWorkoutExercise({ ...we, pieces });
         await noteEdit(workout, emit);
@@ -649,6 +748,41 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
       });
     },
 
+    startCardioTimer(workoutExerciseId) {
+      return commit(async (emit) => {
+        const { we, workout } = await requireWorkoutExercise(workoutExerciseId);
+        if (!(await isCardio(we.exerciseId))) {
+          throw new ValidationError('Only cardio exercises have a timer');
+        }
+        if (workout.status !== 'in_progress') {
+          throw new ValidationError('A timer only runs in a workout in progress');
+        }
+        if (isPaused(workout)) throw new ValidationError('Resume the workout to start the timer');
+        if (await runningTimer(workout.id)) {
+          throw new ValidationError('A timer is already running in this workout');
+        }
+        const at = nowIso(clock);
+        await repo.putWorkoutExercise({ ...we, timerStartedAt: at });
+        emit('cardioTimer.started', { workoutId: workout.id, workoutExerciseId, at });
+      });
+    },
+
+    stopCardioTimer(workoutExerciseId, extras, opts) {
+      return commit(async (emit) => {
+        checkPieceValues(extras);
+        const { we, workout } = await requireWorkoutExercise(workoutExerciseId);
+        return stopTimer(we, workout, extras, nowIso(clock), opts?.next ?? false, emit);
+      });
+    },
+
+    cancelCardioTimer(workoutExerciseId) {
+      return commit(async (emit) => {
+        const { we, workout } = await requireWorkoutExercise(workoutExerciseId);
+        if (we.timerStartedAt === undefined) throw new ValidationError('No timer is running');
+        await cancelTimer(we, workout, nowIso(clock), emit);
+      });
+    },
+
     renameWorkout(workoutId, name) {
       return commit(async (emit) => {
         const clean = normalizeName(name);
@@ -678,6 +812,13 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
             throw new ValidationError('A workout cannot finish in the future');
           }
         }
+        // Before reading the rows to renumber, so they hold the timer's piece.
+        const timing = await runningTimer(workoutId);
+        if (timing) {
+          // An earlier finish time means the timer was forgotten: don't log hours of it.
+          if (Date.parse(at) < Date.parse(now)) await cancelTimer(timing, workout, now, emit);
+          else await stopTimer(timing, workout, NO_EXTRAS, at, false, emit);
+        }
         const rows = await repo.listWorkoutExercises(workoutId);
         const sets = await repo.listSets({ workoutId });
         await renumberExercises(actualOrder(rows, sets));
@@ -704,6 +845,8 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
         }
         if (isPaused(workout)) throw new WorkoutNotInProgress('This workout is already paused');
         const at = nowIso(clock);
+        const timing = await runningTimer(workoutId);
+        if (timing) await stopTimer(timing, workout, NO_EXTRAS, at, false, emit);
         const next: Workout = {
           ...workout,
           pauses: [...workout.pauses, { startedAt: at, endedAt: null, reason: 'paused' }],

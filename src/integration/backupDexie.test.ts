@@ -59,7 +59,7 @@ describe('backup on Dexie', () => {
     expect(data.workoutExercises.find((we) => we.id === 'we-cardio')?.pieces).toHaveLength(2);
   });
 
-  it('opens a version 4 database at version 5 with its rows unchanged', async () => {
+  it('opens a version 4 database at version 6 with its rows unchanged', async () => {
     const old = new Dexie('upgrade-v4');
     old.version(4).stores({
       exercises: 'id, &builtinKey, name, archived',
@@ -79,7 +79,7 @@ describe('backup on Dexie', () => {
 
     const db = new WorkoutLoggerDb('upgrade-v4');
     await db.open();
-    expect(db.verno).toBe(5);
+    expect(db.verno).toBe(6);
     const after = await Promise.all(tables.map(([name]) => db.table(name).toArray()));
     expect(after).toStrictEqual(before);
     db.close();
