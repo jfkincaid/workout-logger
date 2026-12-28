@@ -1,8 +1,14 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import type { Equipment, Exercise, Muscle } from '../../core/model/types';
-import { Button, Chip } from '../../ui';
-import { EQUIPMENT, MUSCLES, label, matchesSearch } from '../components/ExercisePicker';
+import type { Exercise } from '../../core/model/types';
+import { Button } from '../../ui';
+import {
+  EMPTY_FILTERS,
+  ExerciseFilters,
+  matchesFilters,
+  type Filters,
+} from '../components/ExerciseFilters';
+import { matchesSearch } from '../components/ExercisePicker';
 import { useCore } from '../coreContext';
 import { useQuery } from '../hooks/useQuery';
 
@@ -29,9 +35,7 @@ function Section(props: { title: string; items: Exercise[] }): JSX.Element | nul
 export function LibraryScreen(): JSX.Element {
   const core = useCore();
   const [search, setSearch] = useState('');
-  const [equipment, setEquipment] = useState<Equipment | null>(null);
-  const [muscle, setMuscle] = useState<Muscle | null>(null);
-  const [cardioOnly, setCardioOnly] = useState(false);
+  const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [showArchived, setShowArchived] = useState(false);
 
   const { data, error } = useQuery<Exercise[]>(
@@ -42,11 +46,7 @@ export function LibraryScreen(): JSX.Element {
 
   const shown = (data ?? []).filter(
     (e) =>
-      (showArchived || !e.archived) &&
-      matchesSearch(e.name, search) &&
-      (equipment === null || e.equipment === equipment) &&
-      (muscle === null || e.primaryMuscle === muscle) &&
-      (!cardioOnly || e.type === 'cardio'),
+      (showArchived || !e.archived) && matchesSearch(e.name, search) && matchesFilters(e, filters),
   );
   const custom = shown.filter((e) => e.source === 'custom');
   const builtin = shown.filter((e) => e.source === 'builtin');
@@ -65,37 +65,7 @@ export function LibraryScreen(): JSX.Element {
         value={search}
         onInput={(e) => setSearch(e.currentTarget.value)}
       />
-      <div role="group" aria-label="Equipment">
-        {EQUIPMENT.map((value) => (
-          <Chip
-            key={value}
-            label={label(value)}
-            selected={equipment === value}
-            onClick={() => setEquipment(equipment === value ? null : value)}
-          />
-        ))}
-      </div>
-      <div role="group" aria-label="Muscle">
-        <Chip
-          label="Cardio"
-          selected={cardioOnly}
-          onClick={() => {
-            setCardioOnly(!cardioOnly);
-            setMuscle(null);
-          }}
-        />
-        {MUSCLES.map((value) => (
-          <Chip
-            key={value}
-            label={label(value)}
-            selected={muscle === value}
-            onClick={() => {
-              setMuscle(muscle === value ? null : value);
-              setCardioOnly(false);
-            }}
-          />
-        ))}
-      </div>
+      <ExerciseFilters value={filters} onChange={setFilters} count={data ? shown.length : null} />
       <label>
         <input
           type="checkbox"

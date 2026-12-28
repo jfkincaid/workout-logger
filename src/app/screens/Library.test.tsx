@@ -166,7 +166,7 @@ describe('Library and exercise screens', () => {
     expect(screen.getByText('Cardio')).toBeTruthy();
   });
 
-  it('filters the Library to cardio, turning the muscle chip off and back', async () => {
+  it('filters the Library by type and menus, Cardio clearing the muscle filter', async () => {
     const { core, view } = await setup();
     await core.exercises.createCustom({
       name: 'Boxing',
@@ -176,17 +176,18 @@ describe('Library and exercise screens', () => {
     });
     view(<LibraryScreen />);
     await screen.findByText('Boxing');
-    const chest = screen.getByRole('button', { name: 'Chest' });
-    const cardio = screen.getByRole('button', { name: 'Cardio' });
-    fireEvent.click(chest);
-    fireEvent.click(cardio);
+    fireEvent.click(screen.getByRole('button', { name: 'Muscle: any' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Chest' }));
+    expect(screen.getByRole('button', { name: 'Muscle: Chest' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Cardio' }));
     await waitFor(() => expect(screen.queryByText('My Curl')).toBeNull());
     expect(screen.getByText('Boxing')).toBeTruthy();
-    expect(chest.getAttribute('aria-pressed')).toBe('false');
-    expect(cardio.getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(chest);
+    expect(screen.getByText('1 exercise')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Muscle:/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Strength' }));
     await screen.findByText('My Curl');
-    expect(cardio.getAttribute('aria-pressed')).toBe('false');
+    expect(screen.queryByText('Boxing')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Muscle: any' })).toBeTruthy();
   });
 
   it('changes the help text with the selected option', async () => {

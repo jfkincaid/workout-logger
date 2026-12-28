@@ -29,6 +29,18 @@ describe('Sheet', () => {
     expect(document.body.querySelector('.overlay')).toBeNull();
   });
 
+  it('draws a header together with the title', () => {
+    render(
+      <Sheet open title="Menu" onClose={() => {}} header={<p>Pinned</p>}>
+        <p>Inside</p>
+      </Sheet>,
+    );
+    const header = screen.getByText('Pinned').closest('.sheet__header');
+    expect(header).not.toBeNull();
+    expect(header?.contains(screen.getByRole('heading', { name: 'Menu' }))).toBe(true);
+    expect(header?.contains(screen.getByText('Inside'))).toBe(false);
+  });
+
   it('closes on a tap on the dimmed area, not inside the sheet', () => {
     const onClose = vi.fn();
     render(
