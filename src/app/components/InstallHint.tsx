@@ -40,7 +40,8 @@ export function InstallHint() {
         Add to Home Screen and use it from there. Data here is kept separately.
       </p>
       <p class="install-hint-steps">
-        Tap the Share button in Safari, then "Add to Home Screen", then "Add".
+        In Safari, tap ⋯ beside the address bar (or Share at the bottom on older iPhones), then
+        Share, then Add to Home Screen, then Add.
       </p>
       <Button
         onClick={() => {

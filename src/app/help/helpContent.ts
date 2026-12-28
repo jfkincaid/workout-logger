@@ -1,9 +1,11 @@
 // The in-app Help text. It mirrors the "User guide" in README.md: when the app
 // changes, update both together (same facts, same button names). README has the
 // full detail; Help is the short version for reading on a phone between sets.
+// How to write it: the "Help text" rule in CLAUDE.md. `**word**` shows as bold.
 
 export type HelpBlock =
   | { kind: 'text'; text: string }
+  | { kind: 'heading'; text: string } // one thing to do, inside a section
   | { kind: 'steps'; items: readonly string[] } // numbered
   | { kind: 'list'; items: readonly string[] }; // bulleted
 
@@ -18,20 +20,23 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     id: 'install',
     title: 'Install',
     blocks: [
+      { kind: 'heading', text: 'Put the app on your Home Screen' },
       {
         kind: 'steps',
         items: [
-          'Open jfkincaid.github.io/workout-logger in Safari. It must be Safari.',
-          'Tap Share, then Add to Home Screen, then Add.',
-          'Always open the app from the new home screen icon.',
+          'In **Safari**, open jfkincaid.github.io/workout-logger. It must be Safari.',
+          'Tap **⋯** at the right of the address bar, then **Share**. On older iPhones, tap **Share** at the bottom of the screen instead.',
+          'Scroll down the list and tap **Add to Home Screen**.',
+          'If you see **Open as Web App**, leave it on. Tap **Add**.',
+          'From now on, open the app from its Home Screen icon.',
         ],
       },
       {
         kind: 'list',
         items: [
-          'A Safari tab and the home screen app keep separate data.',
+          'A Safari tab and the Home Screen app keep separate data.',
           'After one visit the app works offline, even in airplane mode.',
-          'Deleting the home screen icon deletes your data, and iOS can clear it when the phone is short on space. Back up often.',
+          'Deleting the Home Screen icon deletes your data, and iOS can clear it when the phone is short on space. Back up often.',
         ],
       },
     ],
@@ -40,31 +45,149 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     id: 'log',
     title: 'Log a workout',
     blocks: [
+      { kind: 'heading', text: 'Start a workout' },
       {
         kind: 'steps',
         items: [
-          'On Log, tap New workout, or Use beside a routine. Add exercises at your own pace: the clock starts when you tap Start workout, or when you log your first set.',
-          'Tap Add exercise and pick one. Add your own in Library. Narrow the list with All, Strength or Cardio, and the Equipment and Muscle menus.',
-          "Enter weight and reps, and RIR (reps in reserve) if you like. Tap Log set. Each set is saved the moment you tap. Each new set starts with last time's numbers in order, warm-ups first.",
-          'The ⋯ menu moves, swaps or removes an exercise or sets its rest. Tap a logged set to edit or delete it. Tap Done when an exercise is finished.',
-          'Tap Finish workout at the bottom to save the workout.',
+          'On the **Log** tab, tap **New workout**. To start from a routine, tap **Use** beside it.',
+          'The top of the screen reads **Not started**, so you can add exercises before the clock runs.',
+          'When you begin, scroll to the bottom and tap **Start workout**. Logging your first set starts it too.',
+        ],
+      },
+      { kind: 'heading', text: 'Add an exercise' },
+      {
+        kind: 'steps',
+        items: [
+          'Scroll to the bottom of the workout and tap **Add exercise**.',
+          'Type in **Search**, or narrow the list with **All**, **Strength** or **Cardio** and the **Equipment** and **Muscle** buttons.',
+          'Tap the exercise to add it.',
+        ],
+      },
+      { kind: 'heading', text: 'Log a set' },
+      {
+        kind: 'steps',
+        items: [
+          "On the exercise's card, check **Weight** and **Reps**. They start with last time's numbers, warm-ups first.",
+          "Tap **Warm-up** if it's a warm-up. If you like, tap how many more reps you could have done (**RIR**, 0 to 5), or **–** for none.",
+          'Tap **Log set**. The set is saved at once and the rest timer starts.',
+        ],
+      },
+      { kind: 'heading', text: 'Finish an exercise' },
+      {
+        kind: 'steps',
+        items: [
+          "Tap **Done** at the top right of the exercise's card. It shrinks to one line at the top of the workout.",
+          'To open it again, tap that line.',
+        ],
+      },
+      { kind: 'heading', text: 'Finish the workout' },
+      {
+        kind: 'steps',
+        items: [
+          'Scroll to the bottom and tap **Finish workout**, then **Finish**.',
+          "If you changed a routine's exercises, tap **Save to routine** or **Keep routine as is**.",
+          'Tap a number from 0 to 10 for how hard the whole workout was, or **Not now**.',
+          'A **Workout finished** message shows for about 8 seconds. Finished too early? Tap **Resume** on it.',
         ],
       },
       {
-        kind: 'text',
-        text: "Need a break? Open the ⋯ menu and tap Pause workout: the clock and rest timer stop and the minutes don't count. Tap Resume, or just log your next set. Finished too early? Tap Resume on the finished message, or Resume workout on the workout in History, within 12 hours.",
+        kind: 'list',
+        items: [
+          'To stop the 0 to 10 question, go to **More**, **Settings** and turn off **Ask how hard each workout was**.',
+          'A workout left open for 12 hours asks whether to **Finish**, **Keep going** or **Discard**.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'change',
+    title: 'Change a workout',
+    blocks: [
+      { kind: 'heading', text: 'Edit or delete a set' },
+      {
+        kind: 'steps',
+        items: [
+          "Tap the logged set on the exercise's card.",
+          'Change the numbers and tap **Save**. Or tap **Delete**, then **Delete** again.',
+        ],
+      },
+      { kind: 'heading', text: 'Move, swap or remove an exercise' },
+      {
+        kind: 'steps',
+        items: [
+          "Tap **⋯** on the exercise's card, next to **Done**.",
+          'Tap **Move up**, **Move down**, **Swap exercise** or **Remove**.',
+        ],
       },
       {
-        kind: 'text',
-        text: "After Finish you can rate how hard the whole workout was, from 0 to 10. Tap Not now to skip, or rate it later on the workout's page in History. Settings can turn the question off.",
+        kind: 'list',
+        items: [
+          '**Swap exercise** shows only until you log a set. After that the menu offers **Add another exercise after this one**.',
+        ],
+      },
+      { kind: 'heading', text: 'Add a note to an exercise' },
+      {
+        kind: 'steps',
+        items: [
+          "Tap **⋯** on the exercise's card, then **Add note** (or **Edit note**).",
+          "Type the note and tap **Save**. It shows in grey under the exercise's name, and in the CSV.",
+        ],
+      },
+      { kind: 'heading', text: 'Pause a workout' },
+      {
+        kind: 'steps',
+        items: [
+          'Tap **⋯** at the top right of the screen, next to the clock (not the ⋯ on an exercise card).',
+          "Tap **Pause workout**. The clock and rest timer stop, and the paused minutes don't count.",
+          'To go on, tap **Resume** in the yellow **Paused** bar, or just log your next set.',
+        ],
+      },
+      { kind: 'list', items: ['**Pause workout** shows only once the workout has started.'] },
+      { kind: 'heading', text: 'Rename or discard a workout' },
+      {
+        kind: 'list',
+        items: [
+          'To rename it, tap its name at the top, type the new name and tap **Save**.',
+          'To throw it away, tap **⋯** at the top right, then **Discard workout**, then **Discard**. Its sets are deleted too.',
+        ],
+      },
+      { kind: 'heading', text: 'Resume a finished workout' },
+      {
+        kind: 'steps',
+        items: [
+          'On the **History** tab, tap the workout.',
+          'Tap **Resume workout**, next to **Edit** near the top.',
+        ],
       },
       {
-        kind: 'text',
-        text: "To jot something down, like a seat setting, tap ⋯ on an exercise and choose Add note. The note shows under the exercise's name and in the CSV.",
+        kind: 'list',
+        items: ['It shows for 12 hours after Finish, and only when no other workout is open.'],
       },
+      { kind: 'heading', text: 'Fix a past workout' },
       {
-        kind: 'text',
-        text: 'History and Calendar show finished workouts. Tap one to see it or fix a number. In History, swipe a workout left to delete it.',
+        kind: 'steps',
+        items: [
+          'On the **History** tab, tap the workout. Or on **Calendar**, tap the day, then the workout.',
+          'Tap **Edit** near the top.',
+          "Change the name, start time or notes and tap **Save details**. Tap a set to change it, or use an exercise's **⋯**.",
+          "Tap **Done** (where **Edit** was) when you've finished.",
+        ],
+      },
+      { kind: 'heading', text: 'Rate a workout later' },
+      {
+        kind: 'steps',
+        items: [
+          'On the **History** tab, tap the workout.',
+          'Tap **Effort**, under the date, then a number from 0 to 10.',
+        ],
+      },
+      { kind: 'heading', text: 'Delete a workout' },
+      {
+        kind: 'list',
+        items: [
+          'On the **History** tab, swipe the workout left, tap **Delete**, then **Delete workout**.',
+          'Or open it, tap **Edit**, scroll to the bottom and tap **Delete workout**.',
+        ],
       },
     ],
   },
@@ -72,9 +195,53 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     id: 'cardio',
     title: 'Cardio',
     blocks: [
+      { kind: 'text', text: 'Cardio exercises, like Walk (Treadmill), log time instead of sets.' },
       {
-        kind: 'text',
-        text: "Cardio exercises, like Walk (Treadmill), log time instead of sets. Type the minutes, and if you like the miles, a machine setting and how hard it felt from 0 to 10, then tap Log. Or tap Start when you begin and Stop when you finish, and the app times it. For intervals, tap Next to start the next one straight away. The timer keeps the right time if the phone locks, but can't alert you on the lock screen. For intervals, tap Add interval after the first piece, or Repeat last 2 to add another round. The app doesn't show machine calories: studies of elliptical trainers found their readouts often run high. For boxing, log each round as one piece and leave out the rest between rounds, so the total is time worked. Boxing (Sparring) keeps sparring rounds apart from bag and pad work. To add your own, like a jump rope, make a new exercise in the Library and pick Cardio.",
+        kind: 'list',
+        items: [
+          "The app doesn't show machine calories: studies of elliptical trainers found their readouts often run high.",
+          'To add your own cardio, like a jump rope, see **Exercises**.',
+        ],
+      },
+      { kind: 'heading', text: 'Log a piece by typing it' },
+      {
+        kind: 'steps',
+        items: [
+          'Add a cardio exercise with **Add exercise** (tap **Cardio** to see only cardio).',
+          'On its card, type **Min** and **Sec**. If you like, add **Miles**, the machine settings and **Effort (0–10)**.',
+          'Tap **Log**.',
+        ],
+      },
+      { kind: 'heading', text: 'Let the app time it' },
+      {
+        kind: 'steps',
+        items: [
+          'On the cardio card, tap **Start** when you begin.',
+          'Tap **Stop** when you finish. For intervals, tap **Next** to end this piece and start the next at once.',
+        ],
+      },
+      {
+        kind: 'list',
+        items: [
+          '**Cancel** under the clock throws the timer away.',
+          "The timer keeps the right time if the phone locks, but can't alert you on the lock screen.",
+        ],
+      },
+      { kind: 'heading', text: 'Add intervals or rounds' },
+      {
+        kind: 'list',
+        items: [
+          'After the first piece, tap **Add interval** for the next one.',
+          'Tap **Repeat last 2** to add your last two pieces again as another round.',
+        ],
+      },
+      { kind: 'heading', text: 'Boxing' },
+      {
+        kind: 'list',
+        items: [
+          'Log each round as one piece and leave out the rest between rounds, so the total is time worked.',
+          '**Boxing (Sparring)** keeps sparring apart from bag and pad work.',
+        ],
       },
     ],
   },
@@ -82,13 +249,101 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     id: 'routines',
     title: 'Routines',
     blocks: [
+      { kind: 'text', text: 'A routine is a saved list of exercises to start a workout from.' },
+      { kind: 'heading', text: 'Make a routine' },
       {
-        kind: 'text',
-        text: 'A routine is a saved list of exercises. Make one on the Routines tab, then tap Use to start a workout from it. To change or archive a routine, tap its name or Edit. If you change the exercises during the workout, the app asks whether to save the changes to the routine.',
+        kind: 'steps',
+        items: [
+          'On the **Routines** tab, tap **New routine**.',
+          'Type a name and tap **Create**.',
+          "On the routine's screen, tap **Add exercise** for each exercise. Fill in **Sets**, **Reps** and **Rest** if you like.",
+        ],
+      },
+      { kind: 'heading', text: 'Start a workout from a routine' },
+      {
+        kind: 'list',
+        items: [
+          'Tap **Use** beside the routine, on the **Routines** tab or the **Log** tab.',
+          'If you change its exercises during the workout, Finish asks whether to save the changes to the routine.',
+        ],
+      },
+      { kind: 'heading', text: 'Change a routine' },
+      {
+        kind: 'steps',
+        items: [
+          "On the **Routines** tab, tap the routine's name or **Edit**.",
+          'Change the name or targets, use the up and down arrows to reorder, tap **Remove**, or tap **Add exercise**. Changes save as you go.',
+        ],
+      },
+      { kind: 'heading', text: 'Copy a routine' },
+      {
+        kind: 'steps',
+        items: [
+          "On the **Routines** tab, tap the routine's **Edit**.",
+          'Scroll to the bottom and tap **Duplicate routine**.',
+        ],
+      },
+      { kind: 'heading', text: 'Archive a routine' },
+      {
+        kind: 'steps',
+        items: [
+          "On the **Routines** tab, tap the routine's **Edit**.",
+          'Scroll to the bottom and tap **Archive routine**.',
+          "Tap **Archive**. Your past workouts don't change.",
+        ],
+      },
+      { kind: 'heading', text: 'Bring back an archived routine' },
+      {
+        kind: 'steps',
+        items: [
+          'On the **Routines** tab, tick **Show archived**, under **New routine**. It shows only when a routine is archived.',
+          "Tap the archived routine's **Edit**.",
+          'Scroll to the bottom and tap **Unarchive routine**.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'exercises',
+    title: 'Exercises',
+    blocks: [
+      { kind: 'heading', text: 'Add your own exercise' },
+      {
+        kind: 'steps',
+        items: [
+          'Tap **More**, then **Library**.',
+          'Tap **Create custom exercise**, under the search and filters.',
+          'Choose **Strength** or **Cardio**, type the name and pick its details.',
+          'Scroll to the bottom and tap **Create exercise**.',
+        ],
+      },
+      { kind: 'heading', text: "See an exercise's history" },
+      {
+        kind: 'list',
+        items: [
+          'On the **History** tab, tap **Exercises** at the top, then the exercise.',
+          'Or in **Library**, tap the exercise, then **History**.',
+        ],
+      },
+      { kind: 'heading', text: 'Archive an exercise' },
+      {
+        kind: 'steps',
+        items: [
+          'Tap **More**, then **Library**, then the exercise.',
+          'Scroll to the bottom and tap **Archive**, then **Archive** again.',
+        ],
       },
       {
-        kind: 'text',
-        text: "To put away a routine you don't use, tap Edit, then Archive routine. To bring it back, turn on Show archived on the Routines tab, tap the routine's Edit, then Unarchive routine.",
+        kind: 'list',
+        items: ['Past workouts and routines keep it. It just leaves the list you pick from.'],
+      },
+      { kind: 'heading', text: 'Bring back an archived exercise' },
+      {
+        kind: 'steps',
+        items: [
+          'Tap **More**, then **Library**, and tick **Archived**.',
+          'Tap the exercise, scroll to the bottom and tap **Unarchive**.',
+        ],
       },
     ],
   },
@@ -98,11 +353,24 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     blocks: [
       {
         kind: 'text',
-        text: 'The timer starts when you log a set. Set the default in Settings, and a different time for any exercise from its ⋯ menu.',
+        text: 'The rest timer starts when you log a set and shows at the top of the workout.',
       },
       {
-        kind: 'text',
-        text: "iPhone web apps can't alert you while the phone is locked or the app is in the background, so the timer chimes only while the app is on screen. When you come back, it shows how long ago rest ended.",
+        kind: 'list',
+        items: [
+          'Tap **−15 s** or **+15 s** to change it, or **Skip** to end it.',
+          "iPhone web apps can't alert you while the phone is locked or the app is in the background, so the timer chimes only while the app is on screen. When you come back, it shows how long ago rest ended.",
+        ],
+      },
+      { kind: 'heading', text: 'Change the rest time' },
+      {
+        kind: 'list',
+        items: [
+          'For all exercises: tap **More**, **Settings**, then **Default rest**.',
+          'For one exercise in this workout: tap **⋯** on its card and choose **Set rest time**.',
+          "For an exercise in a routine: set its **Rest** on the routine's screen.",
+          "**More**, **Settings** also has the rest timer's other choices, like **Rest after warm-up sets** and **Play a chime when rest ends**.",
+        ],
       },
     ],
   },
@@ -110,18 +378,37 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     id: 'backup',
     title: 'Backup and restore',
     blocks: [
+      { kind: 'text', text: 'Your data lives only on this phone.' },
+      { kind: 'heading', text: 'Back up' },
       {
-        kind: 'text',
-        text: 'Your data lives only on this phone. Go to More, then Backup & export.',
+        kind: 'steps',
+        items: [
+          'Tap **More**, then **Backup & export**.',
+          'Tap **Back up now (JSON)**.',
+          'Save the file to Files or iCloud Drive.',
+        ],
       },
       {
         kind: 'list',
         items: [
-          'Back up now (JSON) makes one file with all your data. Save it to Files or iCloud Drive.',
-          'Back up regularly. The app reminds you after the days set in Settings.',
-          'To restore, tap Choose a backup file. You see a preview first. Only Replace all my data changes anything, and Undo last restore puts your old data back.',
+          'The app reminds you after the days set in **More**, **Settings**, **Remind me to back up after**.',
+        ],
+      },
+      { kind: 'heading', text: 'Restore a backup' },
+      {
+        kind: 'steps',
+        items: [
+          'Tap **More**, then **Backup & export**.',
+          'Under **Restore from backup**, tap **Choose a backup file** and pick it.',
+          'Check the preview, then tap **Replace all my data**, or **Cancel**.',
+          'Changed your mind? Tap **Undo last restore**.',
+        ],
+      },
+      {
+        kind: 'list',
+        items: [
           'A backup from a newer version is refused: update the app first.',
-          'New phone: export on the old one, restore on the new one.',
+          'New phone: back up on the old one, restore on the new one.',
         ],
       },
     ],
@@ -130,22 +417,20 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     id: 'csv',
     title: 'CSV export',
     blocks: [
+      { kind: 'heading', text: 'Export a spreadsheet file' },
       {
-        kind: 'text',
-        text: "Export sets (CSV), also on Backup & export, makes a spreadsheet file: one row per set, finished workouts only. It is for spreadsheets, R or Python, and can't be restored.",
+        kind: 'steps',
+        items: ['Tap **More**, then **Backup & export**.', 'Tap **Export sets (CSV)**.'],
       },
       {
         kind: 'list',
         items: [
+          "One row per set or cardio piece, finished workouts only. It's for spreadsheets, R or Python, and can't be restored.",
           "rir is empty when you didn't enter it.",
-          'When weight_means is each, the total is weight × 2.',
-          'When sides is unilateral, reps are per side.',
+          'When weight_means is each, the total is weight × 2. When sides is unilateral, reps are per side.',
           'logged_at is when the set was first logged and never changes.',
+          "The full column list is in the user guide in the project's README on GitHub.",
         ],
-      },
-      {
-        kind: 'text',
-        text: "The full column list is in the user guide in the project's README on GitHub.",
       },
     ],
   },
@@ -153,9 +438,13 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     id: 'data',
     title: 'Data',
     blocks: [
+      { kind: 'heading', text: 'See your training data' },
+      { kind: 'steps', items: ['Tap **More**, then **Data**.'] },
       {
-        kind: 'text',
-        text: "More, then Data, shows your hard sets per muscle for this week and the three weeks before, worked out on this phone. It also lists each lift you've done at least twice, with its best set from each of the last few sessions.",
+        kind: 'list',
+        items: [
+          "It shows your hard sets per muscle for this week and the three before, and each lift you've done at least twice with its best set from the last few sessions. It's worked out on this phone.",
+        ],
       },
     ],
   },
@@ -163,13 +452,17 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     id: 'update',
     title: 'Update the app',
     blocks: [
+      { kind: 'heading', text: 'Get a new version' },
       {
-        kind: 'text',
-        text: "When a new version is ready, an Update ready: Reload message appears. Tap Reload. The app never reloads by itself, and during a workout the message waits until you're back on the start screen.",
+        kind: 'steps',
+        items: ['When **Update ready: Reload** appears at the top, tap **Reload**.'],
       },
       {
-        kind: 'text',
-        text: 'The version number is at the bottom of Help and of Settings.',
+        kind: 'list',
+        items: [
+          'The app never reloads by itself. While a workout is open, the message waits until you finish or discard it.',
+          'The version number is at the bottom of Help and of **More**, **Settings**.',
+        ],
       },
     ],
   },

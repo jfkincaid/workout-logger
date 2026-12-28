@@ -465,6 +465,10 @@
   font-size: 1rem;
   line-height: 1.5;
 }
+.help-section h3 {
+  margin-top: var(--space-3);
+  font-size: 1rem;
+}
 .help-version {
   color: var(--color-muted);
   text-align: center;

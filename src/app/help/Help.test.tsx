@@ -11,8 +11,10 @@ import { HELP_SECTIONS } from './helpContent';
 const TITLES = [
   'Install',
   'Log a workout',
+  'Change a workout',
   'Cardio',
   'Routines',
+  'Exercises',
   'Rest timer',
   'Backup and restore',
   'CSV export',
@@ -53,7 +55,7 @@ describe('Help screen', () => {
     expect(await screen.findByRole('heading', { name: 'Help' })).toBeTruthy();
   });
 
-  it('shows the nine sections in order, all closed', async () => {
+  it('shows the eleven sections in order, all closed', async () => {
     window.location.hash = '#/help';
     mount();
     await screen.findByRole('heading', { name: 'Help' });
@@ -71,6 +73,17 @@ describe('Help screen', () => {
     await waitFor(() => expect(details.open).toBe(true));
     fireEvent.click(summary);
     await waitFor(() => expect(details.open).toBe(false));
+  });
+
+  it('shows **word** as bold, with no literal ** left in any section', async () => {
+    window.location.hash = '#/help';
+    mount();
+    await screen.findByRole('heading', { name: 'Help' });
+    const bold = [...document.querySelectorAll('.help-section strong')];
+    expect(bold.map((el) => el.textContent)).toContain('Use');
+    for (const section of document.querySelectorAll('.help-section')) {
+      expect(section.textContent).not.toContain('**');
+    }
   });
 
   it('shows the version from package.json at the bottom', async () => {
@@ -91,8 +104,8 @@ describe('Help screen', () => {
 });
 
 describe('Help content', () => {
-  it('has nine sections with a title, at least one block and unique ids', () => {
-    expect(HELP_SECTIONS).toHaveLength(9);
+  it('has eleven sections with a title, at least one block and unique ids', () => {
+    expect(HELP_SECTIONS).toHaveLength(11);
     for (const s of HELP_SECTIONS) {
       expect(s.title.trim()).not.toBe('');
       expect(s.blocks.length).toBeGreaterThan(0);
