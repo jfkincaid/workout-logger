@@ -84,6 +84,7 @@ export interface Workout {
   timeZone: string;             // IANA zone at start, e.g. "America/New_York"
   notes?: string;
   pauses: WorkoutPause[];       // oldest first; [] when never paused (schema version 3, fix 18b)
+  notStarted?: true;            // the clock hasn't started; absent = started (schema version 7, fix 18h). Only while in progress, with no pauses, sets or pieces; startedAt, localDate and timeZone are set again when it starts
   sessionEffort?: number;       // 0 to 10 whole numbers, how hard the whole workout was; absent = not rated (schema version 4, fix 18e)
   sessionEffortAt?: IsoDateTime; // when sessionEffort was given; present exactly when it is
   updatedAt: IsoDateTime;
