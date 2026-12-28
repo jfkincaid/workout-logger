@@ -4,6 +4,23 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-28: Security review, six fixes and a repeatable security check
+
+**What happened:** Joel asked for security reviews so a malicious actor could not abuse the app, with the vulnerabilities found, and a short note for users about anything that can't be fixed. The planner did a read-only review of `main` at 4e38134 (version 0.10.0) and the repository's GitHub settings. Report: "Workout Logger security review" (Claude Doc, 2026-12-28).
+
+**Findings:** the app code held up. No text is ever drawn as HTML, there are no network calls or outside addresses, the Content Security Policy blocks outside scripts, restore drops unknown fields (so prototype pollution doesn't get through), and plugins stay inside their boundaries. `npm audit --omit=dev` shows 0; the full audit shows 10 advisories (2 high) in build tools only (domutils, css-what, minimatch, glob), which never reach the phone. The weak spots:
+
+- High: `main` had no branch protection or ruleset, and two review commits had gone straight to it. Any session with push access could skip CI, and Deploy publishes `main` to every phone. GitHub setting (MANUAL section 14, part A).
+- Medium: Dependabot alerts and security updates were off (MANUAL section 14, part B). A crafted backup could pass restore with a made-up time zone or date and make screens throw (fixes 24b, 6a). A backup someone sends could replace all data, and a second restore replaces the undo copy (fix 25a). Every Pages site on jfkincaid.github.io shares one browser storage (a rule in MANUAL section 14). Anyone can host a look-alike copy of this MIT app, and later a fake donation link (can't be fixed: user note, fix 40a).
+- Low: CSV text starting with = + - @ runs as a spreadsheet formula (fix 26a; the apostrophe it adds will show in R for those few cells). The CI workflow had no `permissions:` block (fix 3e, MANUAL section 14 part C). The app can be framed by another site (fix 6a). No app lock, and backups are readable files (user note, fix 40a). Accepted as is: `style-src 'unsafe-inline'`, which Preact's style attributes need; restored settings, which the settings service already checks on every read; first-party actions pinned to major versions.
+- Not checked (blocked in the cloud session): Actions and Pages settings, Environments, collaborators, deploy keys, Joel's other repositories, the live site's headers.
+
+**Decision (Joel, "Write the plan"):** fixes 3e, 6a, 24b, 25a, 26a and 40a. REVIEW.md section 8 and a `/security-check` command (not `/security-review`, which is built into Claude Code) run after each milestone review. Because `main` now takes changes only through pull requests, `/review-milestone`, `/final-gate` and REVIEW.md section 6 open a pull request instead of pushing to `main`, and Joel makes the tag as a GitHub release after merging, as he already does. The donation sentence in the user note waits until a donation link exists.
+
+**Plan change:** six follow-up rows; REVIEW.md sections 6, 7 and new 8; CLAUDE.md "Reviews"; MANUAL sections 6 and 14; `.claude/commands/` gains `security-check.md` and the two review commands open pull requests.
+
+---
+
 ## 2026-12-28: Clear, step-by-step Help (fix 41b) and a Help rule for every task
 
 **What happened:** Joel found that Help says "tap Edit, then Archive routine", but Archive routine sits at the bottom of the routine screen, so you have to scroll to find it. He asked that all instructions be clear and concise and never leave the user hunting. The planner checked every Help line against the screens and found about a dozen like it: two kinds of ⋯ menu with Help not saying which one has Pause, a "Library tab" that doesn't exist (Library is under More), Safari's Share button moved into its ⋯ menu on iOS 26, a Resume message that is gone after about 8 seconds, no steps to make a routine, and a nine-sentence Cardio paragraph.

@@ -50,7 +50,7 @@ Joel's words: "Research based features should be a guiding principle of the proj
 
 ## Reviews
 
-`/review-milestone N` and `/final-gate` (run on the Fable model) follow `REVIEW.md`. Reviewers change docs and STATUS.md only, never app code; fixes become follow-up rows.
+`/review-milestone N`, `/final-gate` (run on the Fable model) and `/security-check` (after each milestone review) follow `REVIEW.md`. Reviewers change docs and STATUS.md only, never app code; fixes become follow-up rows. Everyone, reviewers included, changes `main` only through a pull request: never `git push` to `main`.
 
 ## For Joel
 

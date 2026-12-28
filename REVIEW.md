@@ -130,7 +130,7 @@ What `/review-milestone N` and `/final-gate` check, and how they record it. Revi
 2. **Follow-ups:** add a row to "Follow-up tasks" for each fix, numbered `NNa`, `NNb` after the task it belongs to, with a one-line fix description detailed enough to start cold, and the files to read and touch.
 3. **docs/HISTORY.md:** add a dated entry at the top: what the milestone built, the verdict and why, any change to the plan and its reason.
 4. **docs/MANUAL.md:** update the sections this milestone unlocks (each section says which milestone it needs) and remove "not yet" notes that no longer apply.
-5. **Commit and tag:** commit the doc changes to `main` with a message like `Review: milestone 3 PASS`, push, and on PASS or PASS WITH FOLLOW-UPS create and push tag `mN` (`git tag mN && git push origin mN`). Add the tag and date under "Milestone tags" in STATUS.md in the same commit.
+5. **Pull request and tag:** `main` only takes changes through pull requests (docs/MANUAL.md section 14), so commit the doc changes on a branch named `review-mN`, push it, and open a pull request titled like `Review: milestone 3 PASS` (the REST command in CLAUDE.md). On PASS or PASS WITH FOLLOW-UPS add the tag and date under "Milestone tags" in STATUS.md in the same commit. Cloud sessions can't push tags, so the owner makes tag `mN` as a GitHub release on `main` after merging (MANUAL section 6).
 6. **Tell the owner** in plain words: the verdict, what the owner needs to do (iPhone checks, merges), and what the next task is.
 
 ## 7. Final gate (version 1.0.0)
@@ -148,4 +148,20 @@ Reads: `PLAN.md`, this file, the STATUS.md table and review log, `docs/plugin-ap
 
 Checks: every general check in section 3 across the whole repository (from the first commit to `main`); all follow-up rows are `done`; every milestone has a PASS or PASS WITH FOLLOW-UPS tag; the owner confirms the M9 iPhone checks and one full backup-and-restore on the phone.
 
-Verdict: **PASS** only if nothing would risk the owner's data, the boundaries hold, all checks pass and the iPhone checks are confirmed. Otherwise **FAIL**, with each reason and a follow-up row for it. Record it as in section 6 (review log, HISTORY.md, MANUAL.md). On PASS, tag `v1.0.0` and push the tag.
+Verdict: **PASS** only if nothing would risk the owner's data, the boundaries hold, all checks pass and the iPhone checks are confirmed. Otherwise **FAIL**, with each reason and a follow-up row for it. Record it as in section 6 (review log, HISTORY.md, MANUAL.md, a pull request). On PASS, the owner makes tag `v1.0.0` as a GitHub release after merging.
+
+## 8. Security check (after each milestone review)
+
+Run with `/security-check` in a new session, after the milestone review merges. Read-only: never change app code; each code fix becomes a follow-up row, and each GitHub setting goes to the owner with click-by-click steps. Name the command `/security-check`, not `/security-review`, which is built into Claude Code. Background: the review of 2026-12-28 in docs/HISTORY.md.
+
+1. **Text on screen:** `git grep -nE "dangerouslySetInnerHTML|innerHTML|outerHTML|insertAdjacentHTML|eval\(|new Function|document\.write" src` finds nothing. Links built from data start with `#` or are fixed addresses.
+2. **Network:** `git grep -nE "fetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|https?://" src -- ':!*.test.*'` shows nothing new. The Content-Security-Policy in `index.html` is unchanged or stricter (`git diff <base>..main -- index.html`).
+3. **Restore:** every stored field added since the base is checked on restore for type, range and length (`src/core/backup/format.ts`); timestamps, day strings and time zones use the checks from fix 24b; ids stay unique; a test feeds a bad value and shows nothing changed.
+4. **CSV:** every text column goes through `csvField`, so the formula guard from fix 26a covers it.
+5. **Packages:** `git diff <base>..main -- package.json package-lock.json` changes are named and explained in a pull request; `npm audit --omit=dev` shows 0; list any high finding from the full `npm audit` with the package that brings it in. Never run `npm audit fix --force`.
+6. **Workflows:** `git diff <base>..main -- .github` is empty, or each change is explained to the owner in plain words. CI and Deploy keep `permissions:` blocks with no write access beyond Deploy's `pages` and `id-token`. Actions come from GitHub (`actions/...`) or are pinned to a full commit id.
+7. **GitHub settings:** the `main` ruleset is active (pull request and the "check" and "Browser tests" checks required); Dependabot alerts and security updates, secret scanning and push protection are on; no open Dependabot alert is older than a week.
+8. **Plugins:** new plugins import only `src/plugin-api`, `src/ui`, their own folder and `preact`; the capability list in `src/plugin-host/host.ts` is unchanged unless a task explains why.
+9. **Updates:** `vite.config.ts` still has `registerType: 'prompt'`, and the update notice still waits while a workout is open.
+10. **Help:** the "Security and privacy" section in Help and README (fix 40a) is still true.
+11. **Pull requests:** every merged pull request since the base came from the owner's own sessions ("Task NN", "Fix", "Plan", "Review", "Security check") or from Dependabot.

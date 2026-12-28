@@ -73,6 +73,8 @@ If Claude says it's blocked, it tells you why. Usually a previous pull request i
    - **PASS WITH FOLLOW-UPS:** tagged; small fixes are listed in STATUS.md and `/next-task` does them first.
    - **CHANGES NEEDED:** not tagged. Fixes are listed in STATUS.md. Run `/next-task` until they're done, then run the same review again.
 4. The review writes a short entry in STATUS.md and a fuller one in `docs/HISTORY.md`, and updates this manual.
+5. The review's changes come as a pull request ("Review: milestone 3 PASS"). Merge it like a task's. On a pass, make the tag as a GitHub release: **Releases**, **Draft a new release**, **Choose a tag**, type `m3` (lowercase), pick **Create new tag: m3 on publish**, Target `main`, Title `Milestone 3`, **Publish release**.
+6. Then start a fresh session and type `/security-check`. It checks for security problems (REVIEW.md section 8), changes no app code, and opens its own pull request for you to merge.
 
 **Review screenshots with Playwright (after fix 3a).** Playwright is free, open-source browser software from Microsoft. Fix 3a adds a project setting (`.mcp.json`) that lets a review on your computer open the live app in Safari's engine at iPhone size and take its own screenshots of the screens that milestone changed. To use it, run the review in the Claude desktop app's Code tab (section 4), not in Claude Duet, whose computer can't download browsers. One-time setup:
 
@@ -153,3 +155,51 @@ Nothing is lost. Everything is in the repo. Do sections 3 and 4, then carry on w
 - **"Browser tests" fails on a pull request (after fix 3a):** don't merge it. Tell the build session "the browser tests failed, please fix". If a test fails once and passes when re-run with nothing changed, tell the next review: that test is flaky and needs a fix.
 - **The site didn't update:** on github.com open the repo, **Actions**, and look for a red mark on "Deploy". Tell Claude what it says.
 - **Claude wants to read a blocked file:** say no unless you know why it needs it.
+
+## 14. Security settings on GitHub (one time, after 2026-12-28)
+
+The security review of 2026-12-28 (docs/HISTORY.md) found that anyone or any coding session with push access could put code straight on `main`, and `main` publishes itself to every phone. These settings close that. Only you can change them. Do them in a computer browser at github.com, signed in.
+
+**A. Lock `main` (most important, about 3 minutes)**
+
+1. Open github.com/jfkincaid/workout-logger and click **Settings** (the last tab along the top of the repository).
+2. In the left list, click **Rules**, then **Rulesets**.
+3. Click **New ruleset**, then **New branch ruleset**.
+4. **Ruleset name:** `Protect main`. **Enforcement status:** **Active**. Leave **Bypass list** empty.
+5. Under **Targets**, click **Add target**, then **Include default branch**.
+6. Under **Branch rules**, make sure **Restrict deletions** and **Block force pushes** are ticked.
+7. Tick **Require a pull request before merging**. Leave **Required approvals** at 0: Claude's sessions open pull requests as you, and GitHub won't let you approve your own.
+8. Tick **Require status checks to pass**, click **Add checks**, and add **check** and **Browser tests** (type each name and pick it from the list).
+9. Scroll to the bottom and click **Create**.
+
+From then on a push straight to `main` is refused, and Merge stays grey until CI passes. Reviews and security checks already come as pull requests.
+
+**B. Turn on Dependabot (2 minutes)**
+
+1. **Settings**, then **Advanced Security** in the left list (it may say **Code security**).
+2. Next to **Dependabot alerts**, click **Enable**.
+3. Next to **Dependabot security updates**, click **Enable**.
+4. Leave **Dependabot version updates** off; it opens a pull request for every small update.
+
+Dependabot then opens a pull request (from "dependabot", not "Task NN") when a package the app uses has a known weakness with a fix. Merge it once CI is green. If CI is red, don't merge it; ask Claude to plan a fix.
+
+**C. Limit GitHub Actions (2 minutes)**
+
+1. **Settings**, then **Actions**, then **General** in the left list.
+2. Under **Workflow permissions**, choose **Read repository contents and packages permissions**, untick **Allow GitHub Actions to create and approve pull requests**, and click **Save** under that part.
+3. Under **Fork pull request workflows from outside collaborators** (the wording may differ slightly), choose **Require approval for all external contributors** and click **Save**.
+
+**D. Optional: approve each publish yourself**
+
+1. **Settings**, then **Environments**, then **github-pages**.
+2. Tick **Required reviewers**, type `jfkincaid`, pick yourself, and leave **Prevent self-review** unticked.
+3. Under **Deployment branches and tags**, check that only `main` is allowed.
+4. Click **Save protection rules**.
+
+After each merge, the Deploy run waits. On github.com open **Actions**, the newest **Deploy** run, then the yellow **Review deployments** button, tick **github-pages**, and click **Approve and deploy**. It adds one click per merge; skip it if that's too much.
+
+**Rules that need no setting**
+
+- Merge only pull requests your own sessions opened ("Task NN", "Fix", "Plan", "Review", "Security check") or Dependabot's. Anyone can open a pull request on a public repository.
+- Before merging, look twice at any pull request that changes files under `.github/`, `package.json` or `package-lock.json`, or the `Content-Security-Policy` line in `index.html`, and ask Claude what it does if the description doesn't say.
+- Publish nothing else on GitHub Pages from this account. Every Pages site of an account shares the address jfkincaid.github.io, and with it the browser's storage, so another site there could read or erase workout data in a browser tab.
