@@ -611,6 +611,9 @@
   font-size: var(--font-size-small);
   color: var(--color-muted);
 }
+.routine-list__edit {
+  color: var(--color-accent);
+}
 
 /* Back link */
 .back-link {

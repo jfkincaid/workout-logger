@@ -100,8 +100,8 @@ describe('Routines screens', () => {
     await core.routines.addItem(routine.id, 'a');
     view(<RoutinesScreen />);
     await screen.findByText('Pull Day');
-    expect(screen.getByText('1 exercise')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Open' })).toBeTruthy();
+    expect(screen.getByText(/^1 exercise ·/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Use' })).toBeTruthy();
     cleanup();
 
     window.location.hash = `#/routines/${routine.id}`;
@@ -200,7 +200,7 @@ describe('Routines screens', () => {
     );
   });
 
-  it('shows each routine as a box with a link and a separate Open button', async () => {
+  it('shows each routine as a box with a link and a separate Use button', async () => {
     const { core, view } = await setup();
     const routine = await core.routines.create('Pull Day');
     await core.routines.addItem(routine.id, 'a');
@@ -211,8 +211,39 @@ describe('Routines screens', () => {
     expect(item.classList.contains('routine-list__item')).toBe(true);
     const link = within(item).getByRole('link', { name: /Pull Day/ });
     expect(link.textContent).toContain('1 exercise');
-    const start = within(item).getByRole('button', { name: 'Open' });
+    const start = within(item).getByRole('button', { name: 'Use' });
     expect(link.contains(start)).toBe(false);
+  });
+
+  it('ends each row line in Edit inside the routine link, beside a Use button', async () => {
+    const { core, view } = await setup();
+    const routine = await core.routines.create('Pull Day');
+    await core.routines.addItem(routine.id, 'a');
+    view(<RoutinesScreen />);
+    const list = await screen.findByLabelText('Routines');
+    const [item] = within(list).getAllByRole('listitem') as [HTMLElement];
+    expect(item.querySelector('.routine-list__meta')?.textContent).toBe('1 exercise · Edit');
+    const link = within(item).getByRole('link');
+    expect(link.getAttribute('href')).toBe(`#/routines/${routine.id}`);
+    expect(link.querySelector('.routine-list__edit')?.textContent).toBe('Edit');
+    expect(within(item).getByRole('button', { name: 'Use' })).toBeTruthy();
+  });
+
+  it('reads Archived, count and Edit on an archived row, with no Use button', async () => {
+    const { core, view } = await setup();
+    const routine = await core.routines.create('Pull Day');
+    await core.routines.addItem(routine.id, 'a');
+    await core.routines.archive(routine.id);
+    view(<RoutinesScreen />);
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Show archived' }));
+    await screen.findByText('Pull Day');
+    const [item] = within(screen.getByLabelText('Routines')).getAllByRole('listitem') as [
+      HTMLElement,
+    ];
+    expect(item.querySelector('.routine-list__meta')?.textContent).toBe(
+      'Archived · 1 exercise · Edit',
+    );
+    expect(within(item).queryByRole('button', { name: 'Use' })).toBeNull();
   });
 
   it('has no Show archived box when no routine is archived', async () => {
@@ -223,7 +254,7 @@ describe('Routines screens', () => {
     expect(screen.queryByRole('checkbox', { name: 'Show archived' })).toBeNull();
   });
 
-  it('lists archived routines, without Open, only while Show archived is ticked', async () => {
+  it('lists archived routines, without Use, only while Show archived is ticked', async () => {
     const { core, view } = await setup();
     await core.routines.create('Push Day');
     const pull = await core.routines.create('Pull Day');
@@ -242,8 +273,8 @@ describe('Routines screens', () => {
       'Pull Day',
     ]);
     expect(items[1]!.textContent).toContain('Archived · 1 exercise');
-    expect(within(items[1]!).queryByRole('button', { name: 'Open' })).toBeNull();
-    expect(screen.getAllByRole('button', { name: 'Open' })).toHaveLength(1);
+    expect(within(items[1]!).queryByRole('button', { name: 'Use' })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Use' })).toHaveLength(1);
 
     fireEvent.click(box);
     await waitFor(() => expect(screen.queryByText('Pull Day')).toBeNull());

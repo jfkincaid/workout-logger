@@ -72,7 +72,7 @@ describe('starting from a routine in the app', () => {
     for (const li of within(list).getAllByRole('listitem')) {
       expect(li.classList.contains('routine-list__item')).toBe(true);
     }
-    fireEvent.click(within(list).getByRole('button', { name: 'Open' }));
+    fireEvent.click(within(list).getByRole('button', { name: 'Use' }));
     const card = await screen.findByLabelText('Bench Press');
     expect(within(card).getByText(/Target 3 × 8 · Set 1 of 3/)).toBeTruthy();
     expect(screen.getByText('Push Day')).toBeTruthy();
@@ -97,13 +97,13 @@ describe('starting from a routine in the app', () => {
 
     await core.routines.unarchive(other.id);
     const name = await within(list).findByText('Pull Day');
-    expect(within(name.closest('li')!).getByRole('button', { name: 'Open' })).toBeTruthy();
+    expect(within(name.closest('li')!).getByRole('button', { name: 'Use' })).toBeTruthy();
   });
 
   it('starts from the Routines tab and goes to the Log tab', async () => {
     const { core, view } = await setup();
     view(<RoutinesScreen />);
-    const start = await screen.findByRole('button', { name: 'Open' });
+    const start = await screen.findByRole('button', { name: 'Use' });
     fireEvent.click(start);
     await waitFor(async () => expect(await core.workouts.getActive()).toBeDefined());
     await waitFor(() => expect(window.location.hash).toBe('#/log'));
