@@ -4,6 +4,18 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-28: Picker filters as a type switch and two menus (fix 14a)
+
+**What happened:** Joel found the exercise picker's filter chips hard to scan: 29 chips in one block, Cardio among the muscles, two chips reading Other, and stray bullet dots in the list. He sketched labeled rows (Equipment, Muscle, Cardio). The planner drew four layouts on a mockup page: his labeled rows, tabs, sideways rows with a color per group, and a type switch with two menus. Joel asked to see the last in detail (Cardio, Barbell, Machine, scrolled), liked it, asked whether going back would be hard (no: only the controls change, the filtering is one shared function), and said "Write the spec".
+
+**Decision:** All / Strength / Cardio switch, then Equipment and Muscle buttons that open a short list; Cardio hides both; a count line; picker filters pinned while the list scrolls; the same controls in the Library. It keeps about 12 exercises on screen instead of 2 or 3, at the cost of 2 taps per filter instead of 1. Evidence: well-supported principles (grouping, 44 point targets, not relying on color alone, not hiding a set filter), but no study compares these layouts for an exercise picker.
+
+**Later, not planned:** one-tap muscle buttons in a sideways row, if two taps feel slow at the gym.
+
+**Plan change:** follow-up fix 14a.
+
+---
+
 ## 2026-12-28: Milestone 10 review, cardio: PASS
 
 **What the milestone built:** cardio next to lifting. Twelve built-in cardio exercises (eight machines and outdoor, four boxing) and custom ones; a cardio card on the Log screen where time is logged in pieces (one steady block or several intervals, with Add interval and Repeat last 2); a Start, Stop and Next timer that survives a lock or reload; editing and deleting pieces during and after a workout; cardio in workout detail, History, routines, the Library's Cardio filter and the CSV (nine new columns at the end). Stored data went from schema version 4 to 6, with a frozen backup file and test for each step. The range since `m9` also holds the follow-ups from 38a to 35b (pause, resume, session effort, exercise notes, the Data screen), each checked in its own pull request.
