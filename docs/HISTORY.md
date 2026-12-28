@@ -4,6 +4,16 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-28: Use button and an Edit link on routine rows (fix 29d)
+
+**What happened:** after fix 29c, Joel said the Help doesn't explain well how to open a routine, and asked whether tapping the name is intuitive or whether an Edit button would help without cluttering the screen. The planner pointed out that **Open** sounds like it opens the routine but starts a workout, and suggested renaming it and adding a chevron (›) after the name. Joel noticed the chevron would seem to point at the button. The planner then suggested a small blue Edit at the end of the grey line under the name, and Joel said "Yes I like that".
+
+**Decision:** the button reads **Use** (on Routines and on Log, so it has one name). The grey line reads "6 exercises · Edit", with Edit in the accent blue, inside the same link as the name, so the whole left side still opens the routine. No chevron and no second button. Help and README say Use starts a workout and the name or Edit opens the routine to change or archive it. Evidence: general interface guidance that a button's label should say what it does, and that a tappable item should look tappable; no study on this exact row.
+
+**Plan change:** follow-up fix 29d.
+
+---
+
 ## 2026-12-28: See archived routines and bring them back (fix 29c)
 
 **What happened:** Joel asked whether he could see archived routines and put them back into use. He can't: Archive routine hides a routine from every screen, though the routine service already keeps it and can unarchive it. Exercises already do this (the Library's Archived box and the exercise page's Unarchive button). Joel said "Write the plan".
