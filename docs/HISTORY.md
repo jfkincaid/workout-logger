@@ -4,6 +4,16 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-28: See archived routines and bring them back (fix 29c)
+
+**What happened:** Joel asked whether he could see archived routines and put them back into use. He can't: Archive routine hides a routine from every screen, though the routine service already keeps it and can unarchive it. Exercises already do this (the Library's Archived box and the exercise page's Unarchive button). Joel said "Write the plan".
+
+**Decision:** mirror exercises. The Routines tab gets a Show archived box, shown only when a routine is archived and off each visit, so it stays out of the way. Archived routines read Archived · N exercises and have no Open button, so they can't start a workout; Log is unchanged. An archived routine's screen has Unarchive routine, one tap with no confirm since it's easy to undo. No data or service change.
+
+**Plan change:** follow-up fix 29c.
+
+---
+
 ## 2026-12-28: Start workout button (fixes 18h and 18i)
 
 **What happened:** testing the new picker, Joel found that the workout clock starts the moment a workout is made, so building one before the gym counts as training time. He asked for a Start workout button like Finish workout, a mockup, and what UX research says. The planner drew the building, auto-started and running states, plus a small Start in the header as another option, and Joel said "Write the spec".
