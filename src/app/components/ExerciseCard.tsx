@@ -1,7 +1,8 @@
 import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import type { CardioPiece, Exercise, WorkoutExercise, WorkoutSet } from '../../core/model/types';
-import type { PieceInput, SetInput } from '../../core/services/workoutService';
+import type { PieceInput, SetInput, TimedPieceInput } from '../../core/services/workoutService';
+import { isPaused } from '../../core/model/pauses';
 import { Button, confirm, IconButton, showToast } from '../../ui';
 import { useCore } from '../coreContext';
 import { useQuery } from '../hooks/useQuery';
@@ -118,7 +119,27 @@ export function ExerciseCard({
         (we) => we.id === item.id,
       );
       const pieces = [...(row?.pieces ?? [])].sort((a, b) => a.order - b.order);
-      return { sets, pieces, lastTime, weightStep: await core.settings.get('weightStep') };
+      // One cardio timer runs per workout; other cards say which one has it.
+      let otherTimer: string | undefined;
+      let paused = false;
+      if (cardio) {
+        const rows = await core.repository.listWorkoutExercises(item.workoutId);
+        const other = rows.find((we) => we.id !== item.id && we.timerStartedAt !== undefined);
+        if (other) {
+          otherTimer = (await core.repository.getExercise(other.exerciseId))?.name ?? 'Exercise';
+        }
+        const workout = await core.repository.getWorkout(item.workoutId);
+        paused = workout !== undefined && isPaused(workout);
+      }
+      return {
+        sets,
+        pieces,
+        timerStartedAt: row?.timerStartedAt,
+        otherTimer,
+        paused,
+        lastTime,
+        weightStep: await core.settings.get('weightStep'),
+      };
     },
     [item.id, item.exerciseId, item.workoutId],
     {
@@ -129,6 +150,11 @@ export function ExerciseCard({
         'piece.logged',
         'piece.edited',
         'piece.deleted',
+        'cardioTimer.started',
+        'cardioTimer.stopped',
+        'workout.paused',
+        'workout.unpaused',
+        'workoutExercise.removed',
         'data.restored',
       ],
     },
@@ -164,6 +190,31 @@ export function ExerciseCard({
       setAdding(false);
     }, 'Could not log the time');
 
+  const startTimer = (): void =>
+    save(async () => {
+      await core.workouts.startCardioTimer(item.id);
+      // Keeps the row open if the timer is then cancelled.
+      setAdding(true);
+    }, 'Could not start the timer');
+  // Stop opens the new piece to fill in; Next goes straight on.
+  const stopTimer = (extras: TimedPieceInput, next: boolean): void =>
+    save(async () => {
+      const piece = await core.workouts.stopCardioTimer(item.id, extras, { next });
+      if (next) return;
+      setAdding(false);
+      setEditingPiece(piece);
+    }, 'Could not log the time');
+  const cancelTimer = (): void => {
+    void confirm({
+      title: 'Discard this timer?',
+      message: "It hasn't been saved.",
+      confirmLabel: 'Discard',
+      destructive: true,
+    }).then((yes) => {
+      if (yes) save(() => core.workouts.cancelCardioTimer(item.id), 'Could not discard the timer');
+    });
+  };
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [picker, setPicker] = useState<'swap' | 'after' | null>(null);
   // The `item` prop is a snapshot, so keep the rest choice here once it is changed.
@@ -181,6 +232,8 @@ export function ExerciseCard({
 
   const sets = data?.sets ?? [];
   const pieces = data?.pieces ?? [];
+  const timerStartedAt = data?.timerStartedAt;
+  const timing = timerStartedAt !== undefined;
   const last = sets[sets.length - 1];
   const lastWorking = (data?.lastTime?.sets ?? []).filter((s) => s.kind === 'working');
   const warmNow = sets.filter((s) => s.kind === 'warmup').length;
@@ -220,7 +273,7 @@ export function ExerciseCard({
       {cardio ? (
         <>
           <PieceList pieces={pieces} onSelect={setEditingPiece} />
-          {data && (pieces.length === 0 || adding) ? (
+          {data && (pieces.length === 0 || adding || timing) ? (
             <PieceEntryRow
               // A new last piece means new prefill numbers, so start the row afresh.
               key={`${pieces.length}:${pieces[pieces.length - 1]?.id ?? 'none'}`}
@@ -228,9 +281,19 @@ export function ExerciseCard({
               prefill={cardioPrefill(pieces, data.lastTime?.pieces ?? [])}
               onLog={logPiece}
               saving={saving}
+              timerStartedAt={timerStartedAt}
+              onStart={startTimer}
+              onStop={stopTimer}
+              onCancel={cancelTimer}
+              startDisabled={data.paused || data.otherTimer !== undefined}
+              startNote={
+                data.otherTimer !== undefined
+                  ? `A timer is running on ${data.otherTimer}.`
+                  : undefined
+              }
             />
           ) : null}
-          {pieces.length > 0 ? (
+          {pieces.length > 0 && !timing ? (
             <div class="set-entry__actions">
               {adding ? null : <Button onClick={() => setAdding(true)}>Add interval</Button>}
               {pieces.length > 1 ? (
@@ -312,7 +375,7 @@ export function ExerciseCard({
           setMenuOpen(false);
           run(async () => {
             const count = cardio ? pieces.length : sets.length;
-            if (count > 0) {
+            if (count > 0 || timing) {
               const what = cardio
                 ? count === 1
                   ? 'interval is'
@@ -322,7 +385,12 @@ export function ExerciseCard({
                   : 'sets are';
               const yes = await confirm({
                 title: 'Remove this exercise?',
-                message: `Its ${count} logged ${what} deleted too.`,
+                message: [
+                  count > 0 ? `Its ${count} logged ${what} deleted too.` : '',
+                  timing ? "Its running timer hasn't been saved and is discarded." : '',
+                ]
+                  .filter((part) => part !== '')
+                  .join(' '),
                 confirmLabel: 'Remove',
                 destructive: true,
               });

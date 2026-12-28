@@ -333,6 +333,26 @@
   cursor: pointer;
 }
 
+.piece-list__tag {
+  font-size: var(--font-size-small);
+  color: var(--color-muted);
+}
+.cardio-timer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.cardio-timer__clock {
+  font-size: 3rem;
+  line-height: 1.2;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.cardio-timer__cancel {
+  display: flex;
+  justify-content: center;
+}
+
 /* Settings */
 .setting-row {
   display: flex;
