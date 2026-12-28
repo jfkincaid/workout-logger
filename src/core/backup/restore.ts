@@ -30,7 +30,8 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
 
 /**
  * Every set, workout exercise and routine item must point at something that exists, and sets,
- * pieces, timers and cardio settings must match the exercise's type.
+ * pieces, timers and cardio settings must match the exercise's type. A workout that hasn't
+ * started is in progress, never paused, and has nothing logged or timing.
  */
 export function referenceProblem(d: DataSnapshot): string | null {
   const exercises = new Set(d.exercises.map((e) => e.id));
@@ -39,10 +40,17 @@ export function referenceProblem(d: DataSnapshot): string | null {
   const workouts = new Set(d.workouts.map((w) => w.id));
   const finished = new Set(d.workouts.filter((w) => w.status === 'finished').map((w) => w.id));
   const timed = new Set<string>(); // workouts with a running timer
+  const waiting = new Set(d.workouts.filter((w) => w.notStarted).map((w) => w.id));
+  if (d.workouts.some((w) => w.notStarted && (finished.has(w.id) || w.pauses.length > 0))) {
+    return 'workout';
+  }
   const workoutExercises = new Set(d.workoutExercises.map((we) => we.id));
   for (const we of d.workoutExercises) {
     if (!workouts.has(we.workoutId) || !exercises.has(we.exerciseId)) return 'workout exercise';
     if (we.pieces?.length && !cardio.has(we.exerciseId)) return 'cardio';
+    if (waiting.has(we.workoutId) && (we.pieces?.length || we.timerStartedAt !== undefined)) {
+      return 'workout';
+    }
     if (we.timerStartedAt !== undefined) {
       // One running timer per workout, on a cardio exercise, only while the workout is in progress.
       if (!cardio.has(we.exerciseId) || finished.has(we.workoutId) || timed.has(we.workoutId)) {
@@ -55,6 +63,7 @@ export function referenceProblem(d: DataSnapshot): string | null {
     if (!workouts.has(s.workoutId) || !workoutExercises.has(s.workoutExerciseId)) return 'set';
     if (!exercises.has(s.exerciseId)) return 'set';
     if (cardio.has(s.exerciseId)) return 'cardio';
+    if (waiting.has(s.workoutId)) return 'workout';
   }
   for (const r of d.routines) {
     for (const item of r.items) if (!exercises.has(item.exerciseId)) return 'routine';

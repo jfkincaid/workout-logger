@@ -79,7 +79,7 @@ describe('backup on Dexie', () => {
 
     const db = new WorkoutLoggerDb('upgrade-v4');
     await db.open();
-    expect(db.verno).toBe(6);
+    expect(db.verno).toBe(7);
     const after = await Promise.all(tables.map(([name]) => db.table(name).toArray()));
     expect(after).toStrictEqual(before);
     db.close();

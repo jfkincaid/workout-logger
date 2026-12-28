@@ -59,6 +59,7 @@ describe('pausing from the workout header', () => {
   it('Pause shows Paused 0:00 and Resume, hides Pause, and the clock stops', async () => {
     const core = await setup();
     const w = await core.workouts.startWorkout();
+    await core.workouts.beginWorkout(w.id);
     await core.workouts.addExercise(w.id, 'a');
     mount(core);
     await screen.findByLabelText('Elapsed time');
@@ -82,6 +83,7 @@ describe('pausing from the workout header', () => {
   it('Resume removes the bar and the clock goes on', async () => {
     const core = await setup();
     const w = await core.workouts.startWorkout();
+    await core.workouts.beginWorkout(w.id);
     await core.workouts.addExercise(w.id, 'a');
     mount(core);
     await pauseFromMenu();
@@ -98,6 +100,7 @@ describe('pausing from the workout header', () => {
   it('logging a set ends the pause', async () => {
     const core = await setup();
     const w = await core.workouts.startWorkout();
+    await core.workouts.beginWorkout(w.id);
     const we = await core.workouts.addExercise(w.id, 'a');
     mount(core);
     await pauseFromMenu();
@@ -109,6 +112,7 @@ describe('pausing from the workout header', () => {
   it('is still paused after the screen is closed and opened again', async () => {
     const core = await setup();
     const w = await core.workouts.startWorkout();
+    await core.workouts.beginWorkout(w.id);
     await core.workouts.addExercise(w.id, 'a');
     mount(core);
     await pauseFromMenu();

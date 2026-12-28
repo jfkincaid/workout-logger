@@ -29,9 +29,11 @@ describe('asking the browser to keep our data', () => {
     const { workouts } = setup(ask);
     const first = await workouts.startWorkout();
     expect(ask).not.toHaveBeenCalled();
+    await workouts.beginWorkout(first.id);
     await workouts.finishWorkout(first.id);
     expect(ask).toHaveBeenCalledTimes(1);
     const second = await workouts.startWorkout();
+    await workouts.beginWorkout(second.id);
     await workouts.finishWorkout(second.id);
     expect(ask).toHaveBeenCalledTimes(1);
   });
@@ -49,6 +51,7 @@ describe('asking the browser to keep our data', () => {
       throw new Error('nope');
     });
     const w = await workouts.startWorkout();
+    await workouts.beginWorkout(w.id);
     const done = await workouts.finishWorkout(w.id);
     expect(done.status).toBe('finished');
   });

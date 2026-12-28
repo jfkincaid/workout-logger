@@ -108,5 +108,17 @@ export class WorkoutLoggerDb extends Dexie {
       pluginMeta: 'pluginId',
       meta: 'key',
     });
+    // Version 7 adds optional `notStarted` to workouts (fix 18h): absent means started, so every existing workout is unchanged.
+    this.version(7).stores({
+      exercises: 'id, &builtinKey, name, archived',
+      routines: 'id, name, archived',
+      workouts: 'id, status, localDate, startedAt',
+      workoutExercises: 'id, workoutId, exerciseId, [workoutId+order]',
+      sets: 'id, workoutId, workoutExerciseId, exerciseId, completedAt, [exerciseId+completedAt]',
+      settings: 'key',
+      pluginData: '[pluginId+key], pluginId',
+      pluginMeta: 'pluginId',
+      meta: 'key',
+    });
   }
 }

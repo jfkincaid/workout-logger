@@ -36,6 +36,13 @@ describe('pause helpers', () => {
     expect(activeMs(w, Date.parse(T(20)))).toBe(10 * MIN);
   });
 
+  it('there is no workout time before the start, then it counts from the new start', () => {
+    const waiting = { startedAt: start, pauses: [], notStarted: true as const };
+    expect(activeMs(waiting, Date.parse(T(30)))).toBe(0);
+    const begun = { startedAt: T(10), pauses: [] };
+    expect(activeMs(begun, Date.parse(T(30)))).toBe(20 * MIN);
+  });
+
   it('workout time is never below zero', () => {
     const w = { startedAt: start, pauses: [closed(0, 10)] };
     expect(activeMs(w, Date.parse(T(5)))).toBe(0);

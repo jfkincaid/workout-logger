@@ -116,6 +116,7 @@ const workoutSchema = z
     timeZone: z.string(),
     notes: z.string().optional(),
     pauses: z.array(pauseSchema),
+    notStarted: z.literal(true).optional(),
     sessionEffort: z.number().int().min(0).max(10).optional(),
     sessionEffortAt: z.string().optional(),
     updatedAt: z.string(),

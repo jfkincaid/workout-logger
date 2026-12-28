@@ -4,6 +4,7 @@ export type Disposer = () => void;
 
 export interface CoreEvents {
   'workout.started': { workoutId: Id; routineId: Id | null; at: IsoDateTime };
+  'workout.begun': { workoutId: Id; at: IsoDateTime }; // the clock started (fix 18h)
   'workout.finished': { workoutId: Id; at: IsoDateTime };
   'workout.reopened': { workoutId: Id; at: IsoDateTime };
   'workout.paused': { workoutId: Id; at: IsoDateTime };
