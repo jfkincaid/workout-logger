@@ -82,6 +82,9 @@ export function RoutineEditScreen() {
         <span aria-hidden="true">‹</span>
         Back to routines
       </a>
+      {routine.archived && (
+        <p>Archived. It isn't offered on Log or Routines until you unarchive it.</p>
+      )}
       <Stack>
         <label class="setting-row">
           <span>Name</span>
@@ -131,9 +134,15 @@ export function RoutineEditScreen() {
         >
           Duplicate routine
         </Button>
-        <Button variant="danger" onClick={() => void archive()}>
-          Archive routine
-        </Button>
+        {routine.archived ? (
+          <Button onClick={() => void run(() => core.routines.unarchive(routine.id))}>
+            Unarchive routine
+          </Button>
+        ) : (
+          <Button variant="danger" onClick={() => void archive()}>
+            Archive routine
+          </Button>
+        )}
       </Stack>
       <ExercisePicker
         open={picking}

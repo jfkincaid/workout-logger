@@ -215,6 +215,64 @@ describe('Routines screens', () => {
     expect(link.contains(start)).toBe(false);
   });
 
+  it('has no Show archived box when no routine is archived', async () => {
+    const { core, view } = await setup();
+    await core.routines.create('Push Day');
+    view(<RoutinesScreen />);
+    await screen.findByText('Push Day');
+    expect(screen.queryByRole('checkbox', { name: 'Show archived' })).toBeNull();
+  });
+
+  it('lists archived routines, without Open, only while Show archived is ticked', async () => {
+    const { core, view } = await setup();
+    await core.routines.create('Push Day');
+    const pull = await core.routines.create('Pull Day');
+    await core.routines.addItem(pull.id, 'a');
+    await core.routines.archive(pull.id);
+    view(<RoutinesScreen />);
+    await screen.findByText('Push Day');
+    expect(screen.queryByText('Pull Day')).toBeNull();
+
+    const box = screen.getByRole('checkbox', { name: 'Show archived' });
+    fireEvent.click(box);
+    await screen.findByText('Pull Day');
+    const items = within(screen.getByLabelText('Routines')).getAllByRole('listitem');
+    expect(items.map((li) => li.querySelector('.routine-list__name')?.textContent)).toEqual([
+      'Push Day',
+      'Pull Day',
+    ]);
+    expect(items[1]!.textContent).toContain('Archived · 1 exercise');
+    expect(within(items[1]!).queryByRole('button', { name: 'Open' })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Open' })).toHaveLength(1);
+
+    fireEvent.click(box);
+    await waitFor(() => expect(screen.queryByText('Pull Day')).toBeNull());
+  });
+
+  it('says when every routine is archived', async () => {
+    const { core, view } = await setup();
+    const routine = await core.routines.create('Pull Day');
+    await core.routines.archive(routine.id);
+    view(<RoutinesScreen />);
+    await screen.findByText('All your routines are archived.');
+    expect(screen.queryByText('No routines yet.')).toBeNull();
+  });
+
+  it('unarchives a routine from its screen without confirming', async () => {
+    const { core, view } = await setup();
+    const routine = await core.routines.create('Pull Day');
+    await core.routines.archive(routine.id);
+    window.location.hash = `#/routines/${routine.id}`;
+    view(<RoutineEditScreen />);
+    const line = "Archived. It isn't offered on Log or Routines until you unarchive it.";
+    await screen.findByText(line);
+    expect(screen.queryByRole('button', { name: 'Archive routine' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Unarchive routine' }));
+    await screen.findByRole('button', { name: 'Archive routine' });
+    expect(screen.queryByText(line)).toBeNull();
+    expect((await core.routines.get(routine.id))?.archived).toBe(false);
+  });
+
   it('has a styled Back to routines link in the editor', async () => {
     const { core, view } = await setup();
     const routine = await core.routines.create('Pull Day');
