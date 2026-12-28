@@ -61,7 +61,7 @@ Builders: change only your task's row, inside your pull request. On `main` a row
 | 48 | [Cardio in the CSV](docs/tasks/48-cardio-in-the-csv.md) | 10 | 44 | done | #135 |
 | 49 | [Cardio in History](docs/tasks/49-cardio-in-history.md) | 10 | 44, 46 | done | #136 |
 | 50 | [Cardio timer, data and service (schema version 6)](docs/tasks/50-cardio-timer-data-and-service.md) | 10 | 44, 46, 48 | done | #137 |
-| 51 | [Start, Stop and Next on the cardio card](docs/tasks/51-cardio-timer-on-the-card.md) | 10 | 50 | todo | |
+| 51 | [Start, Stop and Next on the cardio card](docs/tasks/51-cardio-timer-on-the-card.md) | 10 | 50 | done | |
 
 ## Milestone tags
 

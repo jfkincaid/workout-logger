@@ -52,22 +52,35 @@ export function PieceList({ pieces, onSelect }: PieceListProps): JSX.Element | n
     <div class="piece-list">
       {pieces.length > 1 ? <p class="piece-list__total">Total {totalsText(pieces)}</p> : null}
       <ol class="piece-list__items" aria-label="Logged time">
-        {pieces.map((p, i) => (
-          <li key={p.id} class="piece-list__item">
-            {onSelect ? (
-              <button
-                type="button"
-                class="piece-list__btn"
-                aria-label={`Interval ${i + 1}, ${pieceText(p).split(' · ').join(', ')}`}
-                onClick={() => onSelect(p)}
-              >
-                {pieceText(p)}
-              </button>
-            ) : (
-              pieceText(p)
-            )}
-          </li>
-        ))}
+        {pieces.map((p, i) => {
+          const timed = p.startedAt !== undefined;
+          const row = (
+            <>
+              {pieceText(p)}
+              {timed ? <span class="piece-list__tag"> timed</span> : null}
+            </>
+          );
+          return (
+            <li key={p.id} class="piece-list__item">
+              {onSelect ? (
+                <button
+                  type="button"
+                  class="piece-list__btn"
+                  aria-label={[
+                    `Interval ${i + 1}`,
+                    ...pieceText(p).split(' · '),
+                    ...(timed ? ['timed'] : []),
+                  ].join(', ')}
+                  onClick={() => onSelect(p)}
+                >
+                  {row}
+                </button>
+              ) : (
+                row
+              )}
+            </li>
+          );
+        })}
       </ol>
     </div>
   );

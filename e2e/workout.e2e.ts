@@ -47,6 +47,24 @@ test('log a workout', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('time a cardio piece', async ({ page }) => {
+  const errors = collectErrors(page);
+  await openApp(page);
+  await startWorkoutWith(page, 'Walk (Treadmill)');
+
+  const card = page.getByRole('region', { name: 'Walk (Treadmill)' });
+  await card.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(card.getByRole('timer')).toHaveText('0:02');
+  await card.getByRole('button', { name: 'Stop', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Edit interval' });
+  await sheet.getByRole('button', { name: 'Cancel' }).click();
+  const logged = card.getByRole('list', { name: 'Logged time' }).getByRole('listitem');
+  await expect(logged).toHaveCount(1);
+  await expect(logged).toContainText(/0:0[2-9].* timed/);
+
+  expect(errors).toEqual([]);
+});
+
 test('log a cardio workout', async ({ page }) => {
   const errors = collectErrors(page);
   await openApp(page);
