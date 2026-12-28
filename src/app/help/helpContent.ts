@@ -44,7 +44,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
         kind: 'steps',
         items: [
           'On Log, tap Start empty workout, or start from a routine.',
-          'Tap Add exercise and pick one. Add your own in Library.',
+          'Tap Add exercise and pick one. Add your own in Library. Narrow the list with All, Strength or Cardio, and the Equipment and Muscle menus.',
           "Enter weight and reps, and RIR (reps in reserve) if you like. Tap Log set. Each set is saved the moment you tap. Each new set starts with last time's numbers in order, warm-ups first.",
           'The ⋯ menu moves, swaps or removes an exercise or sets its rest. Tap a logged set to edit or delete it. Tap Done when an exercise is finished.',
           'Tap Finish workout at the bottom to save the workout.',

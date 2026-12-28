@@ -12,7 +12,7 @@ import type {
 import { normalizeName } from '../../core/model/validation';
 import { useExtensionList, usePluginHost } from '../../plugin-host/extensionPoints';
 import { Button, Chip, Stack, confirm, showToast } from '../../ui';
-import { EQUIPMENT, MUSCLES, label } from '../components/ExercisePicker';
+import { EQUIPMENT, MUSCLES, label } from '../components/ExerciseFilters';
 import { useCore } from '../coreContext';
 import { useQuery } from '../hooks/useQuery';
 import { goBack as goBackTo } from '../back';

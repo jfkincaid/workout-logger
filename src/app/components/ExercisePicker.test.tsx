@@ -50,16 +50,69 @@ describe('ExercisePicker', () => {
     expect(screen.getByText('Bench Press (Dumbbell)')).toBeTruthy();
   });
 
-  it('narrows by equipment chip and reports the tapped exercise', async () => {
+  it('narrows by the equipment menu and reports the tapped exercise', async () => {
     const { onPick } = await setup();
-    fireEvent.click(screen.getByRole('button', { name: /^Dumbbell$/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Equipment: any' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Dumbbell' }));
     await waitFor(() => expect(screen.queryByText('Squat (Barbell)')).toBeNull());
     fireEvent.click(screen.getByText('Bench Press (Dumbbell)'));
     expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ id: 'b' }));
   });
 });
 
-describe('ExercisePicker Cardio chip', () => {
+describe('ExercisePicker filter layout', () => {
+  afterEach(cleanup);
+
+  it('shows only barbell exercises for Strength and Barbell', async () => {
+    await setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Strength' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Equipment: any' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Barbell' }));
+    await waitFor(() => expect(screen.queryByText('Bench Press (Dumbbell)')).toBeNull());
+    expect(screen.getByRole('list', { name: 'Exercises' }).children).toHaveLength(2);
+    expect(screen.getByText('2 exercises')).toBeTruthy();
+  });
+
+  it('keeps the search box and type switch in the sheet header', async () => {
+    await setup();
+    expect(screen.getByLabelText('Search exercises').closest('.sheet__header')).not.toBeNull();
+    const types = screen.getByRole('group', { name: 'Exercise type' });
+    expect(types.closest('.sheet__header')).not.toBeNull();
+    const list = screen.getByRole('list', { name: 'Exercises' });
+    expect(list.classList.contains('picker-list')).toBe(true);
+    expect(list.closest('.sheet__header')).toBeNull();
+  });
+
+  it('starts from All with no filters after closing and reopening', async () => {
+    const { repo } = createMemoryRepository();
+    await repo.putExercise(make('a', 'Bench Press (Barbell)', 'barbell'));
+    const core = createCore({
+      repository: repo as never,
+      platform: {} as never,
+      clock: () => new Date('2026-12-01T10:00:00Z'),
+    });
+    const picker = (open: boolean) => (
+      <CoreContext.Provider value={core}>
+        <ExercisePicker open={open} onClose={() => undefined} onPick={() => undefined} />
+      </CoreContext.Provider>
+    );
+    const { rerender } = render(picker(true));
+    await screen.findByText('Bench Press (Barbell)');
+    fireEvent.click(screen.getByRole('button', { name: 'Strength' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Muscle: any' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Chest' }));
+    // A tap on the dimmed area closes the picker, which clears its filters.
+    fireEvent.click(document.body.querySelector('.overlay') as Element);
+    rerender(picker(false));
+    rerender(picker(true));
+    const all = await screen.findByRole('button', { name: 'All' });
+    expect(all.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Equipment: any' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Muscle: any' })).toBeTruthy();
+  });
+});
+
+describe('ExercisePicker type switch', () => {
   afterEach(cleanup);
 
   it('shows the twelve built-in cardio exercises plus custom ones', async () => {
@@ -86,6 +139,9 @@ describe('ExercisePicker Cardio chip', () => {
       expect(screen.getByRole('list', { name: 'Exercises' }).children).toHaveLength(13),
     );
     for (const name of [...builtins, 'Boxing (Bag)']) expect(screen.getByText(name)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Strength' }));
+    await waitFor(() => expect(screen.queryByText('Boxing (Bag)')).toBeNull());
+    for (const name of builtins) expect(screen.queryByText(name)).toBeNull();
   });
 });
 

@@ -23,7 +23,7 @@ The copy in a Safari tab and the copy on the home screen are separate, and each 
 ### Log a workout
 
 1. On the Log tab, tap **Start empty workout** (or start from a routine).
-2. Tap **Add exercise** and pick from the library. Search by name, or add your own in the Library tab.
+2. Tap **Add exercise** and pick from the library. Search by name, or add your own in the Library tab. Narrow the list with All, Strength or Cardio, and the Equipment and Muscle menus.
 3. Enter weight and reps (RIR, reps in reserve, is optional) and tap **Log set**. Each set is saved the moment you tap. The "Last time" line shows your previous numbers, and each new set starts with last time's numbers in order, warm-ups first with Warm-up already on. After last time's sets, it copies your previous set.
 4. Tap the `⋯` menu on an exercise to move, swap or remove it, or set its rest time. Tap a logged set to edit or delete it. Tap **Done** on an exercise when you finish it.
 5. Tap **Finish workout** at the bottom to save the workout. If you leave a workout open for more than 12 hours, the app asks whether to finish it or keep going.

@@ -93,3 +93,39 @@ test('log a cardio workout', async ({ page }) => {
 
   expect(errors).toEqual([]);
 });
+
+test('filter the exercise picker', async ({ page }) => {
+  const errors = collectErrors(page);
+  await openApp(page);
+  await page.getByRole('button', { name: 'Start empty workout' }).click();
+  await page.getByRole('button', { name: 'Add exercise' }).click();
+
+  const picker = page.getByRole('dialog', { name: 'Choose an exercise' });
+  await picker.getByRole('button', { name: 'Strength' }).click();
+  await picker.getByRole('button', { name: 'Equipment: any' }).click();
+  await page
+    .getByRole('dialog', { name: 'Equipment' })
+    .getByRole('button', { name: 'Machine', exact: true })
+    .click();
+
+  // Only machine exercises: the count matches, and a barbell lift is gone.
+  const rows = picker.getByRole('list', { name: 'Exercises' }).getByRole('button');
+  await expect(rows.filter({ hasText: '(Barbell)' })).toHaveCount(0);
+  await expect(rows.filter({ hasText: '(Machine)' }).first()).toBeAttached();
+  await expect(picker.getByText(`${await rows.count()} exercises`)).toBeVisible();
+
+  // The filters stay in view at the bottom of the list.
+  await picker.evaluate((sheet) => (sheet.scrollTop = sheet.scrollHeight));
+  await expect(picker.getByRole('searchbox', { name: 'Search exercises' })).toBeInViewport({
+    ratio: 1,
+  });
+  await expect(picker.getByRole('button', { name: 'Equipment: Machine' })).toBeInViewport({
+    ratio: 1,
+  });
+
+  const name = (await rows.last().innerText()).trim();
+  await rows.last().click();
+  await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
+
+  expect(errors).toEqual([]);
+});
