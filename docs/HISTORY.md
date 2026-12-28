@@ -4,6 +4,20 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-28: Milestone 10 review, cardio: PASS
+
+**What the milestone built:** cardio next to lifting. Twelve built-in cardio exercises (eight machines and outdoor, four boxing) and custom ones; a cardio card on the Log screen where time is logged in pieces (one steady block or several intervals, with Add interval and Repeat last 2); a Start, Stop and Next timer that survives a lock or reload; editing and deleting pieces during and after a workout; cardio in workout detail, History, routines, the Library's Cardio filter and the CSV (nine new columns at the end). Stored data went from schema version 4 to 6, with a frozen backup file and test for each step. The range since `m9` also holds the follow-ups from 38a to 35b (pause, resume, session effort, exercise notes, the Data screen), each checked in its own pull request.
+
+**Verdict: PASS**, tagged `m10`. All checks, CI and deploy are green (806 tests). Old backups (versions 1 to 5) and old undo copies still restore, and restore refuses cardio data on a lifting exercise and the reverse. The reviewer's own throwaway test showed hard sets, volume and both Data cards are the same with and without cardio in a workout. The timer and piece rules in the service match the plan. Joel did all eight iPhone checks on 2026-12-28: "They all pass!" No follow-ups.
+
+**How the screens were checked:** the Playwright connection did not load in the cloud session, so the reviewer served the built app there and looked at the cardio card, timer, edit sheet and piece list in Chromium at 320 px in light and dark; Joel's iPhone covered Safari, the lock screen and the installed app.
+
+**Note for later, no fix planned:** a timer stopped within its first second is stored as 1 second, and a timer left running over 24 hours is capped at 24 hours, so in those two cases a timed piece's start plus its seconds is not exactly its end.
+
+**Plan change:** none.
+
+---
+
 ## 2026-12-27: Boxing built-ins (task 43a)
 
 **What happened:** Joel asked for a deep dive on how apps and the research track heavy bag work and sparring, for his son, who lifts and boxes. The planner found that rounds, minutes and the 0 to 10 session rating are the research-backed way, which the cardio plan already does; sensor punch counts are rough and head impacts need special mouthguards. Joel said "Write the plan" to adding boxing to the built-in list.
