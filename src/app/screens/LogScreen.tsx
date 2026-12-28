@@ -361,7 +361,7 @@ export function LogScreen(): JSX.Element {
               <li key={r.id} class="routine-list__item">
                 <span class="routine-list__name">{r.name}</span>
                 <Button onClick={() => run(() => core.workouts.startWorkout({ routineId: r.id }))}>
-                  Open
+                  Use
                 </Button>
               </li>
             ))}

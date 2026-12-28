@@ -43,7 +43,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
       {
         kind: 'steps',
         items: [
-          'On Log, tap New workout, or Open beside a routine. Add exercises at your own pace: the clock starts when you tap Start workout, or when you log your first set.',
+          'On Log, tap New workout, or Use beside a routine. Add exercises at your own pace: the clock starts when you tap Start workout, or when you log your first set.',
           'Tap Add exercise and pick one. Add your own in Library. Narrow the list with All, Strength or Cardio, and the Equipment and Muscle menus.',
           "Enter weight and reps, and RIR (reps in reserve) if you like. Tap Log set. Each set is saved the moment you tap. Each new set starts with last time's numbers in order, warm-ups first.",
           'The ⋯ menu moves, swaps or removes an exercise or sets its rest. Tap a logged set to edit or delete it. Tap Done when an exercise is finished.',
@@ -84,11 +84,11 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     blocks: [
       {
         kind: 'text',
-        text: 'A routine is a saved list of exercises. Make one on the Routines tab, then tap Open. If you change the exercises during the workout, the app asks whether to save the changes to the routine.',
+        text: 'A routine is a saved list of exercises. Make one on the Routines tab, then tap Use to start a workout from it. To change or archive a routine, tap its name or Edit. If you change the exercises during the workout, the app asks whether to save the changes to the routine.',
       },
       {
         kind: 'text',
-        text: "To put away a routine you don't use, open it and tap Archive routine. To bring it back, turn on Show archived on the Routines tab, open the routine and tap Unarchive routine.",
+        text: "To put away a routine you don't use, tap Edit, then Archive routine. To bring it back, turn on Show archived on the Routines tab, tap the routine's Edit, then Unarchive routine.",
       },
     ],
   },

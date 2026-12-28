@@ -22,7 +22,7 @@ The copy in a Safari tab and the copy on the home screen are separate, and each 
 
 ### Log a workout
 
-1. On the Log tab, tap **New workout** (or **Open** beside a routine). Add exercises at your own pace: the clock starts when you tap Start workout, or when you log your first set.
+1. On the Log tab, tap **New workout** (or **Use** beside a routine). Add exercises at your own pace: the clock starts when you tap Start workout, or when you log your first set.
 2. Tap **Add exercise** and pick from the library. Search by name, or add your own in the Library tab. Narrow the list with All, Strength or Cardio, and the Equipment and Muscle menus.
 3. Enter weight and reps (RIR, reps in reserve, is optional) and tap **Log set**. Each set is saved the moment you tap. The "Last time" line shows your previous numbers, and each new set starts with last time's numbers in order, warm-ups first with Warm-up already on. After last time's sets, it copies your previous set.
 4. Tap the `⋯` menu on an exercise to move, swap or remove it, or set its rest time. Tap a logged set to edit or delete it. Tap **Done** on an exercise when you finish it.
@@ -42,9 +42,9 @@ Cardio exercises, like Walk (Treadmill), log time instead of sets. Type the minu
 
 ### Routines
 
-A routine is a saved list of exercises. Make one in the Routines tab, then tap **Open** to begin a workout from it. When you change the exercises during a workout, the app asks whether to save the changes to the routine.
+A routine is a saved list of exercises. Make one in the Routines tab, then tap **Use** to start a workout from it. To change or archive a routine, tap its name or **Edit**. When you change the exercises during a workout, the app asks whether to save the changes to the routine.
 
-To put away a routine you don't use, open it and tap Archive routine. To bring it back, turn on Show archived on the Routines tab, open the routine and tap Unarchive routine.
+To put away a routine you don't use, tap Edit, then Archive routine. To bring it back, turn on Show archived on the Routines tab, tap the routine's Edit, then Unarchive routine.
 
 ### Rest timer
 

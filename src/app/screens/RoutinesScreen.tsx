@@ -67,9 +67,11 @@ export function RoutinesScreen() {
               <span class="routine-list__meta">
                 {routine.archived && 'Archived · '}
                 {routine.items.length} {routine.items.length === 1 ? 'exercise' : 'exercises'}
+                {' · '}
+                <span class="routine-list__edit">Edit</span>
               </span>
             </a>
-            {!routine.archived && <Button onClick={() => void start(routine.id)}>Open</Button>}
+            {!routine.archived && <Button onClick={() => void start(routine.id)}>Use</Button>}
           </li>
         ))}
       </ul>
