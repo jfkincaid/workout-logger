@@ -4,6 +4,16 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-28: Start workout button (fixes 18h and 18i)
+
+**What happened:** testing the new picker, Joel found that the workout clock starts the moment a workout is made, so building one before the gym counts as training time. He asked for a Start workout button like Finish workout, a mockup, and what UX research says. The planner drew the building, auto-started and running states, plus a small Start in the header as another option, and Joel said "Write the spec".
+
+**Decision:** a new workout opens not started: "Not started" in place of the clock and a full-width Start workout button where Finish sits. Logging the first set or cardio piece, or starting a cardio timer, also starts it at that moment, so a forgotten tap costs nothing and no set is earlier than the workout's start (the heart-rate join stays right). Start time, date and time zone are reset when it starts. Log's buttons read New workout and Open. Evidence: no study of when a lifting app's clock should start; general interface research (show which state you're in with two cues; user control and an easy way out) and common app practice (Hevy starts at once; some apps preview, then Start; Apple Watch credits a workout started late).
+
+**Plan change:** follow-up fixes 18h (data and service, schema version 7) and 18i (screens).
+
+---
+
 ## 2026-12-28: Picker filters as a type switch and two menus (fix 14a)
 
 **What happened:** Joel found the exercise picker's filter chips hard to scan: 29 chips in one block, Cardio among the muscles, two chips reading Other, and stray bullet dots in the list. He sketched labeled rows (Equipment, Muscle, Cardio). The planner drew four layouts on a mockup page: his labeled rows, tabs, sideways rows with a color per group, and a type switch with two menus. Joel asked to see the last in detail (Cardio, Barbell, Machine, scrolled), liked it, asked whether going back would be hard (no: only the controls change, the filtering is one shared function), and said "Write the spec".
