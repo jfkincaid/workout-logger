@@ -79,7 +79,7 @@ A passed review adds `mN` here with the date.
 - `m9` (2026-12-07): Milestone 9, iPhone polish and version 1.0. PASS WITH FOLLOW-UPS (3b). Joel makes the tag as a GitHub release ("Milestone 9", tag `m9` in lowercase) on `main` once this review merges. Next: `/final-gate` on Fable, which tags `v1.0.0`.
 - `v1.0.0` (2026-12-07): Version 1.0.0. Final gate PASS on `main` at 06e21df (the `m9` commit). Joel makes the tag as a GitHub release ("Version 1.0.0", tag `v1.0.0` in lowercase) on `main` once this review merges.
 - `v1.0.0` withdrawn (2026-12-07): Joel's choice. The app goes to friends and family for testing first, numbered 0.9.0 (fix 38a); Joel deletes the `v1.0.0` release and tag on GitHub (MANUAL section 7). After testing, `package.json` goes to 1.0.0 in a small task and `v1.0.0` is tagged again.
-- `m10` (2026-12-28): Milestone 10, cardio. PASS. Tagged `m10` on the review commit by the review itself.
+- `m10` (2026-12-28): Milestone 10, cardio. PASS. The cloud session can't push tags, so Joel makes the tag as a GitHub release ("Milestone 10", tag `m10` in lowercase) on `main` at the review commit.
 
 ## Review log
 
