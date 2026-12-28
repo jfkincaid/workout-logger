@@ -14,7 +14,7 @@ An iPhone lifting logger built as an offline Progressive Web App: Preact + TypeS
 1. One task per session. Start fresh (new session or `/clear`). `/next-task` picks the task; or the owner names one.
 2. Pick the lowest-numbered `todo` row (follow-up fixes first) whose dependencies are all `done`. Don't start a milestone until the previous one is tagged in STATUS.md (`m0`, `m1`, ...).
 3. `git pull` on `main`. If the open pull requests (command below) include a `Task NN` one, stop and tell the owner to merge or close it first. Then branch `task-NN-short-name`.
-4. Touch only the files your task lists, plus your STATUS.md row. Never edit `PLAN.md`, `REVIEW.md`, `docs/` or `.claude/`.
+4. Touch only the files your task lists, plus your STATUS.md row (and Help and the README user guide when "Help text" below says so). Never edit `PLAN.md`, `REVIEW.md`, `docs/` or `.claude/`.
 5. Respect the import boundaries (section 3.3): plugins see only `src/plugin-api` and `src/ui`; the core never imports plugins; only `src/storage/dexie` imports Dexie. Lint enforces this; never silence it.
 6. TypeScript strict, no `any`, no skipped or deleted tests. Changing stored data shapes needs the migration steps in section 6.4.
 7. Before opening the pull request: `npm run check` and `npm run build` must pass. CI also runs the browser tests (`npm run e2e`, WebKit at iPhone size). On your own computer, run them if your task changes a screen (`npm run e2e:install` once first); in a cloud session, see below.
@@ -33,6 +33,16 @@ Claude Code cloud sessions (the desktop app's Code tab, Claude Code on the web) 
 - Re-run failed jobs: find the run with `gh api 'repos/jfkincaid/workout-logger/actions/runs?head_sha=<sha>' --jq '.workflow_runs[] | [.id, .event, .status, .conclusion] | @tsv'`, then `gh api -X POST repos/jfkincaid/workout-logger/actions/runs/<run_id>/rerun-failed-jobs`. GitHub refuses it while any job in that run is still running.
 
 WebKit can't be installed in a cloud session, so `npm run e2e` can't run there. Leave it to CI's "Browser tests" job, say so in the pull request, and report the task ready only once that job has passed. Where a task file says `npm run e2e` must pass, that CI job is the check.
+
+## Help text
+
+Help (`src/app/help/helpContent.ts`) and the README "User guide" say the same things in the same words. Any task that adds, moves, renames or removes a control updates both in that same pull request; planners list those two files and give the new lines in the task file. If a task changes a control and its file forgot Help, update Help anyway and say so in the pull request. How to write it:
+
+- One heading per thing someone wants to do ("Archive a routine").
+- Short numbered steps, each starting with the tab or screen (**Routines** tab, **More**, then **Library**).
+- Each control in **bold**, spelled exactly as on screen.
+- Say where a control is when it isn't obvious ("top right, next to the clock"), and "scroll to the bottom" when you must scroll.
+- Facts that aren't steps go in a short list after the steps. No filler.
 
 ## Guiding principles
 

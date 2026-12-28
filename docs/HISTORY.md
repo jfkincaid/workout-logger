@@ -4,6 +4,16 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-28: Clear, step-by-step Help (fix 41b) and a Help rule for every task
+
+**What happened:** Joel found that Help says "tap Edit, then Archive routine", but Archive routine sits at the bottom of the routine screen, so you have to scroll to find it. He asked that all instructions be clear and concise and never leave the user hunting. The planner checked every Help line against the screens and found about a dozen like it: two kinds of ⋯ menu with Help not saying which one has Pause, a "Library tab" that doesn't exist (Library is under More), Safari's Share button moved into its ⋯ menu on iOS 26, a Resume message that is gone after about 8 seconds, no steps to make a routine, and a nine-sentence Cardio paragraph.
+
+**Decision:** Help is rewritten as eleven sections, each a few headings named for one thing to do, with short numbered steps that start from the tab or screen, controls in bold exactly as labeled, and "scroll to the bottom" where needed. README's user guide says the same. A "Help text" rule in CLAUDE.md makes every task that adds, moves or renames a control update Help in the same pull request, and REVIEW.md item 14 has reviews follow the Help steps on the changed screens. Evidence: general guidance on writing task instructions (one task per heading, start from where the user is, name controls as labeled); no study on this app's Help.
+
+**Plan change:** follow-up fix 41b; new rule in CLAUDE.md and REVIEW.md.
+
+---
+
 ## 2026-12-28: Use button and an Edit link on routine rows (fix 29d)
 
 **What happened:** after fix 29c, Joel said the Help doesn't explain well how to open a routine, and asked whether tapping the name is intuitive or whether an Edit button would help without cluttering the screen. The planner pointed out that **Open** sounds like it opens the routine but starts a workout, and suggested renaming it and adding a chevron (›) after the name. Joel noticed the chevron would seem to point at the button. The planner then suggested a small blue Edit at the end of the grey line under the name, and Joel said "Yes I like that".

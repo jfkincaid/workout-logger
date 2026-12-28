@@ -35,6 +35,7 @@ What `/review-milestone N` and `/final-gate` check, and how they record it. Revi
     - **With Playwright MCP** (its `browser_` tools are in your tool list; the repository's `.mcp.json`, added by fix 3a, sets WebKit at iPhone size in light mode): open the live site, use made-up data only, and take one screenshot of each changed screen. Look for anything cut off, overlapping, hidden behind the tab bar or scrolling sideways. Don't use `browser_run_code_unsafe`. If the milestone changed colors or styles, also ask the owner for a dark mode screenshot of those screens. Never save screenshots into the repository.
     - **Without it** (for example a review run in a Claude Duet thread, whose computer can't download browsers): skip the screenshots and ask the owner for screenshots of the same screens with the iPhone checks, as before.
     - Screenshots never replace the owner's iPhone checks: desktop WebKit can't test the installed app, the screen lock, the wake lock or the chime. Say in the review log entry which way the screens were checked.
+14. **Help matches the screens:** for each screen this milestone changed, follow its Help steps (`src/app/help/helpContent.ts`) on the screen or its screenshot. Every control Help names exists with that exact label, where Help says it is, and Help says "scroll to the bottom" wherever you have to scroll. README's "User guide" says the same. Help follows the "Help text" rules in CLAUDE.md. A wrong or missing step is a follow-up row.
 
 ## 4. Risk order for reading changed files
 
