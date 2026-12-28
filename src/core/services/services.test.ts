@@ -24,6 +24,7 @@ function setup() {
   const log: Array<[string, unknown]> = [];
   for (const name of [
     'workout.started',
+    'workout.begun',
     'workout.finished',
     'workout.paused',
     'workout.unpaused',
@@ -387,6 +388,7 @@ describe('workoutService', () => {
     const ex = await seedExercise(s);
     const w = await s.workouts.startWorkout();
     const we = await s.workouts.addExercise(w.id, ex.id);
+    await s.workouts.beginWorkout(w.id);
     s.log.length = 0;
     const s1 = await s.workouts.logSet(we.id, input);
     const s2 = await s.workouts.logSet(we.id, { ...input, weight: 140 });
@@ -575,7 +577,8 @@ describe('workoutService', () => {
         .map((r) => r.id);
 
     async function threeExercises() {
-      const w = await s.workouts.startWorkout();
+      const created = await s.workouts.startWorkout();
+      const w = await s.workouts.beginWorkout(created.id);
       const [a, b, c] = [
         await s.workouts.addExercise(w.id, (await seedExercise(s, 'A')).id),
         await s.workouts.addExercise(w.id, (await seedExercise(s, 'B')).id),
@@ -768,6 +771,7 @@ describe('pausing a workout', () => {
     const ex = await seedExercise(s);
     const w = await s.workouts.startWorkout();
     const we = await s.workouts.addExercise(w.id, ex.id);
+    await s.workouts.beginWorkout(w.id);
     s.log.length = 0;
     return { w, we };
   }
@@ -977,6 +981,7 @@ describe('resuming a finished workout', () => {
       timeZone: () => 'America/New_York',
     });
     const old = await workouts.startWorkout();
+    await workouts.beginWorkout(old.id);
     await workouts.finishWorkout(old.id);
     now += 12 * 60 * 60 * 1000 - 1000;
     await workouts.reopenWorkout(old.id);
@@ -996,6 +1001,7 @@ describe('resuming a finished workout', () => {
       timeZone: () => 'America/New_York',
     });
     const w = await workouts.startWorkout();
+    await workouts.beginWorkout(w.id);
     now += 30 * 60 * 1000;
     await workouts.finishWorkout(w.id); // 30 minutes
     now += 10 * 60 * 1000;
@@ -1036,6 +1042,8 @@ describe('cardio pieces (task 44)', () => {
 
   it('logs a block and then intervals', async () => {
     const { workout, we } = await start();
+    await s.workouts.beginWorkout(workout.id);
+    s.log.length = 0;
     const first = await s.workouts.logPiece(we.id, block);
     expect(first).toMatchObject({ ...block, order: 0, distanceUnit: 'mi' });
     expect(first.completedAt).toBe(first.createdAt);
@@ -1164,6 +1172,7 @@ describe('cardio pieces (task 44)', () => {
 
   it('also emits workout.edited on a finished workout', async () => {
     const { workout, we } = await start();
+    await s.workouts.beginWorkout(workout.id);
     await s.workouts.finishWorkout(workout.id);
     s.log.length = 0;
     const piece = await s.workouts.logPiece(we.id, block);
@@ -1184,6 +1193,7 @@ describe('cardio pieces (task 44)', () => {
 
   it('ends a pause when a piece is logged', async () => {
     const { workout, we } = await start();
+    await s.workouts.beginWorkout(workout.id);
     await s.workouts.pauseWorkout(workout.id);
     s.log.length = 0;
     const piece = await s.workouts.logPiece(we.id, block);
@@ -1374,5 +1384,176 @@ describe('cardio timer (task 50)', () => {
     const [copy] = await workouts.repeatPieces(we.id, 1);
     expect(c.startedAt).toBeDefined();
     expect(copy).not.toHaveProperty('startedAt');
+  });
+});
+
+describe('workouts that wait to start (fix 18h)', () => {
+  let s: ReturnType<typeof setup>;
+  beforeEach(() => {
+    s = setup();
+  });
+
+  const block = {
+    seconds: 60,
+    distance: null,
+    speed: null,
+    incline: null,
+    level: null,
+    effort: null,
+  };
+
+  /** A service on a clock the test moves by hand. */
+  function manual(at: Date = TIME) {
+    let now = at.getTime();
+    const events = new EventBus<CoreEvents>();
+    const seen: string[] = [];
+    for (const name of [
+      'workout.begun',
+      'set.logged',
+      'piece.logged',
+      'cardioTimer.started',
+    ] as const) {
+      events.on(name, () => void seen.push(name));
+    }
+    const workouts = createWorkoutService({
+      repository: s.repo,
+      settings: s.settings,
+      events,
+      clock: () => new Date(now),
+      timeZone: () => 'America/New_York',
+    });
+    return { workouts, seen, wait: (minutes: number) => (now += minutes * 60_000) };
+  }
+
+  async function seedCardio() {
+    const walk = await s.exercises.createCustom({
+      name: 'Walk',
+      equipment: 'machine',
+      primaryMuscle: 'full_body',
+    });
+    await s.repo.putExercise({ ...walk, type: 'cardio' });
+    return walk;
+  }
+
+  it('a new workout is not started, from a routine too', async () => {
+    const empty = await s.workouts.startWorkout();
+    expect((await s.repo.getWorkout(empty.id))?.notStarted).toBe(true);
+    await s.workouts.discardWorkout(empty.id);
+
+    const ex = await seedExercise(s);
+    const stamp = TIME.toISOString();
+    await s.repo.putRoutine({
+      id: 'r',
+      name: 'Legs',
+      items: [{ id: 'i', exerciseId: ex.id, order: 0 }],
+      archived: false,
+      createdAt: stamp,
+      updatedAt: stamp,
+    });
+    const fromRoutine = await s.workouts.startWorkout({ routineId: 'r' });
+    expect(fromRoutine.notStarted).toBe(true);
+  });
+
+  it('beginWorkout sets the start to now, once', async () => {
+    const m = manual();
+    const w = await m.workouts.startWorkout();
+    m.wait(10);
+    const begun = await m.workouts.beginWorkout(w.id);
+    const now = new Date(TIME.getTime() + 10 * 60_000).toISOString();
+    expect(begun).toMatchObject({ startedAt: now, updatedAt: now, localDate: '2026-11-30' });
+    expect(await s.repo.getWorkout(w.id)).not.toHaveProperty('notStarted');
+    await expect(m.workouts.beginWorkout(w.id)).rejects.toBeInstanceOf(ValidationError);
+    expect(m.seen).toEqual(['workout.begun']);
+  });
+
+  it('takes the date from the moment it starts, not when it was made', async () => {
+    const m = manual(new Date('2026-12-01T04:50:00.000Z')); // 11:50 PM in New York
+    const w = await m.workouts.startWorkout();
+    expect(w.localDate).toBe('2026-11-30');
+    m.wait(20);
+    expect((await m.workouts.beginWorkout(w.id)).localDate).toBe('2026-12-01');
+  });
+
+  it('the first set starts it, and a second set does not move the start', async () => {
+    const m = manual();
+    const ex = await seedExercise(s);
+    const w = await m.workouts.startWorkout();
+    const we = await m.workouts.addExercise(w.id, ex.id);
+    m.wait(5);
+    const set = await m.workouts.logSet(we.id, input);
+    expect((await s.repo.getWorkout(w.id))?.startedAt).toBe(set.createdAt);
+    expect(m.seen).toEqual(['workout.begun', 'set.logged']);
+    m.wait(5);
+    await m.workouts.logSet(we.id, input);
+    expect((await s.repo.getWorkout(w.id))?.startedAt).toBe(set.createdAt);
+    expect(m.seen).toEqual(['workout.begun', 'set.logged', 'set.logged']);
+  });
+
+  it('logPiece and startCardioTimer start it too', async () => {
+    const walk = await seedCardio();
+    for (const [start, event] of [
+      ['piece', 'piece.logged'],
+      ['timer', 'cardioTimer.started'],
+    ] as const) {
+      const m = manual();
+      const w = await m.workouts.startWorkout();
+      const we = await m.workouts.addExercise(w.id, walk.id);
+      m.wait(5);
+      if (start === 'piece') await m.workouts.logPiece(we.id, block);
+      else await m.workouts.startCardioTimer(we.id);
+      const saved = await s.repo.getWorkout(w.id);
+      expect(saved).not.toHaveProperty('notStarted');
+      expect(saved?.startedAt).toBe(new Date(TIME.getTime() + 5 * 60_000).toISOString());
+      expect(m.seen).toEqual(['workout.begun', event]);
+      await m.workouts.discardWorkout(w.id);
+    }
+  });
+
+  it('repeatPieces starts it too', async () => {
+    const m = manual();
+    const walk = await seedCardio();
+    const w = await m.workouts.startWorkout();
+    const we = await m.workouts.addExercise(w.id, walk.id);
+    await m.workouts.logPiece(we.id, block);
+    // Logging already starts it, so put it back to waiting with its piece to reach repeatPieces.
+    const logged = (await s.repo.getWorkout(w.id))!;
+    await s.repo.putWorkout({ ...logged, notStarted: true });
+    m.seen.length = 0;
+    m.wait(5);
+    const [again] = await m.workouts.repeatPieces(we.id, 1);
+    expect((await s.repo.getWorkout(w.id))?.startedAt).toBe(again!.createdAt);
+    expect(m.seen).toEqual(['workout.begun', 'piece.logged']);
+  });
+
+  it('refuses pause, finish and edit before the start', async () => {
+    const w = await s.workouts.startWorkout();
+    await expect(s.workouts.pauseWorkout(w.id)).rejects.toThrow(
+      'Start the workout before pausing it',
+    );
+    for (const opts of [undefined, { finishedAt: w.startedAt }]) {
+      await expect(s.workouts.finishWorkout(w.id, opts)).rejects.toThrow(
+        'Start the workout before finishing it',
+      );
+    }
+    await expect(s.workouts.editWorkout(w.id, { notes: 'x' })).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    expect(await s.repo.getWorkout(w.id)).toEqual(w);
+    await s.workouts.discardWorkout(w.id);
+    expect(await s.repo.getWorkout(w.id)).toBeUndefined();
+  });
+
+  it('changing the exercises does not start the clock', async () => {
+    const a = await seedExercise(s, 'A');
+    const b = await seedExercise(s, 'B');
+    const c = await seedExercise(s, 'C');
+    const w = await s.workouts.startWorkout();
+    const first = await s.workouts.addExercise(w.id, a.id);
+    const second = await s.workouts.addExercise(w.id, b.id);
+    await s.workouts.moveExercise(second.id, 'up');
+    await s.workouts.swapExercise(first.id, c.id);
+    await s.workouts.removeExercise(second.id);
+    expect((await s.repo.getWorkout(w.id))?.notStarted).toBe(true);
+    expect(s.names()).not.toContain('workout.begun');
   });
 });

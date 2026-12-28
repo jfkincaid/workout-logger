@@ -1,6 +1,6 @@
 import type { IsoDateTime, Workout, WorkoutPause } from './types';
 
-type WithPauses = Pick<Workout, 'startedAt' | 'pauses'>;
+type WithPauses = Pick<Workout, 'startedAt' | 'pauses' | 'notStarted'>;
 
 /** True when the workout's last pause is still open. */
 export function isPaused(workout: Pick<Workout, 'pauses'>): boolean {
@@ -25,8 +25,9 @@ export function pausedMs(workout: Pick<Workout, 'pauses'>, now: Date | number): 
   return total;
 }
 
-/** Workout time: `end` minus the start, minus paused time. Never below 0. */
+/** Workout time: `end` minus the start, minus paused time. Never below 0; 0 before the start. */
 export function activeMs(workout: WithPauses, end: Date | number): number {
+  if (workout.notStarted) return 0;
   const endMs = typeof end === 'number' ? end : end.getTime();
   return Math.max(0, endMs - Date.parse(workout.startedAt) - pausedMs(workout, endMs));
 }

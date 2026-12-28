@@ -79,10 +79,17 @@ export interface WorkoutService {
   /**
    * Refuses (`ActiveWorkoutExists`) if one is already in progress. With `routineId`, the routine's
    * items are copied into workout exercises (with `routineItemId` and rest seconds) and the
-   * workout is named after the routine. The routine itself is never changed.
+   * workout is named after the routine. The routine itself is never changed. The new workout is
+   * not started (`notStarted`): `beginWorkout` or the first thing logged starts its clock.
    */
   startWorkout(opts?: { routineId?: Id | null }): Promise<Workout>;
   getActive(): Promise<Workout | undefined>;
+  /**
+   * Starts the clock of a workout that hasn't started: `startedAt`, `localDate` and `timeZone` are
+   * set from now. `logSet`, `logPiece`, `repeatPieces` and `startCardioTimer` do the same first.
+   * Emits `workout.begun`.
+   */
+  beginWorkout(workoutId: Id): Promise<Workout>;
 
   addExercise(
     workoutId: Id,
@@ -325,6 +332,23 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
   const sortedPieces = (we: WorkoutExercise): CardioPiece[] =>
     [...(we.pieces ?? [])].sort((a, b) => a.order - b.order);
 
+  /** Starts the clock of a workout that hasn't started, at `at`. Call inside a transaction. */
+  const beginIfNeeded = async (workout: Workout, at: IsoDateTime, emit: Emit): Promise<Workout> => {
+    if (!workout.notStarted) return workout;
+    const zone = timeZone();
+    const next: Workout = {
+      ...workout,
+      startedAt: at,
+      localDate: localDateOf(at, zone),
+      timeZone: zone,
+      updatedAt: at,
+    };
+    delete next.notStarted;
+    await repo.putWorkout(next);
+    emit('workout.begun', { workoutId: workout.id, at });
+    return next;
+  };
+
   /** Logging ends a pause, at the moment of logging. */
   const endPause = async (workout: Workout, at: IsoDateTime, emit: Emit): Promise<void> => {
     if (workout.status !== 'in_progress' || !isPaused(workout)) return;
@@ -356,6 +380,7 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
       createdAt: at,
       updatedAt: at,
     }));
+    await beginIfNeeded(workout, at, emit);
     await repo.putWorkoutExercise({ ...we, pieces: [...existing, ...added] });
     await noteEdit(workout, emit);
     for (const piece of added) {
@@ -462,6 +487,7 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
           localDate: localDateOf(at, zone),
           timeZone: zone,
           pauses: [],
+          notStarted: true,
           updatedAt: at,
         };
         if (routine) workout.name = routine.name;
@@ -487,6 +513,17 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
     },
 
     getActive: () => repo.getActiveWorkout(),
+
+    beginWorkout(workoutId) {
+      return commit(async (emit) => {
+        const workout = await requireWorkout(workoutId);
+        if (workout.status !== 'in_progress') {
+          throw new WorkoutNotInProgress('Only a workout in progress can be started');
+        }
+        if (!workout.notStarted) throw new ValidationError('This workout has already started');
+        return beginIfNeeded(workout, nowIso(clock), emit);
+      });
+    },
 
     addExercise(workoutId, exerciseId, opts) {
       return commit(async (emit) => {
@@ -623,6 +660,7 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
           createdAt: at,
           updatedAt: at,
         };
+        await beginIfNeeded(workout, at, emit);
         await repo.putSet(set);
         await noteEdit(workout, emit);
         emit('set.logged', { set, restSeconds: await effectiveRest(we, workout) });
@@ -762,6 +800,7 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
           throw new ValidationError('A timer is already running in this workout');
         }
         const at = nowIso(clock);
+        await beginIfNeeded(workout, at, emit);
         await repo.putWorkoutExercise({ ...we, timerStartedAt: at });
         emit('cardioTimer.started', { workoutId: workout.id, workoutExerciseId, at });
       });
@@ -799,6 +838,9 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
         const workout = await requireWorkout(workoutId);
         if (workout.status !== 'in_progress') {
           throw new WorkoutNotInProgress('This workout is already finished');
+        }
+        if (workout.notStarted) {
+          throw new ValidationError('Start the workout before finishing it');
         }
         const now = nowIso(clock);
         const at = opts?.finishedAt ?? now;
@@ -844,6 +886,7 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
           throw new WorkoutNotInProgress('Only a workout in progress can be paused');
         }
         if (isPaused(workout)) throw new WorkoutNotInProgress('This workout is already paused');
+        if (workout.notStarted) throw new ValidationError('Start the workout before pausing it');
         const at = nowIso(clock);
         const timing = await runningTimer(workoutId);
         if (timing) await stopTimer(timing, workout, NO_EXTRAS, at, false, emit);
@@ -918,6 +961,9 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
     editWorkout(workoutId, changes) {
       return commit(async (emit) => {
         const workout = await requireWorkout(workoutId);
+        if (workout.notStarted) {
+          throw new ValidationError('Start the workout before editing it');
+        }
         if (workout.status !== 'finished') {
           throw new ValidationError('Only a finished workout can be edited here');
         }

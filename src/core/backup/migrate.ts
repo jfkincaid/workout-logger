@@ -35,6 +35,11 @@ export function migrateBackup_v5_to_v6(file: RawBackup): RawBackup {
   return { ...file, schemaVersion: 6 };
 }
 
+/** Version 7 adds optional `notStarted` to workouts (fix 18h); absent means the clock has started. */
+export function migrateBackup_v6_to_v7(file: RawBackup): RawBackup {
+  return { ...file, schemaVersion: 7 };
+}
+
 /**
  * Key n holds `migrateBackup_v{n}_to_v{n+1}` (docs section 6.4).
  * When DATA_SCHEMA_VERSION goes up, add the step here with a frozen fixture and a test.
@@ -45,6 +50,7 @@ export const backupMigrations: Record<number, BackupMigration> = {
   3: migrateBackup_v3_to_v4,
   4: migrateBackup_v4_to_v5,
   5: migrateBackup_v5_to_v6,
+  6: migrateBackup_v6_to_v7,
 };
 
 /** Runs migrations one step at a time until the file reaches `target`. */
