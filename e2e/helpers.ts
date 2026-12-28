@@ -15,9 +15,9 @@ export async function goToTab(page: Page, name: string): Promise<void> {
   await expect(tabBar(page).getByRole('link', { name })).toHaveAttribute('aria-current', 'page');
 }
 
-/** Start an empty workout and add the first exercise found by typing `search`. */
+/** Open an empty workout and add the first exercise found by typing `search`. */
 export async function startWorkoutWith(page: Page, search: string): Promise<void> {
-  await page.getByRole('button', { name: 'Start empty workout' }).click();
+  await page.getByRole('button', { name: 'New workout' }).click();
   await page.getByRole('button', { name: 'Add exercise' }).click();
   await page.getByRole('searchbox', { name: 'Search exercises' }).fill(search);
   await page.getByRole('list', { name: 'Exercises' }).getByRole('button').first().click();

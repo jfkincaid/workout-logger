@@ -95,7 +95,7 @@ describe('plugin UI', () => {
     const { core } = await mount([dummy]);
     // Slot: the banner shows on the Log screen, and the crashing one is hidden.
     expect(await screen.findByText('Dummy banner')).toBeTruthy();
-    expect(screen.getByText('Start empty workout')).toBeTruthy();
+    expect(screen.getByText('New workout')).toBeTruthy();
 
     // Tab: in the bottom bar, opens the screen at #/p/dummy/main/42.
     const tab = screen.getByRole('link', { name: 'Dummy' });

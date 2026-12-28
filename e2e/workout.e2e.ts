@@ -28,7 +28,7 @@ test('log a workout', async ({ page }) => {
   await page.getByRole('button', { name: 'Finish workout', exact: true }).click();
   await page.getByRole('button', { name: 'Finish', exact: true }).last().click();
   await page.getByRole('button', { name: '7 Very hard' }).click();
-  await expect(page.getByRole('button', { name: 'Start empty workout' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'New workout' })).toBeVisible();
 
   // History lists it and opens it.
   await goToTab(page, 'History');
@@ -83,7 +83,7 @@ test('log a cardio workout', async ({ page }) => {
   await page.getByRole('button', { name: 'Finish workout', exact: true }).click();
   await page.getByRole('button', { name: 'Finish', exact: true }).last().click();
   await page.getByRole('button', { name: '3 Moderate' }).click();
-  await expect(page.getByRole('button', { name: 'Start empty workout' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'New workout' })).toBeVisible();
 
   await goToTab(page, 'History');
   const row = page.getByRole('link', { name: /1 exercise/ });
@@ -97,7 +97,7 @@ test('log a cardio workout', async ({ page }) => {
 test('filter the exercise picker', async ({ page }) => {
   const errors = collectErrors(page);
   await openApp(page);
-  await page.getByRole('button', { name: 'Start empty workout' }).click();
+  await page.getByRole('button', { name: 'New workout' }).click();
   await page.getByRole('button', { name: 'Add exercise' }).click();
 
   const picker = page.getByRole('dialog', { name: 'Choose an exercise' });
@@ -126,6 +126,19 @@ test('filter the exercise picker', async ({ page }) => {
   const name = (await rows.last().innerText()).trim();
   await rows.last().click();
   await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
+
+  expect(errors).toEqual([]);
+});
+
+test('start a workout when ready', async ({ page }) => {
+  const errors = collectErrors(page);
+  await openApp(page);
+  await startWorkoutWith(page, 'bench');
+
+  await expect(page.getByRole('status').filter({ hasText: 'Not started' })).toBeVisible();
+  await page.getByRole('button', { name: 'Start workout', exact: true }).click();
+  await expect(page.getByLabel('Elapsed time')).toHaveText(/^\d+:\d\d$/);
+  await expect(page.getByRole('button', { name: 'Finish workout', exact: true })).toBeVisible();
 
   expect(errors).toEqual([]);
 });
