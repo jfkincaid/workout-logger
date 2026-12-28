@@ -86,6 +86,10 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
         kind: 'text',
         text: 'A routine is a saved list of exercises. Make one on the Routines tab, then tap Open. If you change the exercises during the workout, the app asks whether to save the changes to the routine.',
       },
+      {
+        kind: 'text',
+        text: "To put away a routine you don't use, open it and tap Archive routine. To bring it back, turn on Show archived on the Routines tab, open the routine and tap Unarchive routine.",
+      },
     ],
   },
   {

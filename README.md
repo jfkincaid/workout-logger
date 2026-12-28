@@ -42,7 +42,9 @@ Cardio exercises, like Walk (Treadmill), log time instead of sets. Type the minu
 
 ### Routines
 
-A routine is a saved list of exercises. Make one in the Routines tab, then tap **Start** to begin a workout from it. When you change the exercises during a workout, the app asks whether to save the changes to the routine.
+A routine is a saved list of exercises. Make one in the Routines tab, then tap **Open** to begin a workout from it. When you change the exercises during a workout, the app asks whether to save the changes to the routine.
+
+To put away a routine you don't use, open it and tap Archive routine. To bring it back, turn on Show archived on the Routines tab, open the routine and tap Unarchive routine.
 
 ### Rest timer
 

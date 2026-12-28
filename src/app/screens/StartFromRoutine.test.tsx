@@ -86,6 +86,20 @@ describe('starting from a routine in the app', () => {
     expect((await core.workouts.getActive())?.notStarted).toBe(true);
   });
 
+  it('offers an archived routine on the Log screen only after it is unarchived', async () => {
+    const { core, view } = await setup();
+    const other = await core.routines.create('Pull Day');
+    await core.routines.archive(other.id);
+    view(<LogScreen />);
+    const list = await screen.findByLabelText('Routines');
+    await within(list).findByText('Push Day');
+    expect(within(list).queryByText('Pull Day')).toBeNull();
+
+    await core.routines.unarchive(other.id);
+    const name = await within(list).findByText('Pull Day');
+    expect(within(name.closest('li')!).getByRole('button', { name: 'Open' })).toBeTruthy();
+  });
+
   it('starts from the Routines tab and goes to the Log tab', async () => {
     const { core, view } = await setup();
     view(<RoutinesScreen />);
