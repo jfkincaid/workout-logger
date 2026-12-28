@@ -49,7 +49,7 @@ export function RoutinesScreen() {
                 {routine.items.length} {routine.items.length === 1 ? 'exercise' : 'exercises'}
               </span>
             </a>
-            <Button onClick={() => void start(routine.id)}>Start</Button>
+            <Button onClick={() => void start(routine.id)}>Open</Button>
           </li>
         ))}
       </ul>

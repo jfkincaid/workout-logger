@@ -43,7 +43,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
       {
         kind: 'steps',
         items: [
-          'On Log, tap Start empty workout, or start from a routine.',
+          'On Log, tap New workout, or Open beside a routine. Add exercises at your own pace: the clock starts when you tap Start workout, or when you log your first set.',
           'Tap Add exercise and pick one. Add your own in Library. Narrow the list with All, Strength or Cardio, and the Equipment and Muscle menus.',
           "Enter weight and reps, and RIR (reps in reserve) if you like. Tap Log set. Each set is saved the moment you tap. Each new set starts with last time's numbers in order, warm-ups first.",
           'The ⋯ menu moves, swaps or removes an exercise or sets its rest. Tap a logged set to edit or delete it. Tap Done when an exercise is finished.',
@@ -84,7 +84,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     blocks: [
       {
         kind: 'text',
-        text: 'A routine is a saved list of exercises. Make one on the Routines tab, then tap Start. If you change the exercises during the workout, the app asks whether to save the changes to the routine.',
+        text: 'A routine is a saved list of exercises. Make one on the Routines tab, then tap Open. If you change the exercises during the workout, the app asks whether to save the changes to the routine.',
       },
     ],
   },

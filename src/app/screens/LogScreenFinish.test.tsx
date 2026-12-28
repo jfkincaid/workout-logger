@@ -82,6 +82,7 @@ describe('finish, discard and resume', () => {
     const core = await setup('2026-12-01T10:00:00Z');
     await core.workouts.startWorkout();
     mount(core);
+    fireEvent.click(await screen.findByRole('button', { name: 'Start workout' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Finish workout' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Discard empty workout' }));
     await waitFor(async () => expect(await core.workouts.getActive()).toBeUndefined());

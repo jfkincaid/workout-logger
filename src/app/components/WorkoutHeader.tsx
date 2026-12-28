@@ -54,9 +54,15 @@ export function WorkoutHeader({
       >
         {workout.name ?? 'Workout'}
       </button>
-      <span class="workout-header__time" aria-label="Elapsed time">
-        {formatElapsed(activeMs(workout, now))}
-      </span>
+      {workout.notStarted ? (
+        <span class="workout-header__not-started" role="status">
+          Not started
+        </span>
+      ) : (
+        <span class="workout-header__time" aria-label="Elapsed time">
+          {formatElapsed(activeMs(workout, now))}
+        </span>
+      )}
       <IconButton icon="more" label="Workout menu" onClick={() => setMenuOpen(true)} />
       {paused ? (
         <div class="workout-header__paused" role="status">
@@ -68,7 +74,7 @@ export function WorkoutHeader({
       ) : null}
       <Slot name="workout.header" workoutId={workout.id} />
       <Sheet open={menuOpen} title="Workout" onClose={() => setMenuOpen(false)}>
-        {paused ? null : (
+        {paused || workout.notStarted ? null : (
           <Button
             variant="warning"
             onClick={() => {

@@ -87,6 +87,7 @@ export function LogScreen(): JSX.Element {
     {
       events: [
         'workout.started',
+        'workout.begun',
         'workout.finished',
         'workout.reopened',
         'workout.paused',
@@ -101,7 +102,7 @@ export function LogScreen(): JSX.Element {
     },
   );
 
-  useKeepAwake(data?.workout !== undefined);
+  useKeepAwake(data?.workout !== undefined && !data.workout.notStarted);
 
   // Set once the owner answers the 12-hour question, so it isn't asked again.
   const [staleAnswered, setStaleAnswered] = useState(false);
@@ -344,6 +345,7 @@ export function LogScreen(): JSX.Element {
 
   const stale =
     workout !== undefined &&
+    !workout.notStarted &&
     !staleAnswered &&
     Date.now() - Date.parse(workout.startedAt) > STALE_AFTER_MS;
   if (!workout) {
@@ -351,7 +353,7 @@ export function LogScreen(): JSX.Element {
       <section>
         <h2>Log</h2>
         <Button variant="primary" onClick={() => run(() => core.workouts.startWorkout())}>
-          Start empty workout
+          New workout
         </Button>
         {data.routines.length > 0 ? (
           <ul class="routine-list" aria-label="Routines">
@@ -359,7 +361,7 @@ export function LogScreen(): JSX.Element {
               <li key={r.id} class="routine-list__item">
                 <span class="routine-list__name">{r.name}</span>
                 <Button onClick={() => run(() => core.workouts.startWorkout({ routineId: r.id }))}>
-                  Start
+                  Open
                 </Button>
               </li>
             ))}
@@ -428,9 +430,21 @@ export function LogScreen(): JSX.Element {
       </div>
       <Button onClick={() => setPicking(true)}>Add exercise</Button>
       <div class="finish-workout">
-        <Button variant="primary" onClick={() => run(() => finish(workout))}>
-          Finish workout
-        </Button>
+        {workout.notStarted ? (
+          <>
+            <Button
+              variant="primary"
+              onClick={() => run(() => core.workouts.beginWorkout(workout.id))}
+            >
+              Start workout
+            </Button>
+            <p class="start-hint">Or just log your first set</p>
+          </>
+        ) : (
+          <Button variant="primary" onClick={() => run(() => finish(workout))}>
+            Finish workout
+          </Button>
+        )}
       </div>
       <StaleWorkoutDialog
         open={stale}

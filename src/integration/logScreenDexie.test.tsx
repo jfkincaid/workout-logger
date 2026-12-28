@@ -87,7 +87,7 @@ describe('the log screen on the real Dexie repository', () => {
   it('runs a whole workout: add, log, edit, delete, move, swap, remove, finish', async () => {
     const core = await setup();
     mount(core);
-    fireEvent.click(await screen.findByRole('button', { name: 'Start empty workout' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'New workout' }));
 
     await addExercise('Bench Press', 'Add exercise');
     const bench = await screen.findByRole('region', { name: 'Bench Press' });

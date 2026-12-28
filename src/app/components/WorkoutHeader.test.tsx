@@ -91,3 +91,22 @@ describe('WorkoutHeader paused bar', () => {
     expect(screen.getByLabelText('Resume workout').classList.contains('btn--primary')).toBe(true);
   });
 });
+
+describe('WorkoutHeader before the workout starts', () => {
+  it('shows Not started and no clock, and the menu has no Pause', () => {
+    render(
+      <WorkoutHeader
+        workout={{ ...workout, notStarted: true }}
+        onRename={() => {}}
+        onDiscard={() => {}}
+        onPause={() => {}}
+        onResume={() => {}}
+      />,
+    );
+    expect(screen.getByRole('status').textContent).toBe('Not started');
+    expect(screen.queryByLabelText('Elapsed time')).toBeNull();
+    fireEvent.click(screen.getByLabelText('Workout menu'));
+    expect(screen.getByRole('button', { name: 'Discard workout' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Pause workout' })).toBeNull();
+  });
+});

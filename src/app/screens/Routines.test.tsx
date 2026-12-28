@@ -101,7 +101,7 @@ describe('Routines screens', () => {
     view(<RoutinesScreen />);
     await screen.findByText('Pull Day');
     expect(screen.getByText('1 exercise')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Start' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Open' })).toBeTruthy();
     cleanup();
 
     window.location.hash = `#/routines/${routine.id}`;
@@ -200,7 +200,7 @@ describe('Routines screens', () => {
     );
   });
 
-  it('shows each routine as a box with a link and a separate Start button', async () => {
+  it('shows each routine as a box with a link and a separate Open button', async () => {
     const { core, view } = await setup();
     const routine = await core.routines.create('Pull Day');
     await core.routines.addItem(routine.id, 'a');
@@ -211,7 +211,7 @@ describe('Routines screens', () => {
     expect(item.classList.contains('routine-list__item')).toBe(true);
     const link = within(item).getByRole('link', { name: /Pull Day/ });
     expect(link.textContent).toContain('1 exercise');
-    const start = within(item).getByRole('button', { name: 'Start' });
+    const start = within(item).getByRole('button', { name: 'Open' });
     expect(link.contains(start)).toBe(false);
   });
 
