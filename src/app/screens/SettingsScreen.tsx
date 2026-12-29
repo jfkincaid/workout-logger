@@ -163,6 +163,16 @@ const CORE_ROWS: readonly CoreRow[] = [
     },
   },
   {
+    name: 'rateEachRound',
+    def: {
+      key: 'rateEachRound',
+      label: 'Rate each boxing round',
+      type: 'boolean',
+      default: false,
+      help: 'Shows Effort (0–10) on each round of a boxing card. Your rating after Finish stays the main number.',
+    },
+  },
+  {
     name: 'backupNudgeDays',
     def: {
       key: 'backupNudgeDays',

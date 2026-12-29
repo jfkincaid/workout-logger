@@ -1200,6 +1200,43 @@ describe('cardio pieces (task 44)', () => {
     expect((await s.repo.getWorkout(workout.id))?.pauses[0]?.endedAt).toBe(piece.createdAt);
     expect(s.names()).toEqual(['piece.logged', 'workout.unpaused']);
   });
+
+  it('logs several copies at once after the existing pieces (fix 43c)', async () => {
+    const { workout, we } = await start();
+    await s.workouts.beginWorkout(workout.id);
+    const first = await s.workouts.logPiece(we.id, block);
+    s.log.length = 0;
+    const added = await s.workouts.logPieces(we.id, block, 3);
+    expect(added.map((p) => p.order)).toEqual([1, 2, 3]);
+    expect(new Set(added.map((p) => p.completedAt)).size).toBe(1);
+    expect((await stored(workout.id)).pieces).toEqual([first, ...added]);
+    expect(s.names()).toEqual(Array(3).fill('piece.logged'));
+  });
+
+  it('refuses a bad count and a strength exercise, changing nothing (fix 43c)', async () => {
+    const { workout, we } = await start();
+    for (const count of [0, 31, 1.5]) {
+      await expect(s.workouts.logPieces(we.id, block, count)).rejects.toBeInstanceOf(
+        ValidationError,
+      );
+    }
+    expect((await stored(workout.id)).pieces).toBeUndefined();
+    expect(s.log).toEqual([]);
+    await s.workouts.discardWorkout(workout.id);
+    const strength = await start('strength');
+    await expect(s.workouts.logPieces(strength.we.id, block, 3)).rejects.toThrow(
+      'Only cardio exercises log time',
+    );
+    expect(s.log).toEqual([]);
+  });
+
+  it('begins a not-started workout when several are logged (fix 43c)', async () => {
+    const { workout, we } = await start();
+    expect((await s.repo.getWorkout(workout.id))?.notStarted).toBe(true);
+    await s.workouts.logPieces(we.id, block, 2);
+    expect(await s.repo.getWorkout(workout.id)).not.toHaveProperty('notStarted');
+    expect(s.names()).toEqual(['workout.begun', 'piece.logged', 'piece.logged']);
+  });
 });
 
 describe('cardio timer (task 50)', () => {

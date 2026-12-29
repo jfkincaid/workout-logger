@@ -115,6 +115,8 @@ export interface WorkoutService {
    * in miles. Like `logSet`, it ends a pause.
    */
   logPiece(workoutExerciseId: Id, input: PieceInput): Promise<CardioPiece>;
+  /** Logs `count` copies of the same piece (1 to 30) in one save, in order. Same rules as `logPiece`. */
+  logPieces(workoutExerciseId: Id, input: PieceInput, count: number): Promise<CardioPiece[]>;
   editPiece(workoutExerciseId: Id, pieceId: Id, changes: PieceEdit): Promise<CardioPiece>;
   /** The remaining pieces are renumbered; with none left, the `pieces` key is removed. */
   deletePiece(workoutExerciseId: Id, pieceId: Id): Promise<void>;
@@ -355,6 +357,19 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
     const pauses = workout.pauses.map((p) => (p.endedAt === null ? { ...p, endedAt: at } : p));
     await repo.putWorkout({ ...workout, pauses, updatedAt: at });
     emit('workout.unpaused', { workoutId: workout.id, at });
+  };
+
+  /** Checks a typed piece and finds the cardio exercise it goes on. Call inside a transaction. */
+  const pieceTarget = async (
+    workoutExerciseId: Id,
+    input: PieceInput,
+  ): Promise<{ we: WorkoutExercise; workout: Workout }> => {
+    checkPieceValues(input);
+    const target = await requireWorkoutExercise(workoutExerciseId);
+    if (!(await isCardio(target.we.exerciseId))) {
+      throw new ValidationError('Only cardio exercises log time');
+    }
+    return target;
   };
 
   /** Appends new pieces to a cardio exercise and announces each one. */
@@ -716,13 +731,19 @@ export function createWorkoutService(deps: WorkoutServiceDeps): WorkoutService {
 
     logPiece(workoutExerciseId, input) {
       return commit(async (emit) => {
-        checkPieceValues(input);
-        const { we, workout } = await requireWorkoutExercise(workoutExerciseId);
-        if (!(await isCardio(we.exerciseId))) {
-          throw new ValidationError('Only cardio exercises log time');
-        }
+        const { we, workout } = await pieceTarget(workoutExerciseId, input);
         const [piece] = await addPieces(we, workout, [input], emit);
         return piece!;
+      });
+    },
+
+    logPieces(workoutExerciseId, input, count) {
+      return commit(async (emit) => {
+        if (!Number.isInteger(count) || count < 1 || count > 30) {
+          throw new ValidationError('count must be a whole number from 1 to 30');
+        }
+        const { we, workout } = await pieceTarget(workoutExerciseId, input);
+        return addPieces(we, workout, new Array<PieceInput>(count).fill(input), emit);
       });
     },
 

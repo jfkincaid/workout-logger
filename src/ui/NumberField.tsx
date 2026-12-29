@@ -9,6 +9,8 @@ export interface NumberFieldProps {
   min?: number;
   /** "decimal" for weight, "numeric" for reps. */
   inputMode?: 'decimal' | 'numeric';
+  /** How a zero reads, such as "00" for seconds. */
+  zeroText?: string;
 }
 
 export function NumberField({
@@ -18,6 +20,7 @@ export function NumberField({
   step = 1,
   min = 0,
   inputMode = 'decimal',
+  zeroText = '0',
 }: NumberFieldProps): JSX.Element {
   const bump = (delta: number): void => {
     // Round to avoid 0.1 + 0.2 style noise.
@@ -36,7 +39,7 @@ export function NumberField({
         type="text"
         inputMode={inputMode}
         aria-label={label}
-        value={value === null ? '' : String(value)}
+        value={value === null ? '' : value === 0 ? zeroText : String(value)}
         onInput={(e) => onInput(e.currentTarget)}
       />
       <IconButton icon="plus" label={`Increase ${label}`} onClick={() => bump(step)} />

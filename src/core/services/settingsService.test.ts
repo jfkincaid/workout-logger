@@ -31,6 +31,7 @@ describe('settingsService', () => {
     expect(await svc.get('keepScreenOn')).toBe(false);
     expect(await svc.get('screenAwake')).toBe('off');
     expect(await svc.get('askSessionEffort')).toBe(true);
+    expect(await svc.get('rateEachRound')).toBe(false);
     expect(await svc.get('doneExercises')).toBeNull();
   });
 
@@ -53,6 +54,7 @@ describe('settingsService', () => {
     keepScreenOn: true,
     screenAwake: '5min',
     askSessionEffort: false,
+    rateEachRound: true,
     doneExercises: { workoutId: 'w1', workoutExerciseIds: ['a', 'b'] },
   };
 
@@ -79,6 +81,14 @@ describe('settingsService', () => {
     await expect(svc.set('askSessionEffort', 'no' as never)).rejects.toThrow();
     repo.store.set('core.askSessionEffort', 'no');
     expect(await svc.get('askSessionEffort')).toBe(true);
+  });
+
+  it('refuses a non-boolean rateEachRound and falls back to false', async () => {
+    const repo = fakeRepo();
+    const svc = createSettingsService(repo);
+    await expect(svc.set('rateEachRound', 'yes' as never)).rejects.toThrow();
+    repo.store.set('core.rateEachRound', 'yes');
+    expect(await svc.get('rateEachRound')).toBe(false);
   });
 
   it('maps the old keepScreenOn setting to screenAwake until screenAwake is saved', async () => {

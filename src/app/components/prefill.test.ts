@@ -142,6 +142,11 @@ describe('cardioPrefill', () => {
     });
     expect(cardioPrefill([piece(90)], [])).toMatchObject({ seconds: 90 });
   });
+  it('uses the default time only with nothing to copy', () => {
+    expect(cardioPrefill([], [], 180)).toMatchObject({ seconds: 180, effort: null });
+    expect(cardioPrefill([], lastTime, 180).seconds).toBe(120);
+    expect(cardioPrefill([piece(90)], [], 180).seconds).toBe(90);
+  });
   it('is blank with neither', () => {
     expect(cardioPrefill([], [])).toEqual({
       seconds: null,

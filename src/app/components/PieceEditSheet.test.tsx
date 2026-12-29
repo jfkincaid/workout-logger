@@ -28,8 +28,12 @@ const make = (cardioSettings: CardioSetting[]): Exercise => ({
 async function open(
   settings: CardioSetting[],
   values: Partial<CardioPiece> = {},
+  rounds?: { rate: boolean },
 ): Promise<{ core: Core; rowId: string; pieceId: string; dialog: HTMLElement }> {
-  const exercise = make(settings);
+  const exercise: Exercise = {
+    ...make(settings),
+    ...(rounds ? { cardioStyle: 'rounds' as const } : {}),
+  };
   const { repo } = createMemoryRepository();
   await repo.putExercise(exercise);
   const core = createCore({
@@ -37,6 +41,7 @@ async function open(
     platform: {} as never,
     clock: () => new Date('2026-12-01T10:00:00Z'),
   });
+  if (rounds) await core.settings.set('rateEachRound', rounds.rate);
   const workout = await core.workouts.startWorkout();
   const item = await core.workouts.addExercise(workout.id, exercise.id);
   const piece = await core.workouts.logPiece(item.id, {
@@ -54,7 +59,9 @@ async function open(
       <ConfirmHost />
     </CoreContext.Provider>,
   );
-  fireEvent.click(await screen.findByRole('button', { name: /^Interval 1, / }));
+  fireEvent.click(
+    await screen.findByRole('button', { name: rounds ? /^Round 1, / : /^Interval 1, / }),
+  );
   return { core, rowId: item.id, pieceId: piece.id, dialog: screen.getByRole('dialog') };
 }
 
@@ -77,6 +84,20 @@ describe('editing a cardio piece', () => {
       ['Min', 'Sec', 'Miles', 'Speed', 'Incline', 'Effort'].map((n) => box(dialog, n).value),
     ).toEqual(['2', '30', '0.15', '3.5', '2', '4']);
     expect(within(dialog).queryByLabelText('Level')).toBeNull();
+  });
+
+  it('has no Miles box for a round, and Effort only with the setting or a rating', async () => {
+    const none = { speed: null, incline: null, distance: null };
+    const plain = await open([], { ...none, effort: null }, { rate: false });
+    expect(box(plain.dialog, 'Min').value).toBe('2');
+    expect(within(plain.dialog).queryByLabelText('Miles')).toBeNull();
+    expect(within(plain.dialog).queryByLabelText('Effort')).toBeNull();
+    cleanup();
+    const rated = await open([], { ...none, effort: 6 }, { rate: false });
+    expect(box(rated.dialog, 'Effort').value).toBe('6');
+    cleanup();
+    const on = await open([], { ...none, effort: null }, { rate: true });
+    expect(await within(on.dialog).findByLabelText('Effort')).toBeTruthy();
   });
 
   it('saves only what changed', async () => {

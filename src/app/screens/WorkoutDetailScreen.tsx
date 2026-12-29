@@ -283,7 +283,10 @@ export function WorkoutDetailScreen(): JSX.Element {
             ) : null}
             {exercise.type === 'cardio' ? (
               workoutExercise.pieces?.length ? (
-                <PieceList pieces={[...workoutExercise.pieces].sort((a, b) => a.order - b.order)} />
+                <PieceList
+                  pieces={[...workoutExercise.pieces].sort((a, b) => a.order - b.order)}
+                  rounds={exercise.cardioStyle === 'rounds'}
+                />
               ) : (
                 <p class="card__last card__empty">No time logged</p>
               )

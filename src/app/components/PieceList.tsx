@@ -39,23 +39,38 @@ export function totalsText(pieces: readonly CardioPiece[]): string {
   return `${time} · ${distanceText(distances.reduce((sum, d) => sum + d, 0))}`;
 }
 
+/** `1 round · 3:00` or `3 rounds · 9:00`. */
+export function roundsText(pieces: readonly CardioPiece[]): string {
+  const time = durationText(pieces.reduce((sum, p) => sum + p.seconds, 0));
+  return `${pieces.length} ${pieces.length === 1 ? 'round' : 'rounds'} · ${time}`;
+}
+
 export interface PieceListProps {
+  /** A boxing card: rows are numbered rounds and the total counts them. */
+  rounds?: boolean;
   pieces: readonly CardioPiece[];
   /** Makes each row a button, called when it is tapped. Without it the rows are plain text. */
   onSelect?: (piece: CardioPiece) => void;
 }
 
 /** The pieces logged so far, in order, with a total on top once there are two. */
-export function PieceList({ pieces, onSelect }: PieceListProps): JSX.Element | null {
+export function PieceList({
+  pieces,
+  onSelect,
+  rounds = false,
+}: PieceListProps): JSX.Element | null {
   if (pieces.length === 0) return null;
   return (
     <div class="piece-list">
-      {pieces.length > 1 ? <p class="piece-list__total">Total {totalsText(pieces)}</p> : null}
+      {pieces.length > 1 ? (
+        <p class="piece-list__total">Total {rounds ? roundsText(pieces) : totalsText(pieces)}</p>
+      ) : null}
       <ol class="piece-list__items" aria-label="Logged time">
         {pieces.map((p, i) => {
           const timed = p.startedAt !== undefined;
           const row = (
             <>
+              {rounds ? `Round ${i + 1} · ` : ''}
               {pieceText(p)}
               {timed ? <span class="piece-list__tag"> timed</span> : null}
             </>
@@ -67,7 +82,7 @@ export function PieceList({ pieces, onSelect }: PieceListProps): JSX.Element | n
                   type="button"
                   class="piece-list__btn"
                   aria-label={[
-                    `Interval ${i + 1}`,
+                    `${rounds ? 'Round' : 'Interval'} ${i + 1}`,
                     ...pieceText(p).split(' · '),
                     ...(timed ? ['timed'] : []),
                   ].join(', ')}

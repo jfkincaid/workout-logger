@@ -4,7 +4,7 @@ import { Icon } from '../../ui';
 import { setText } from '../../ui/loading';
 import { useCore } from '../coreContext';
 import { useQuery } from '../hooks/useQuery';
-import { totalsText } from './PieceList';
+import { roundsText, totalsText } from './PieceList';
 
 export interface DoneCardProps {
   item: WorkoutExercise;
@@ -42,7 +42,10 @@ export function DoneCard({ item, exercise, onReopen }: DoneCardProps): JSX.Eleme
   const name = exercise?.name ?? 'Unknown exercise';
   const summary = (): string => {
     if (data === undefined) return '';
-    if (cardio) return data.pieces.length === 0 ? 'No time logged' : totalsText(data.pieces);
+    if (cardio) {
+      if (data.pieces.length === 0) return 'No time logged';
+      return exercise.cardioStyle === 'rounds' ? roundsText(data.pieces) : totalsText(data.pieces);
+    }
     const working = data.sets.filter((s) => s.kind === 'working');
     if (working.length === 0) return 'No working sets';
     return working.map((s) => setText(s.weight, s.reps, exercise ?? {})).join(', ');

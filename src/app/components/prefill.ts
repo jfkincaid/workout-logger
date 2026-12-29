@@ -30,15 +30,16 @@ export function nextPrefill(
 /** Starting numbers for a cardio entry row; `seconds` is null when there is nothing to copy. */
 export type PiecePrefill = Omit<PieceInput, 'seconds'> & { seconds: number | null };
 
-/** Last time's piece at the same position, else the piece just logged, else blank. */
+/** Last time's piece at the same position, else the piece just logged, else blank but for the time. */
 export function cardioPrefill(
   logged: readonly CardioPiece[], // this card's pieces, in order
   lastTime: readonly CardioPiece[], // last time's pieces, as lastPerformance returns them
+  defaultSeconds: number | null = null, // the time to start from with nothing to copy
 ): PiecePrefill {
   const source = lastTime[logged.length] ?? logged[logged.length - 1];
   if (!source) {
     return {
-      seconds: null,
+      seconds: defaultSeconds,
       distance: null,
       speed: null,
       incline: null,
