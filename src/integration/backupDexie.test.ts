@@ -2,8 +2,10 @@ import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { describe, expect, it } from 'vitest';
 import v4File from '../core/backup/__fixtures__/backup-v4.json';
+import v7File from '../core/backup/__fixtures__/backup-v7.json';
 import { makeFixture } from '../core/backup/__fixtures__/makeFixture';
 import { createBackupService } from '../core/backup/backupService';
+import { seedExercises } from '../core/data/seed';
 import { EventBus } from '../core/events/eventBus';
 import type { CoreEvents } from '../core/events/types';
 import { createSettingsService } from '../core/services/settingsService';
@@ -59,7 +61,7 @@ describe('backup on Dexie', () => {
     expect(data.workoutExercises.find((we) => we.id === 'we-cardio')?.pieces).toHaveLength(2);
   });
 
-  it('opens a version 4 database at version 6 with its rows unchanged', async () => {
+  it('opens a version 4 database at version 8 with its rows unchanged', async () => {
     const old = new Dexie('upgrade-v4');
     old.version(4).stores({
       exercises: 'id, &builtinKey, name, archived',
@@ -79,7 +81,60 @@ describe('backup on Dexie', () => {
 
     const db = new WorkoutLoggerDb('upgrade-v4');
     await db.open();
-    expect(db.verno).toBe(7);
+    expect(db.verno).toBe(8);
+    const after = await Promise.all(tables.map(([name]) => db.table(name).toArray()));
+    expect(after).toStrictEqual(before);
+    db.close();
+  });
+
+  it('restores a rounds exercise over a seeded database and backs up the same data', async () => {
+    const repository = createDexieRepository(new WorkoutLoggerDb('backup-rounds'));
+    const service = createBackupService({
+      repository,
+      settings: createSettingsService(repository),
+      events: new EventBus<CoreEvents>(),
+      clock: () => new Date('2026-06-15T12:00:00.000Z'),
+      appVersion: '0.0.0',
+    });
+    await repository.replaceAll(makeFixture());
+    const text = await (await service.createBackupBlob()).blob.text();
+    await repository.replaceAll({
+      ...makeFixture(),
+      exercises: [],
+      routines: [],
+      workouts: [],
+      workoutExercises: [],
+      sets: [],
+    });
+    await seedExercises(repository);
+    await service.restore(new File([text], 'b.json'));
+    const again = await (await service.createBackupBlob()).blob.text();
+    const data = (JSON.parse(again) as { data: ReturnType<typeof makeFixture> }).data;
+    expect(data).toEqual((JSON.parse(text) as { data: unknown }).data);
+    expect(data.exercises.find((e) => e.id === 'ex-rounds')?.cardioStyle).toBe('rounds');
+  });
+
+  it('opens a version 7 database at version 8 with its rows unchanged', async () => {
+    const old = new Dexie('upgrade-v7');
+    old.version(7).stores({
+      exercises: 'id, &builtinKey, name, archived',
+      routines: 'id, name, archived',
+      workouts: 'id, status, localDate, startedAt',
+      workoutExercises: 'id, workoutId, exerciseId, [workoutId+order]',
+      sets: 'id, workoutId, workoutExerciseId, exerciseId, completedAt, [exerciseId+completedAt]',
+      settings: 'key',
+      pluginData: '[pluginId+key], pluginId',
+      pluginMeta: 'pluginId',
+      meta: 'key',
+    });
+    const tables = Object.entries(v7File.data) as [string, object[]][];
+    for (const [name, rows] of tables) await old.table(name).bulkAdd(structuredClone(rows));
+    const before = await Promise.all(tables.map(([name]) => old.table(name).toArray()));
+    old.close();
+
+    const db = new WorkoutLoggerDb('upgrade-v7');
+    await db.open();
+    expect(db.verno).toBe(8);
     const after = await Promise.all(tables.map(([name]) => db.table(name).toArray()));
     expect(after).toStrictEqual(before);
     db.close();

@@ -12,6 +12,8 @@ export type Sides = 'bilateral' | 'unilateral';
 export type ExerciseType = 'strength' | 'cardio';
 /** A machine setting a cardio piece can record. */
 export type CardioSetting = 'speed' | 'incline' | 'level';
+/** How a cardio exercise's pieces are shown: 'rounds' = each piece is a round (boxing). */
+export type CardioStyle = 'rounds';
 export type DistanceUnit = 'mi' | 'km';
 
 export type Equipment =
@@ -56,6 +58,7 @@ export interface Exercise {
   sides?: Sides; // absent = 'bilateral'; 'unilateral' = one side at a time, reps per side
   type?: ExerciseType; // absent = 'strength'
   cardioSettings?: CardioSetting[]; // cardio only: the settings its entry row offers, in this order; absent = none
+  cardioStyle?: CardioStyle; // cardio only; absent = time and distance, as before
   source: 'builtin' | 'custom';
   builtinKey?: string; // stable key from exercises.json, e.g. "bench-press-barbell"; builtin only
   archived: boolean;

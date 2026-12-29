@@ -46,7 +46,9 @@ export function referenceProblem(d: DataSnapshot): string | null {
   if (hasDuplicates(d)) return 'duplicate';
   const exercises = new Set(d.exercises.map((e) => e.id));
   const cardio = new Set(d.exercises.filter((e) => e.type === 'cardio').map((e) => e.id));
-  if (d.exercises.some((e) => e.cardioSettings && !cardio.has(e.id))) return 'cardio';
+  if (d.exercises.some((e) => (e.cardioSettings || e.cardioStyle) && !cardio.has(e.id))) {
+    return 'cardio';
+  }
   const workouts = new Set(d.workouts.map((w) => w.id));
   const finished = new Set(d.workouts.filter((w) => w.status === 'finished').map((w) => w.id));
   const timed = new Set<string>(); // workouts with a running timer

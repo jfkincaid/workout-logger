@@ -14,3 +14,4 @@ Every change to `src/plugin-api/index.ts` gets a dated line here, breaking or no
 - 2026-12-27: `WorkoutSummary` gains `cardioSeconds`, `ExercisePerformance` gains `pieces`, and `HistoryQuery` gains `piecesForExercise` with the `PieceWithContext` type (not breaking; `PLUGIN_API_VERSION` stays 1).
 - 2026-12-27: `WorkoutExercise` gains optional `timerStartedAt`, `CardioPiece` gains optional `startedAt`, and the `cardioTimer.started` and `cardioTimer.stopped` events were added (not breaking; `PLUGIN_API_VERSION` stays 1).
 - 2026-12-28: `Workout` gains optional `notStarted`, the workout service gains `beginWorkout`, and the `workout.begun` event was added (not breaking; `PLUGIN_API_VERSION` stays 1).
+- 2026-12-29: `Exercise` gains optional `cardioStyle` and the `CardioStyle` type is exported (not breaking; `PLUGIN_API_VERSION` stays 1).

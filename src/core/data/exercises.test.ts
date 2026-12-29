@@ -210,6 +210,22 @@ describe('built-in cardio exercises', () => {
   });
 });
 
+describe('built-in rounds exercises', () => {
+  it('marks exactly the four boxing entries, all cardio, as rounds', () => {
+    const styled = builtinExercises.filter((e) => 'cardioStyle' in e);
+    expect(styled.map((e) => e.key).sort()).toEqual([
+      'boxing-heavy-bag',
+      'boxing-pads',
+      'boxing-sparring',
+      'shadowboxing',
+    ]);
+    for (const e of styled) {
+      expect(e.cardioStyle, e.key).toBe('rounds');
+      expect(e.type, e.key).toBe('cardio');
+    }
+  });
+});
+
 describe('built-in exercise list', () => {
   it('has about 100 entries', () => {
     expect(builtinExercises.length).toBeGreaterThanOrEqual(95);
