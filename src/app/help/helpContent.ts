@@ -430,6 +430,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
           "rir is empty when you didn't enter it.",
           'When weight_means is each, the total is weight × 2. When sides is unilateral, reps are per side.',
           'logged_at is when the set was first logged and never changes.',
+          "A name or note that starts with =, +, - or @ gets a ' in front, so spreadsheets show it as text.",
           "The full column list is in the user guide in the project's README on GitHub.",
         ],
       },

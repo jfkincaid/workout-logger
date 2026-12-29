@@ -163,6 +163,21 @@ describe('csvField', () => {
     expect(csvField(null)).toBe('');
     expect(csvField(7)).toBe('7');
   });
+
+  it("puts a ' in front of text that a spreadsheet would run as a formula", () => {
+    expect(csvField('=HYPERLINK("x")')).toBe(`"'=HYPERLINK(""x"")"`);
+    expect(csvField('+1')).toBe("'+1");
+    expect(csvField('-5 lb')).toBe("'-5 lb");
+    expect(csvField('@me')).toBe("'@me");
+    expect(csvField('\tx')).toBe("'\tx");
+    expect(csvField('\rx')).toBe(`"'\rx"`);
+    expect(csvField('Bench Press')).toBe('Bench Press');
+  });
+
+  it('leaves numbers and empty values alone', () => {
+    expect(csvField(-2)).toBe('-2');
+    expect(csvField(null)).toBe('');
+  });
 });
 
 describe('buildSetsCsv', () => {
@@ -282,6 +297,18 @@ describe('buildSetsCsv', () => {
     const cols = lines[2]!.split(',');
     expect(cols[cols.length - 19]).toBe('2026-01-01T14:30:00.000Z'); // completed_at (edited)
     expect(cols[cols.length - 18]).toBe('2026-01-01T14:10:00.000Z'); // logged_at (original)
+  });
+
+  it('guards an exercise name that looks like a formula and changes no other column', async () => {
+    const named = (name: string): WorkoutDetail => {
+      const d = detail('w1', '2026-01-01');
+      d.exercises[0]!.exercise = { ...d.exercises[0]!.exercise, name };
+      return d;
+    };
+    const plain = await csvOf([named('Press')]);
+    const formula = await csvOf([named('=1+1')]);
+    expect(formula).toEqual(plain.map((line) => line.replace(',Press,', ",'=1+1,")));
+    expect(formula[1]!.split(',')[4]).toBe("'=1+1");
   });
 
   it('skips workouts that are not finished', async () => {
