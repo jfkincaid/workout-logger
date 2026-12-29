@@ -4,6 +4,16 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-29: Timer tucked away on boxing cards (fix 43d)
+
+**What happened:** trying the new rounds card, Joel added Boxing (Sparring) and got rounds of 0:02, 0:01 and 0:13 marked timed, and thought the card defaulted to live timing. It opens with typed boxes, but Start sat beside Log at the same size, and Next ended one round and started the next at once, counting the rest as round time. Joel picked "Tuck the timer away".
+
+**Decision:** on rounds cards, Log stands alone with a small Time a round link under it, and the timer has Stop and Cancel but no Next. Other cardio cards keep Start and Next. Joel also asked for a fuller boxing entry in Help, so the Cardio section gets Log boxing rounds, Time a round, and Choose how to log boxing, which gives each way of entering boxing data with its pros and cons.
+
+**Plan change:** follow-up fix 43d.
+
+---
+
 ## 2026-12-29: Boxing logged as rounds (fixes 43b and 43c)
 
 **What happened:** Joel noticed that the boxing cards show Min, Sec, Miles and Effort, like a treadmill, and asked whether they should be rounds, with research on how exercise scientists record boxing. The planner found that every boxing study counts rounds × round length × rest and none records distance, wrote it up with references, and drew a rounds card. Joel asked about default round length, part minutes and when rounds get logged, then chose: "Keep the time logging as you had originally — do the standard 3 mins", and for effort per round, "Settings switch, off at first".
