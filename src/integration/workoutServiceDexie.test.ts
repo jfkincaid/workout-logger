@@ -332,7 +332,7 @@ describe('opening a version 2 database', () => {
 });
 
 describe('opening a version 3 database', () => {
-  it('opens as version 7 with its workouts unchanged', async () => {
+  it('opens as version 8 with its workouts unchanged', async () => {
     const name = `upgrade-test-${++dbCount}`;
     const old = new Dexie(name);
     old.version(3).stores({
@@ -361,7 +361,7 @@ describe('opening a version 3 database', () => {
     old.close();
     const db = new WorkoutLoggerDb(name);
     expect(await db.workouts.toArray()).toEqual([stored]);
-    expect(db.verno).toBe(7);
+    expect(db.verno).toBe(8);
     db.close();
   });
 });

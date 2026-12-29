@@ -102,6 +102,7 @@ const exerciseSchema = z.object({
   sides: z.enum(['bilateral', 'unilateral']).optional(),
   type: z.enum(['strength', 'cardio']).optional(),
   cardioSettings: z.array(z.enum(['speed', 'incline', 'level'])).optional(),
+  cardioStyle: z.literal('rounds').optional(),
   source: z.enum(['builtin', 'custom']),
   builtinKey: name.optional(),
   archived: z.boolean(),

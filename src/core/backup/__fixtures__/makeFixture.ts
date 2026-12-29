@@ -5,7 +5,7 @@ const T0 = Date.parse('2026-03-02T17:00:00.000Z');
 const iso = (ms: number): string => new Date(ms).toISOString();
 
 /**
- * Made-up data only: 5 exercises (one archived, one custom set to each side and one side at a time, one cardio with two pieces in one workout), 2 routines, 10 finished workouts and one
+ * Made-up data only: 5 exercises (one archived, one custom set to each side and one side at a time, two cardio, one of them logged in rounds, each with two pieces in one workout), 2 routines, 10 finished workouts and one
  * in-progress workout, a kg set, every optional field (notes, restSeconds, a session effort rating) used once, plugin data.
  */
 export function makeFixture(): DataSnapshot {
@@ -38,6 +38,20 @@ export function makeFixture(): DataSnapshot {
     secondaryMuscles: [],
     type: 'cardio',
     cardioSettings: ['speed', 'incline'],
+    source: 'custom',
+    archived: false,
+    createdAt: iso(T0),
+    updatedAt: iso(T0),
+  });
+
+  exercises.push({
+    id: 'ex-rounds',
+    name: 'Garage Heavy Bag',
+    equipment: 'other',
+    primaryMuscle: 'full_body',
+    secondaryMuscles: [],
+    type: 'cardio',
+    cardioStyle: 'rounds',
     source: 'custom',
     archived: false,
     createdAt: iso(T0),
@@ -168,6 +182,33 @@ export function makeFixture(): DataSnapshot {
         ...times(32),
       },
     ],
+  });
+
+  // Two boxing rounds in another finished workout: one rated, one with every optional field empty.
+  const round = (order: number, effort: number | null) => {
+    const at = iso(T0 + 7 * 86_400_000 + (40 + order * 4) * 60_000);
+    return {
+      id: `r-${order + 1}`,
+      order,
+      seconds: 180,
+      distance: null,
+      distanceUnit: 'mi' as const,
+      speed: null,
+      incline: null,
+      level: null,
+      effort,
+      completedAt: at,
+      createdAt: at,
+      updatedAt: at,
+    };
+  };
+  workoutExercises.push({
+    id: 'we-rounds',
+    workoutId: 'w-7',
+    exerciseId: 'ex-rounds',
+    order: 1,
+    routineItemId: null,
+    pieces: [round(0, 7), round(1, null)],
   });
 
   // One workout still in progress (no finish time) with one logged set.

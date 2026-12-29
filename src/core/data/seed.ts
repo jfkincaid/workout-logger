@@ -3,6 +3,7 @@ import { newId } from '../model/ids';
 import { nowIso, systemClock, type Clock } from '../model/time';
 import type {
   CardioSetting,
+  CardioStyle,
   Equipment,
   Exercise,
   ExerciseType,
@@ -23,6 +24,7 @@ export interface BuiltinExercise {
   sides?: Sides;
   type?: ExerciseType;
   cardioSettings?: CardioSetting[];
+  cardioStyle?: CardioStyle;
 }
 
 export const builtinExercises = exerciseList as BuiltinExercise[];
@@ -31,8 +33,8 @@ export const builtinExercises = exerciseList as BuiltinExercise[];
  * Adds every built-in exercise that is not stored yet (matched by `builtinKey`), unless a stored
  * exercise, archived too, already has its name (ignoring case and extra spaces): that one is left
  * out, so seeding never makes a duplicate name, and is added at a later boot once the other
- * exercise is renamed. For one that is stored, only `weightMeans`, `sides`, `type` and `cardioSettings` are brought in line with the
- * list (set when the list has them, removed when it doesn't), because built-ins cannot be edited.
+ * exercise is renamed. For one that is stored, only `weightMeans`, `sides`, `type`, `cardioSettings` and `cardioStyle` are brought
+ * in line with the list (set when the list has them, removed when it doesn't), because built-ins cannot be edited.
  * Nothing else changes, so a user's archived built-ins stay archived, and a record is written only
  * when something changed.
  * Safe to run at every boot. Returns how many it added.
@@ -58,7 +60,8 @@ export async function seedExercises(
           stored.weightMeans === entry.weightMeans &&
           stored.sides === entry.sides &&
           stored.type === entry.type &&
-          stored.cardioSettings?.join() === entry.cardioSettings?.join()
+          stored.cardioSettings?.join() === entry.cardioSettings?.join() &&
+          stored.cardioStyle === entry.cardioStyle
         ) {
           continue;
         }
@@ -67,10 +70,12 @@ export async function seedExercises(
         delete next.sides;
         delete next.type;
         delete next.cardioSettings;
+        delete next.cardioStyle;
         if (entry.weightMeans) next.weightMeans = entry.weightMeans;
         if (entry.sides) next.sides = entry.sides;
         if (entry.type) next.type = entry.type;
         if (entry.cardioSettings) next.cardioSettings = [...entry.cardioSettings];
+        if (entry.cardioStyle) next.cardioStyle = entry.cardioStyle;
         await repo.putExercise(next);
         continue;
       }
@@ -92,6 +97,7 @@ export async function seedExercises(
       if (entry.sides) exercise.sides = entry.sides;
       if (entry.type) exercise.type = entry.type;
       if (entry.cardioSettings) exercise.cardioSettings = [...entry.cardioSettings];
+      if (entry.cardioStyle) exercise.cardioStyle = entry.cardioStyle;
       await repo.putExercise(exercise);
       added += 1;
     }

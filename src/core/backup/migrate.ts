@@ -40,6 +40,11 @@ export function migrateBackup_v6_to_v7(file: RawBackup): RawBackup {
   return { ...file, schemaVersion: 7 };
 }
 
+/** Version 8 adds optional `cardioStyle` to exercises (fix 43b); absent means time and distance. */
+export function migrateBackup_v7_to_v8(file: RawBackup): RawBackup {
+  return { ...file, schemaVersion: 8 };
+}
+
 /**
  * Key n holds `migrateBackup_v{n}_to_v{n+1}` (docs section 6.4).
  * When DATA_SCHEMA_VERSION goes up, add the step here with a frozen fixture and a test.
@@ -51,6 +56,7 @@ export const backupMigrations: Record<number, BackupMigration> = {
   4: migrateBackup_v4_to_v5,
   5: migrateBackup_v5_to_v6,
   6: migrateBackup_v6_to_v7,
+  7: migrateBackup_v7_to_v8,
 };
 
 /** Runs migrations one step at a time until the file reaches `target`. */

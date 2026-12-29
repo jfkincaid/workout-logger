@@ -262,7 +262,7 @@ Your data lives only on this phone.
 
 The file is named `workout-logger-sets-YYYY-MM-DD.csv`, with the oldest workouts first. Columns:
 
-`date, workout_start, time_zone, workout_name, exercise, equipment, primary_muscle, exercise_order, set_order, set_kind, weight, weight_unit, weight_means, sides, reps, rir, completed_at, logged_at, workout_id, exercise_id, set_id, workout_paused_seconds, workout_end, session_effort, session_effort_at, exercise_note, exercise_type, piece_seconds, distance, distance_unit, speed, incline, level, piece_effort, piece_started_at`
+`date, workout_start, time_zone, workout_name, exercise, equipment, primary_muscle, exercise_order, set_order, set_kind, weight, weight_unit, weight_means, sides, reps, rir, completed_at, logged_at, workout_id, exercise_id, set_id, workout_paused_seconds, workout_end, session_effort, session_effort_at, exercise_note, exercise_type, piece_seconds, distance, distance_unit, speed, incline, level, piece_effort, piece_started_at, cardio_style`
 
 - `date` is the local date. Times are ISO UTC. `time_zone` is the workout's own time zone.
 - `completed_at` can be edited later; `logged_at` is when the set was first logged and never changes.
@@ -274,6 +274,7 @@ The file is named `workout-logger-sets-YYYY-MM-DD.csv`, with the oldest workouts
 - `weight_means` is `total` or `each`, and `sides` is `bilateral` or `unilateral`. `weight` and `reps` are as you typed them: when `weight_means` is `each`, the total is `weight` times 2, and when `sides` is `unilateral`, reps are per side.
 - Cardio rows have `exercise_type` `cardio`, one row per piece (a steady block is one piece), with the weight, reps and RIR columns empty. `piece_seconds` is its time, `speed` is mph and `incline` is percent. A piece covers about the `piece_seconds` before its `completed_at` when it was logged live.
 - `piece_started_at` is filled only when the app timed the piece with Start; then the piece ran from `piece_started_at` to `completed_at`.
+- `cardio_style` is `rounds` on boxing rows: each row is one round, and the round number is `set_order` + 1.
 
 ### Data
 

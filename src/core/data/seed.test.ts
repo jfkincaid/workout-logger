@@ -195,7 +195,39 @@ describe('seedExercises', () => {
       const e = await repo.getExerciseByBuiltinKey(key);
       expect(e?.type, key).toBe('cardio');
       expect(e && 'cardioSettings' in e, key).toBe(false);
+      expect(e?.cardioStyle, key).toBe('rounds');
     }
+  });
+
+  it('adds only cardioStyle to boxing built-ins stored without it, then writes nothing', async () => {
+    const repo = freshRepo();
+    await seedExercises(repo);
+    for (const key of BOXING) {
+      const old = { ...(await repo.getExerciseByBuiltinKey(key))! };
+      delete old.cardioStyle;
+      old.archived = true;
+      old.updatedAt = '2026-01-01T00:00:00.000Z';
+      await repo.putExercise(old);
+    }
+    const before = await repo.listExercises({ includeArchived: true });
+    let writes = 0;
+    const put = repo.putExercise;
+    repo.putExercise = async (e) => {
+      writes += 1;
+      await put(e);
+    };
+    expect(await seedExercises(repo)).toBe(0);
+    expect(writes).toBe(4);
+    const after = await repo.listExercises({ includeArchived: true });
+    expect(after).toEqual(
+      before.map((e) =>
+        BOXING.includes(e.builtinKey!)
+          ? { ...e, cardioStyle: 'rounds', updatedAt: expect.any(String) }
+          : e,
+      ),
+    );
+    await seedExercises(repo);
+    expect(writes).toBe(4);
   });
 
   it('adds exactly the boxing built-ins to an older database', async () => {

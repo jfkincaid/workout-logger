@@ -27,6 +27,7 @@ export type {
   CardioPiece,
   ExerciseType,
   CardioSetting,
+  CardioStyle,
   DistanceUnit,
 } from '../core/model/types';
 export type { CoreEvents, CoreEventName, Disposer } from '../core/events/types';
