@@ -2,6 +2,7 @@ import type { JSX } from 'preact';
 import { useRef } from 'preact/hooks';
 import { backTarget, type BackTarget } from './back';
 import { useEdgeSwipeBack } from './useEdgeSwipeBack';
+import { ScreenErrorBoundary } from './ScreenErrorBoundary';
 import { InstallHint } from './components/InstallHint';
 import { useCore } from './coreContext';
 import { useQuery } from './hooks/useQuery';
@@ -97,7 +98,7 @@ export function App() {
             </button>
           </div>
         )}
-        {renderRoute(route, back)}
+        <ScreenErrorBoundary resetKey={path}>{renderRoute(route, back)}</ScreenErrorBoundary>
       </main>
       <nav class="app-nav" aria-label="Main">
         {tabs.map((tab) => (
