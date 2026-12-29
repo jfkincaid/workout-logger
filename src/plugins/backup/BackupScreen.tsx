@@ -15,6 +15,10 @@ function formatDate(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleString();
 }
 
+function workouts(n: number): string {
+  return `${n} ${n === 1 ? 'workout' : 'workouts'}`;
+}
+
 /** Called after a restore or undo so the app starts fresh on the new data. */
 export type Reload = () => void;
 
@@ -106,7 +110,9 @@ export function BackupScreen({
     if (!backup || !file) return;
     const ok = await ctx.ui.confirm({
       title: 'Replace all my data?',
-      message: 'Everything now in the app is replaced by this backup. You can undo it afterwards.',
+      message:
+        'Everything now in the app is replaced by this backup. You can undo it afterwards.' +
+        (canUndo ? ' Your earlier undo copy will be replaced.' : ''),
       confirmLabel: 'Replace all my data',
       danger: true,
     });
@@ -184,6 +190,18 @@ export function BackupScreen({
             {preview.hasInProgressWorkout && (
               <p role="alert">You have an unfinished workout. It will be lost.</p>
             )}
+            {preview.counts.workouts < preview.currentCounts.workouts && (
+              <p role="alert">
+                This backup has {workouts(preview.counts.workouts)} and this phone has{' '}
+                {preview.currentCounts.workouts}. Restoring removes the workouts that aren't in the
+                file.
+              </p>
+            )}
+            <p>
+              <Button disabled={busy} onClick={() => void backUpNow()}>
+                Back up this phone first
+              </Button>
+            </p>
             <Button variant="danger" disabled={busy} onClick={() => void replaceAll()}>
               Replace all my data
             </Button>{' '}

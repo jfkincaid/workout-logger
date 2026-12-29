@@ -239,11 +239,12 @@ Your data lives only on this phone.
 
 1. Tap **More**, then **Backup & export**.
 2. Under **Restore from backup**, tap **Choose a backup file** and pick it.
-3. Check the preview, then tap **Replace all my data**, or **Cancel**.
+3. Check the preview. To keep a copy of what's on the phone now, tap **Back up this phone first**. Then tap **Replace all my data**, or **Cancel**.
 4. Changed your mind? Tap **Undo last restore**.
 
 - A backup from a newer version is refused: update the app first.
 - New phone: back up on the old one, restore on the new one.
+- Restore only backups you made yourself or got from someone you trust. Restoring replaces everything on this phone.
 
 ### CSV export
 

@@ -400,7 +400,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
         items: [
           'Tap **More**, then **Backup & export**.',
           'Under **Restore from backup**, tap **Choose a backup file** and pick it.',
-          'Check the preview, then tap **Replace all my data**, or **Cancel**.',
+          "Check the preview. To keep a copy of what's on the phone now, tap **Back up this phone first**. Then tap **Replace all my data**, or **Cancel**.",
           'Changed your mind? Tap **Undo last restore**.',
         ],
       },
@@ -409,6 +409,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
         items: [
           'A backup from a newer version is refused: update the app first.',
           'New phone: back up on the old one, restore on the new one.',
+          'Restore only backups you made yourself or got from someone you trust. Restoring replaces everything on this phone.',
         ],
       },
     ],
