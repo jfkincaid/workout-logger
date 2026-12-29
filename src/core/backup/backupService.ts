@@ -25,7 +25,15 @@ export interface BackupServiceDeps {
   appVersion: string;
 }
 
+/** A real backup of several years is a few MB. */
+const MAX_BACKUP_BYTES = 50 * 1024 * 1024;
+
 async function readText(file: File): Promise<string> {
+  if (file.size > MAX_BACKUP_BYTES) {
+    throw new RestoreError(
+      'This file is too big to be a backup from this app. Nothing was changed.',
+    );
+  }
   try {
     return await file.text();
   } catch {

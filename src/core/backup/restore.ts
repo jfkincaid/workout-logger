@@ -28,12 +28,22 @@ export const countsOf = (d: DataSnapshot): Counts => ({
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
+const hasDuplicateId = (rows: readonly { id: string }[]): boolean =>
+  new Set(rows.map((r) => r.id)).size !== rows.length;
+
+/** Ids must be unique in each table, among one routine's items and one exercise's pieces. */
+const hasDuplicates = (d: DataSnapshot): boolean =>
+  [d.exercises, d.routines, d.workouts, d.workoutExercises, d.sets].some(hasDuplicateId) ||
+  d.routines.some((r) => hasDuplicateId(r.items)) ||
+  d.workoutExercises.some((we) => hasDuplicateId(we.pieces ?? []));
+
 /**
  * Every set, workout exercise and routine item must point at something that exists, and sets,
  * pieces, timers and cardio settings must match the exercise's type. A workout that hasn't
  * started is in progress, never paused, and has nothing logged or timing.
  */
 export function referenceProblem(d: DataSnapshot): string | null {
+  if (hasDuplicates(d)) return 'duplicate';
   const exercises = new Set(d.exercises.map((e) => e.id));
   const cardio = new Set(d.exercises.filter((e) => e.type === 'cardio').map((e) => e.id));
   if (d.exercises.some((e) => e.cardioSettings && !cardio.has(e.id))) return 'cardio';

@@ -538,3 +538,72 @@ describe('workouts that wait to start (schema version 7)', () => {
     expect(await service.canUndoRestore()).toBe(false);
   });
 });
+
+describe('stricter checks on restore', () => {
+  type Data = ReturnType<typeof makeFixture>;
+  const pieces = (d: Data) => d.workoutExercises.find((we) => we.id === 'we-cardio')!.pieces!;
+
+  async function changed(mutate: (d: Data) => void): Promise<string> {
+    return backupText((f) => mutate(f.data as Data));
+  }
+
+  async function expectRefused(file: File, message: string): Promise<void> {
+    const { service, mem, restored } = setup();
+    const before = await mem.repo.exportAll();
+    await expect(service.restore(file)).rejects.toThrow(message);
+    expect(await mem.repo.exportAll()).toEqual(before);
+    expect(await service.canUndoRestore()).toBe(false);
+    expect(restored).toHaveLength(0);
+  }
+
+  it.each<[string, (d: Data) => void]>([
+    ['a made-up time zone', (d) => (d.workouts[0]!.timeZone = 'Not/AZone')],
+    ['an impossible localDate', (d) => (d.workouts[0]!.localDate = '2026-13-45')],
+    ['a localDate that is not a date', (d) => (d.workouts[0]!.localDate = 'x')],
+    ['a word for startedAt', (d) => (d.workouts[0]!.startedAt = 'yesterday')],
+    ['an empty completedAt', (d) => (d.sets[0]!.completedAt = '')],
+    ['a 201-character exercise name', (d) => (d.exercises[0]!.name = 'a'.repeat(201))],
+    ['a 20,001-character note', (d) => (d.sets[0]!.notes = 'a'.repeat(20_001))],
+    ['a 101-character id', (d) => (d.routines[0]!.id = 'a'.repeat(101))],
+  ])('refuses %s', async (_name, mutate) => {
+    await expectRefused(fileOf(await changed(mutate)), 'damaged');
+  });
+
+  it.each<[string, (d: Data) => void]>([
+    ['exercises', (d) => d.exercises.push({ ...d.exercises[0]! })],
+    ['routines', (d) => d.routines.push({ ...d.routines[0]! })],
+    ['routine items', (d) => d.routines[0]!.items.push({ ...d.routines[0]!.items[0]! })],
+    ['workouts', (d) => d.workouts.push({ ...d.workouts[0]! })],
+    ['workout exercises', (d) => d.workoutExercises.push({ ...d.workoutExercises[0]! })],
+    ['sets', (d) => d.sets.push({ ...d.sets[0]! })],
+    ['pieces', (d) => (pieces(d)[1]!.id = pieces(d)[0]!.id)],
+  ])('refuses two %s with the same id', async (_name, mutate) => {
+    await expectRefused(fileOf(await changed(mutate)), 'damaged');
+  });
+
+  it('restores a name of 80 characters and a note of 20,000', async () => {
+    const { service, mem } = setup(createEmpty());
+    await service.restore(
+      fileOf(
+        await changed((d) => {
+          d.exercises[0]!.name = 'a'.repeat(80);
+          d.sets[0]!.notes = 'b'.repeat(20_000);
+        }),
+      ),
+    );
+    const after = await mem.repo.exportAll();
+    expect(after.exercises[0]?.name).toHaveLength(80);
+    expect(after.sets[0]?.notes).toHaveLength(20_000);
+  });
+
+  it('refuses a file over 50 MB without reading it', async () => {
+    const huge = {
+      size: 50 * 1024 * 1024 + 1,
+      text: (): Promise<string> => {
+        throw new Error('the file was read');
+      },
+    } as unknown as File;
+    await expectRefused(huge, 'too big to be a backup');
+    await expect(setup().service.previewRestore(huge)).rejects.toThrow('too big to be a backup');
+  });
+});

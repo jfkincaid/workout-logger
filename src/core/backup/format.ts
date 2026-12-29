@@ -27,6 +27,38 @@ export interface BackupFile {
   data: DataSnapshot;
 }
 
+// Limits on what a backup may hold. Names get a margin over the app's 80 so older files stay safe.
+const ID_MAX = 100;
+const NAME_TEXT_MAX = 200;
+const NOTES_MAX = 20_000;
+const APP_VERSION_MAX = 40;
+const KEY_MAX = 200;
+
+const isRealDate = (v: string): boolean => Number.isFinite(Date.parse(v));
+const isTimeZone = (v: string): boolean => {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: v });
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const isoDateTime = z
+  .string()
+  .max(40)
+  .regex(/^\d{4}-\d{2}-\d{2}T/)
+  .refine(isRealDate);
+const localDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine((v) => isRealDate(`${v}T12:00:00Z`));
+const timeZone = z.string().max(64).refine(isTimeZone);
+const id = z.string().min(1).max(ID_MAX);
+const name = z.string().max(NAME_TEXT_MAX);
+const notes = z.string().max(NOTES_MAX);
+const key = z.string().max(KEY_MAX);
+
 const equipment = z.enum([
   'barbell',
   'dumbbell',
@@ -61,8 +93,8 @@ const muscle = z.enum([
 ]);
 
 const exerciseSchema = z.object({
-  id: z.string().min(1),
-  name: z.string(),
+  id,
+  name,
   equipment,
   primaryMuscle: muscle,
   secondaryMuscles: z.array(muscle),
@@ -71,62 +103,62 @@ const exerciseSchema = z.object({
   type: z.enum(['strength', 'cardio']).optional(),
   cardioSettings: z.array(z.enum(['speed', 'incline', 'level'])).optional(),
   source: z.enum(['builtin', 'custom']),
-  builtinKey: z.string().optional(),
+  builtinKey: name.optional(),
   archived: z.boolean(),
-  notes: z.string().optional(),
-  createdAt: z.string(),
-  updatedAt: z.string(),
+  notes: notes.optional(),
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
 });
 
 const routineItemSchema = z.object({
-  id: z.string().min(1),
-  exerciseId: z.string().min(1),
+  id,
+  exerciseId: id,
   order: z.number().int().min(0),
   targetSets: z.number().optional(),
   targetReps: z.number().optional(),
   restSeconds: z.number().optional(),
-  notes: z.string().optional(),
+  notes: notes.optional(),
 });
 
 const routineSchema = z.object({
-  id: z.string().min(1),
-  name: z.string(),
+  id,
+  name,
   items: z.array(routineItemSchema),
   archived: z.boolean(),
-  notes: z.string().optional(),
-  createdAt: z.string(),
-  updatedAt: z.string(),
+  notes: notes.optional(),
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
 });
 
 const pauseSchema = z.object({
-  startedAt: z.string(),
-  endedAt: z.string().nullable(),
+  startedAt: isoDateTime,
+  endedAt: isoDateTime.nullable(),
   reason: z.enum(['paused', 'reopened']),
 });
 
 const workoutSchema = z
   .object({
-    id: z.string().min(1),
+    id,
     status: z.enum(['in_progress', 'finished']),
-    name: z.string().optional(),
-    routineId: z.string().nullable(),
-    startedAt: z.string(),
-    finishedAt: z.string().nullable(),
-    localDate: z.string(),
-    timeZone: z.string(),
-    notes: z.string().optional(),
+    name: name.optional(),
+    routineId: id.nullable(),
+    startedAt: isoDateTime,
+    finishedAt: isoDateTime.nullable(),
+    localDate,
+    timeZone,
+    notes: notes.optional(),
     pauses: z.array(pauseSchema),
     notStarted: z.literal(true).optional(),
     sessionEffort: z.number().int().min(0).max(10).optional(),
-    sessionEffortAt: z.string().optional(),
-    updatedAt: z.string(),
+    sessionEffortAt: isoDateTime.optional(),
+    updatedAt: isoDateTime,
   })
   .refine((w) => (w.sessionEffort === undefined) === (w.sessionEffortAt === undefined), {
     message: 'sessionEffort and sessionEffortAt go together',
   });
 
 const pieceSchema = z.object({
-  id: z.string().min(1),
+  id,
   order: z.number().int().min(0),
   seconds: z.number().int().min(PIECE_SECONDS_MIN).max(PIECE_SECONDS_MAX),
   distance: z.number().min(DISTANCE_MIN).max(DISTANCE_MAX).nullable(),
@@ -135,47 +167,47 @@ const pieceSchema = z.object({
   incline: z.number().min(INCLINE_MIN).max(INCLINE_MAX).nullable(),
   level: z.number().min(LEVEL_MIN).max(LEVEL_MAX).nullable(),
   effort: z.number().int().min(EFFORT_MIN).max(EFFORT_MAX).nullable(),
-  startedAt: z.string().optional(),
-  completedAt: z.string(),
-  createdAt: z.string(),
-  updatedAt: z.string(),
+  startedAt: isoDateTime.optional(),
+  completedAt: isoDateTime,
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
 });
 
 const workoutExerciseSchema = z.object({
-  id: z.string().min(1),
-  workoutId: z.string().min(1),
-  exerciseId: z.string().min(1),
+  id,
+  workoutId: id,
+  exerciseId: id,
   order: z.number().int().min(0),
-  routineItemId: z.string().nullable(),
+  routineItemId: id.nullable(),
   restSeconds: z.number().optional(),
-  notes: z.string().optional(),
+  notes: notes.optional(),
   pieces: z.array(pieceSchema).optional(),
-  timerStartedAt: z.string().optional(),
+  timerStartedAt: isoDateTime.optional(),
 });
 
 const setSchema = z.object({
-  id: z.string().min(1),
-  workoutId: z.string().min(1),
-  workoutExerciseId: z.string().min(1),
-  exerciseId: z.string().min(1),
+  id,
+  workoutId: id,
+  workoutExerciseId: id,
+  exerciseId: id,
   order: z.number().int().min(0),
   kind: z.enum(['warmup', 'working']),
   weight: z.number().min(0),
   weightUnit: z.enum(['lb', 'kg']),
   reps: z.number().int().min(0),
   rir: z.number().int().min(0).max(10).nullable(),
-  notes: z.string().optional(),
-  completedAt: z.string(),
-  createdAt: z.string(),
-  updatedAt: z.string(),
+  notes: notes.optional(),
+  completedAt: isoDateTime,
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
 });
 
-const settingSchema = z.object({ key: z.string(), value: z.unknown() });
+const settingSchema = z.object({ key, value: z.unknown() });
 const pluginDataSchema = z.object({
   pluginId: z.string(),
-  key: z.string(),
+  key,
   value: z.unknown(),
-  updatedAt: z.string(),
+  updatedAt: isoDateTime,
 });
 const pluginMetaSchema = z.object({ pluginId: z.string(), dataVersion: z.number().int() });
 
@@ -194,7 +226,7 @@ export const dataSnapshotSchema = z.object({
 export const backupFileSchema = z.object({
   format: z.literal(BACKUP_FORMAT),
   schemaVersion: z.number().int().min(1),
-  appVersion: z.string(),
-  exportedAt: z.string(),
+  appVersion: z.string().max(APP_VERSION_MAX),
+  exportedAt: isoDateTime,
   data: dataSnapshotSchema,
 });
