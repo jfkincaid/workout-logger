@@ -94,6 +94,25 @@ test('log a cardio workout', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('log boxing rounds', async ({ page }) => {
+  const errors = collectErrors(page);
+  await openApp(page);
+  await startWorkoutWith(page, 'Boxing (Pads)');
+
+  const card = page.getByRole('region', { name: 'Boxing (Pads)' });
+  await expect(card.getByRole('textbox', { name: 'Min' })).toHaveValue('3');
+  await expect(card.getByRole('textbox', { name: 'Sec' })).toHaveValue('00');
+  await card.getByRole('textbox', { name: 'Rounds' }).fill('3');
+  await card.getByRole('button', { name: 'Log', exact: true }).click();
+  await expect(card.getByText('Total 3 rounds · 9:00')).toBeVisible();
+  await expect(card.getByRole('textbox', { name: 'Miles' })).toHaveCount(0);
+  await expect(card.getByRole('textbox', { name: 'Effort' })).toHaveCount(0);
+  await card.getByRole('button', { name: 'Repeat last round' }).click();
+  await expect(card.getByRole('button', { name: /^Round 4, / })).toBeVisible();
+
+  expect(errors).toEqual([]);
+});
+
 test('filter the exercise picker', async ({ page }) => {
   const errors = collectErrors(page);
   await openApp(page);

@@ -136,14 +136,20 @@ Cardio exercises, like Walk (Treadmill), log time instead of sets.
 - **Cancel** under the clock throws the timer away.
 - The timer keeps the right time if the phone locks, but can't alert you on the lock screen.
 
-#### Add intervals or rounds
+#### Add intervals
 
 - After the first piece, tap **Add interval** for the next one.
-- Tap **Repeat last 2** to add your last two pieces again as another round.
+- Tap **Repeat last 2** to add your last two pieces again.
 
-#### Boxing
+#### Log boxing rounds
 
-- Log each round as one piece and leave out the rest between rounds, so the total is time worked.
+1. **Log** tab: tap **Add exercise**, tap **Cardio**, then pick a boxing exercise, like **Boxing (Pads)**.
+2. On its card, type **Rounds**, then each round's **Min** and **Sec**. The time starts at 3:00, then fills in from your last round.
+3. Tap **Log**. The card lists Round 1, Round 2 and so on, with the total time worked.
+
+- **Add round** opens the boxes for one more round. **Repeat last round** adds a copy of your last round.
+- To time a round, tap **Start** at the bell and **Stop** when the round ends. Leave out the rest between rounds, so the total is time worked.
+- To rate each round, tap **More**, **Settings**, then turn on **Rate each boxing round**. Your rating after **Finish** stays the main number.
 - **Boxing (Sparring)** keeps sparring apart from bag and pad work.
 
 ### Routines

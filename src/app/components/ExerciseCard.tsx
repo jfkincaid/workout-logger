@@ -11,7 +11,7 @@ import { ExerciseNoteSheet } from './ExerciseNoteSheet';
 import { ExercisePicker } from './ExercisePicker';
 import { PieceEditSheet } from './PieceEditSheet';
 import { PieceEntryRow } from './PieceEntryRow';
-import { PieceList, totalsText } from './PieceList';
+import { PieceList, roundsText, totalsText } from './PieceList';
 import { cardioPrefill, nextPrefill } from './prefill';
 import { SetEditSheet } from './SetEditSheet';
 import { SetEntryRow } from './SetEntryRow';
@@ -66,9 +66,13 @@ export function lastTimeText(
 export function cardioLastTimeText(
   perf: { localDate: string; pieces: readonly CardioPiece[] } | null,
   loaded: boolean,
+  rounds = false,
 ): string {
   if (!loaded) return '';
   if (!perf || perf.pieces.length === 0) return 'First time';
+  if (rounds) {
+    return `Last time (${shortDate(perf.localDate)}): ${roundsText(perf.pieces).replace(' · ', ', ')}`;
+  }
   const count = perf.pieces.length > 1 ? `${perf.pieces.length} intervals, ` : '';
   return `Last time (${shortDate(perf.localDate)}): ${count}${totalsText(perf.pieces)}`;
 }
@@ -106,6 +110,7 @@ export function ExerciseCard({
 }: ExerciseCardProps): JSX.Element {
   const core = useCore();
   const cardio = exercise?.type === 'cardio';
+  const rounds = cardio && exercise.cardioStyle === 'rounds';
   const { data } = useQuery(
     async () => {
       const sets = (await core.repository.listSets({ workoutExerciseId: item.id })).sort(
@@ -139,6 +144,7 @@ export function ExerciseCard({
         paused,
         lastTime,
         weightStep: await core.settings.get('weightStep'),
+        rateEachRound: await core.settings.get('rateEachRound'),
       };
     },
     [item.id, item.exerciseId, item.workoutId],
@@ -179,14 +185,15 @@ export function ExerciseCard({
 
   // Cardio: the entry row folds away after the first piece; Add interval brings it back.
   const [adding, setAdding] = useState(false);
-  const logPiece = (input: PieceInput): void =>
+  const logPiece = (input: PieceInput, count: number): void =>
     save(async () => {
-      await core.workouts.logPiece(item.id, input);
+      if (count > 1) await core.workouts.logPieces(item.id, input, count);
+      else await core.workouts.logPiece(item.id, input);
       setAdding(false);
     }, 'Could not log the time');
   const repeatLast = (): void =>
     save(async () => {
-      await core.workouts.repeatPieces(item.id, 2);
+      await core.workouts.repeatPieces(item.id, rounds ? 1 : 2);
       setAdding(false);
     }, 'Could not log the time');
 
@@ -261,7 +268,7 @@ export function ExerciseCard({
       ) : null}
       <p class="card__last">
         {cardio
-          ? cardioLastTimeText(data?.lastTime ?? null, data !== undefined)
+          ? cardioLastTimeText(data?.lastTime ?? null, data !== undefined, rounds)
           : lastTimeText(data?.lastTime ?? null, lastWorking, data !== undefined)}
       </p>
       {hint ? (
@@ -272,13 +279,15 @@ export function ExerciseCard({
       ) : null}
       {cardio ? (
         <>
-          <PieceList pieces={pieces} onSelect={setEditingPiece} />
+          <PieceList pieces={pieces} onSelect={setEditingPiece} rounds={rounds} />
           {data && (pieces.length === 0 || adding || timing) ? (
             <PieceEntryRow
               // A new last piece means new prefill numbers, so start the row afresh.
               key={`${pieces.length}:${pieces[pieces.length - 1]?.id ?? 'none'}`}
               settings={exercise.cardioSettings ?? []}
-              prefill={cardioPrefill(pieces, data.lastTime?.pieces ?? [])}
+              prefill={cardioPrefill(pieces, data.lastTime?.pieces ?? [], rounds ? 180 : null)}
+              rounds={rounds}
+              showEffort={!rounds || data.rateEachRound}
               onLog={logPiece}
               saving={saving}
               timerStartedAt={timerStartedAt}
@@ -295,10 +304,14 @@ export function ExerciseCard({
           ) : null}
           {pieces.length > 0 && !timing ? (
             <div class="set-entry__actions">
-              {adding ? null : <Button onClick={() => setAdding(true)}>Add interval</Button>}
-              {pieces.length > 1 ? (
+              {adding ? null : (
+                <Button onClick={() => setAdding(true)}>
+                  {rounds ? 'Add round' : 'Add interval'}
+                </Button>
+              )}
+              {pieces.length > (rounds ? 0 : 1) ? (
                 <Button onClick={repeatLast} disabled={saving}>
-                  Repeat last 2
+                  {rounds ? 'Repeat last round' : 'Repeat last 2'}
                 </Button>
               ) : null}
             </div>
@@ -433,6 +446,8 @@ export function ExerciseCard({
       <PieceEditSheet
         piece={editingPiece}
         settings={exercise?.cardioSettings ?? []}
+        rounds={rounds}
+        showEffort={!rounds || data?.rateEachRound === true}
         onClose={() => setEditingPiece(null)}
         onSave={(changes) => {
           const target = editingPiece;

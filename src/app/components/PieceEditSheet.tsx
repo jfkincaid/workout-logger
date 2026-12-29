@@ -17,6 +17,10 @@ export interface PieceEditSheetProps {
   piece: CardioPiece | null;
   /** The exercise's machine settings; a box for each, in this order. */
   settings: readonly CardioSetting[];
+  /** A boxing round: no Miles box. */
+  rounds?: boolean;
+  /** Shows Effort (0–10); a piece that already has one shows it anyway, so it can be cleared. */
+  showEffort?: boolean;
   /** Called with only the fields that changed (none if nothing did). */
   onSave: (changes: PieceEdit) => void;
   onDelete: () => void;
@@ -72,7 +76,16 @@ function Field({ name, label, value, onChange, inputMode }: FieldProps): JSX.Ele
 const isWholeFrom0To = (n: number, max: number): boolean =>
   Number.isInteger(n) && n >= 0 && n <= max;
 
-function PieceEditForm({ piece, settings, onSave, onDelete, onClose }: FormProps): JSX.Element {
+function PieceEditForm({
+  piece,
+  settings,
+  rounds = false,
+  showEffort = true,
+  onSave,
+  onDelete,
+  onClose,
+}: FormProps): JSX.Element {
+  const effortShown = !rounds || showEffort || piece.effort !== null;
   const [min, setMin] = useState<number | null>(
     piece.seconds >= 60 ? Math.floor(piece.seconds / 60) : null,
   );
@@ -130,7 +143,9 @@ function PieceEditForm({ piece, settings, onSave, onDelete, onClose }: FormProps
           <div class="piece-entry__fields">
             <Field name="Min" label="Min" value={min} onChange={setMin} inputMode="numeric" />
             <Field name="Sec" label="Sec" value={sec} onChange={setSec} inputMode="numeric" />
-            <Field name="Miles" label="Miles" value={distance} onChange={setDistance} />
+            {rounds ? null : (
+              <Field name="Miles" label="Miles" value={distance} onChange={setDistance} />
+            )}
           </div>
           <div class="piece-entry__fields">
             {shown.map((s) => (
@@ -143,13 +158,15 @@ function PieceEditForm({ piece, settings, onSave, onDelete, onClose }: FormProps
                 onChange={(value) => setValues((v) => (v[s] === value ? v : { ...v, [s]: value }))}
               />
             ))}
-            <Field
-              name="Effort"
-              label="Effort (0–10)"
-              value={effort}
-              onChange={setEffort}
-              inputMode="numeric"
-            />
+            {effortShown ? (
+              <Field
+                name="Effort"
+                label="Effort (0–10)"
+                value={effort}
+                onChange={setEffort}
+                inputMode="numeric"
+              />
+            ) : null}
           </div>
           {effort !== null && isValidEffort(effort) ? (
             <p class="piece-entry__effort">{effortText(effort)}</p>

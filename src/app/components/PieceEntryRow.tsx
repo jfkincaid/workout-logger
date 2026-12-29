@@ -19,7 +19,12 @@ export interface PieceEntryRowProps {
   settings: readonly CardioSetting[];
   /** Starting numbers, see `cardioPrefill`. */
   prefill: PiecePrefill;
-  onLog: (input: PieceInput) => void;
+  /** `count` is how many copies to log; always 1 unless `rounds`. */
+  onLog: (input: PieceInput, count: number) => void;
+  /** A boxing card: a Rounds box, and no Miles. */
+  rounds?: boolean;
+  /** Shows Effort (0–10); when hidden no effort is saved. */
+  showEffort?: boolean;
   /** True while a piece is being saved; the buttons are disabled. */
   saving?: boolean;
   /** Set while this exercise's timer runs: a clock replaces Min, Sec and Log. */
@@ -49,9 +54,10 @@ interface FieldProps {
   value: number | null;
   onChange: (value: number | null) => void;
   inputMode?: 'decimal' | 'numeric';
+  zeroText?: string | undefined;
 }
 
-function Field({ name, label, value, onChange, inputMode }: FieldProps): JSX.Element {
+function Field({ name, label, value, onChange, inputMode, zeroText }: FieldProps): JSX.Element {
   return (
     <div class="set-entry__field">
       <span class="set-entry__label" aria-hidden="true">
@@ -62,6 +68,7 @@ function Field({ name, label, value, onChange, inputMode }: FieldProps): JSX.Ele
         value={value}
         onChange={onChange}
         inputMode={inputMode ?? 'decimal'}
+        {...(zeroText === undefined ? {} : { zeroText })}
       />
     </div>
   );
@@ -70,7 +77,7 @@ function Field({ name, label, value, onChange, inputMode }: FieldProps): JSX.Ele
 const isWholeFrom0To = (n: number, max: number): boolean =>
   Number.isInteger(n) && n >= 0 && n <= max;
 
-/** Time (typed or timed), miles, the machine's settings and effort. */
+/** Time (typed or timed), miles or rounds, the machine's settings and effort. */
 export function PieceEntryRow({
   settings,
   prefill,
@@ -82,14 +89,18 @@ export function PieceEntryRow({
   onCancel,
   startDisabled = false,
   startNote,
+  rounds = false,
+  showEffort = true,
 }: PieceEntryRowProps): JSX.Element {
   const start = prefill.seconds;
   const [min, setMin] = useState<number | null>(
     start !== null && start >= 60 ? Math.floor(start / 60) : null,
   );
   const [sec, setSec] = useState<number | null>(
-    start !== null && start % 60 > 0 ? start % 60 : null,
+    // A rounds card shows a whole minute as `00` seconds, not an empty box.
+    start !== null && (start % 60 > 0 || rounds) ? start % 60 : null,
   );
+  const [count, setCount] = useState<number | null>(1);
   const [distance, setDistance] = useState(prefill.distance);
   const [values, setValues] = useState<Record<CardioSetting, number | null>>({
     speed: prefill.speed,
@@ -99,16 +110,21 @@ export function PieceEntryRow({
   const [effort, setEffort] = useState(prefill.effort);
 
   const seconds = (min ?? 0) * 60 + (sec ?? 0);
+  const miles = rounds ? null : distance;
+  const rating = showEffort ? effort : null;
   // Everything but the time, which the timer works out for itself.
   const extrasValid =
-    (distance === null || isValidDistance(distance)) &&
+    (miles === null || isValidDistance(miles)) &&
     settings.every((s) => {
       const value = values[s];
       return value === null || SETTING_FIELDS[s].valid(value);
     }) &&
-    (effort === null || isValidEffort(effort));
+    (rating === null || isValidEffort(rating));
+  const countValid =
+    !rounds || (count !== null && Number.isInteger(count) && count >= 1 && count <= 30);
   const valid =
     extrasValid &&
+    countValid &&
     isValidPieceSeconds(seconds) &&
     (min === null || isWholeFrom0To(min, Number.MAX_SAFE_INTEGER)) &&
     (sec === null || isWholeFrom0To(sec, 59));
@@ -117,11 +133,11 @@ export function PieceEntryRow({
     // A setting the exercise doesn't list has no box, so nothing is saved for it.
     const setting = (s: CardioSetting): number | null => (settings.includes(s) ? values[s] : null);
     return {
-      distance,
+      distance: miles,
       speed: setting('speed'),
       incline: setting('incline'),
       level: setting('level'),
-      effort,
+      effort: rating,
     };
   };
   const running = timerStartedAt !== undefined;
@@ -139,13 +155,31 @@ export function PieceEntryRow({
         />
       ) : null}
       <div class="piece-entry__fields">
+        {running || !rounds ? null : (
+          <Field
+            name="Rounds"
+            label="Rounds"
+            value={count}
+            onChange={setCount}
+            inputMode="numeric"
+          />
+        )}
         {running ? null : (
           <Field name="Min" label="Min" value={min} onChange={setMin} inputMode="numeric" />
         )}
         {running ? null : (
-          <Field name="Sec" label="Sec" value={sec} onChange={setSec} inputMode="numeric" />
+          <Field
+            name="Sec"
+            label="Sec"
+            value={sec}
+            onChange={setSec}
+            inputMode="numeric"
+            zeroText={rounds ? '00' : undefined}
+          />
         )}
-        <Field name="Miles" label="Miles" value={distance} onChange={setDistance} />
+        {rounds ? null : (
+          <Field name="Miles" label="Miles" value={distance} onChange={setDistance} />
+        )}
       </div>
       <div class="piece-entry__fields">
         {settings.map((s) => (
@@ -158,16 +192,18 @@ export function PieceEntryRow({
             onChange={(value) => setValues((v) => (v[s] === value ? v : { ...v, [s]: value }))}
           />
         ))}
-        <Field
-          name="Effort"
-          label="Effort (0–10)"
-          value={effort}
-          onChange={setEffort}
-          inputMode="numeric"
-        />
+        {showEffort ? (
+          <Field
+            name="Effort"
+            label="Effort (0–10)"
+            value={effort}
+            onChange={setEffort}
+            inputMode="numeric"
+          />
+        ) : null}
       </div>
-      {effort !== null && isValidEffort(effort) ? (
-        <p class="piece-entry__effort">{effortText(effort)}</p>
+      {rating !== null && isValidEffort(rating) ? (
+        <p class="piece-entry__effort">{effortText(rating)}</p>
       ) : null}
       {running ? null : (
         <>
@@ -177,7 +213,7 @@ export function PieceEntryRow({
             </Button>
             <Button
               variant="primary"
-              onClick={() => onLog({ seconds, ...extras() })}
+              onClick={() => onLog({ seconds, ...extras() }, rounds ? (count ?? 1) : 1)}
               disabled={!valid || saving}
             >
               Log

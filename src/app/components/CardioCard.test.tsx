@@ -36,6 +36,14 @@ const bench: Exercise = {
   primaryMuscle: 'chest',
 };
 
+const pads: Exercise = {
+  ...walk,
+  id: 'pads',
+  name: 'Boxing (Pads)',
+  cardioSettings: [],
+  cardioStyle: 'rounds',
+};
+
 const piece = (order: number, seconds: number, distance: number | null = null): CardioPiece => ({
   id: `old-${order}`,
   order,
@@ -257,6 +265,79 @@ describe('cardio card', () => {
     expect(within(card).queryByLabelText('Min')).toBeNull();
     fireEvent.click(within(card).getByRole('button', { name: 'Exercise menu' }));
     expect(screen.getByText('Set rest time')).toBeTruthy();
+  });
+});
+
+describe('rounds card (fix 43c)', () => {
+  afterEach(cleanup);
+
+  it('has Rounds, Min and Sec at 3:00, and no Miles or Effort', async () => {
+    await setup(pads);
+    await screen.findByRole('button', { name: 'Log' });
+    expect(['Rounds', 'Min', 'Sec'].map(value)).toEqual(['1', '3', '00']);
+    expect(screen.queryByLabelText('Miles')).toBeNull();
+    expect(screen.queryByLabelText('Effort')).toBeNull();
+    for (const bad of ['0', '31', '1.5', '']) {
+      type('Rounds', bad);
+      await waitFor(() => expect(button('Log').disabled).toBe(true));
+    }
+    type('Rounds', '30');
+    await waitFor(() => expect(button('Log').disabled).toBe(false));
+  });
+
+  it('shows Effort with the setting on', async () => {
+    const { repo } = createMemoryRepository();
+    await repo.putExercise(pads);
+    const core = createCore({
+      repository: repo as never,
+      platform: {} as never,
+      clock: () => new Date('2026-12-01T10:00:00Z'),
+    });
+    await core.settings.set('rateEachRound', true);
+    const workout = await core.workouts.startWorkout();
+    const item = await core.workouts.addExercise(workout.id, pads.id);
+    render(
+      <CoreContext.Provider value={core}>
+        <ExerciseCard item={item} exercise={pads} />
+      </CoreContext.Provider>,
+    );
+    expect(await screen.findByLabelText('Effort')).toBeTruthy();
+  });
+
+  it('logs several rounds, then adds and repeats one', async () => {
+    const { core, item } = await setup(pads);
+    await screen.findByRole('button', { name: 'Log' });
+    type('Rounds', '3');
+    fireEvent.click(button('Log'));
+    expect(await screen.findByText('Total 3 rounds · 9:00')).toBeTruthy();
+    expect(rows()).toEqual(['Round 1 · 3:00', 'Round 2 · 3:00', 'Round 3 · 3:00']);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Add round' }));
+    expect(['Rounds', 'Min', 'Sec'].map(value)).toEqual(['1', '3', '00']);
+    fireEvent.click(button('Log'));
+    await waitFor(() => expect(rows()).toHaveLength(4));
+    await waitFor(() => expect(button('Repeat last round').disabled).toBe(false));
+    fireEvent.click(button('Repeat last round'));
+    await waitFor(() => expect(rows()).toHaveLength(5));
+    expect(screen.getByText('Total 5 rounds · 15:00')).toBeTruthy();
+
+    render(
+      <CoreContext.Provider value={core}>
+        <DoneCard item={item} exercise={pads} onReopen={() => undefined} />
+      </CoreContext.Provider>,
+    );
+    expect(await screen.findByText('5 rounds · 15:00')).toBeTruthy();
+  });
+
+  it('counts rounds in Last time', async () => {
+    await setup(pads, [piece(0, 180)]);
+    expect(await screen.findByText('Last time (Nov 20): 1 round, 3:00')).toBeTruthy();
+    cleanup();
+    await setup(
+      pads,
+      Array.from({ length: 6 }, (_, i) => piece(i, 180)),
+    );
+    expect(await screen.findByText('Last time (Nov 20): 6 rounds, 18:00')).toBeTruthy();
   });
 });
 

@@ -19,6 +19,8 @@ export interface CoreSettings {
   screenAwake: ScreenAwake;
   /** Ask "How hard was this workout?" after Finish (fix 18e). */
   askSessionEffort: boolean;
+  /** Shows Effort (0–10) on each round of a rounds card (fix 43c). */
+  rateEachRound: boolean;
   doneExercises: { workoutId: Id; workoutExerciseIds: Id[] } | null;
 }
 
@@ -33,6 +35,7 @@ export const CORE_SETTING_DEFAULTS: Readonly<CoreSettings> = {
   keepScreenOn: false,
   screenAwake: 'off',
   askSessionEffort: true,
+  rateEachRound: false,
   doneExercises: null,
 };
 
@@ -58,6 +61,7 @@ const validators: { [K in CoreSettingName]: (v: unknown) => v is CoreSettings[K]
   screenAwake: (v): v is ScreenAwake =>
     v === 'off' || v === 'workout' || v === '2min' || v === '5min' || v === '10min',
   askSessionEffort: (v): v is boolean => typeof v === 'boolean',
+  rateEachRound: (v): v is boolean => typeof v === 'boolean',
   doneExercises: (v): v is { workoutId: Id; workoutExerciseIds: Id[] } | null =>
     v === null ||
     (typeof v === 'object' &&
