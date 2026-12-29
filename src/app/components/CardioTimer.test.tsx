@@ -6,6 +6,7 @@ import type { Exercise, WorkoutExercise } from '../../core/model/types';
 import { createMemoryRepository } from '../../core/services/testRepo';
 import { ConfirmHost } from '../../ui';
 import { CoreContext } from '../coreContext';
+import { CardioTimer } from './CardioTimer';
 import { ExerciseCard } from './ExerciseCard';
 
 const stamp = '2026-12-01T00:00:00.000Z';
@@ -86,6 +87,23 @@ describe('cardio timer', () => {
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
+  });
+
+  it('has no Next button with showNext off', () => {
+    render(
+      <CardioTimer
+        startedAt="2026-12-01T10:00:00.000Z"
+        onStop={() => undefined}
+        onNext={() => undefined}
+        onCancel={() => undefined}
+        invalid={false}
+        saving={false}
+        showNext={false}
+      />,
+    );
+    expect(button('Stop')).toBeTruthy();
+    expect(button('Cancel')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
   });
 
   it('starts at 0:00 and counts up', async () => {

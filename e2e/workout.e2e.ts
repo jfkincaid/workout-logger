@@ -102,6 +102,8 @@ test('log boxing rounds', async ({ page }) => {
   const card = page.getByRole('region', { name: 'Boxing (Pads)' });
   await expect(card.getByRole('textbox', { name: 'Min' })).toHaveValue('3');
   await expect(card.getByRole('textbox', { name: 'Sec' })).toHaveValue('00');
+  await expect(card.getByRole('button', { name: 'Start' })).toHaveCount(0);
+  await expect(card.getByRole('button', { name: 'Time a round' })).toBeVisible();
   await card.getByRole('textbox', { name: 'Rounds' }).fill('3');
   await card.getByRole('button', { name: 'Log', exact: true }).click();
   await expect(card.getByText('Total 3 rounds · 9:00')).toBeVisible();
