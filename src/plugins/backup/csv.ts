@@ -51,10 +51,14 @@ function pausedSeconds(workout: {
   return Math.round(ms / 1000);
 }
 
-/** One CSV field, quoted per RFC 4180 only when it needs it. */
+/**
+ * One CSV field, quoted per RFC 4180 only when it needs it. Text that a spreadsheet would run
+ * as a formula gets a ' in front; numbers are left alone.
+ */
 export function csvField(value: string | number | null | undefined): string {
   if (value === null || value === undefined) return '';
-  const text = String(value);
+  const text =
+    typeof value === 'string' && /^[=+\-@\t\r]/.test(value) ? `'${value}` : String(value);
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 

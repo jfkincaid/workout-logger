@@ -257,6 +257,7 @@ Your data lives only on this phone.
 - rir is empty when you didn't enter it.
 - When weight_means is each, the total is weight × 2. When sides is unilateral, reps are per side.
 - logged_at is when the set was first logged and never changes.
+- A name or note that starts with =, +, - or @ gets a ' in front, so spreadsheets show it as text.
 - The full column list is in the user guide in the project's README on GitHub.
 
 The file is named `workout-logger-sets-YYYY-MM-DD.csv`, with the oldest workouts first. Columns:
@@ -268,6 +269,7 @@ The file is named `workout-logger-sets-YYYY-MM-DD.csv`, with the oldest workouts
 - `rir` is empty when you didn't enter it.
 - `workout_end` is when the workout was finished; `workout_paused_seconds` is the time it was paused, in whole seconds.
 - `session_effort` is how hard the whole workout was, 0 to 10, and `session_effort_at` is when you gave that number; both are empty when the workout wasn't rated.
+- A name or note that starts with =, +, - or @ gets a ' in front, so spreadsheets show it as text. Numbers are unchanged.
 - `exercise_note` is the note you added to that exercise in the workout, repeated on each of its sets; empty when there is none.
 - `weight_means` is `total` or `each`, and `sides` is `bilateral` or `unilateral`. `weight` and `reps` are as you typed them: when `weight_means` is `each`, the total is `weight` times 2, and when `sides` is `unilateral`, reps are per side.
 - Cardio rows have `exercise_type` `cardio`, one row per piece (a steady block is one piece), with the weight, reps and RIR columns empty. `piece_seconds` is its time, `speed` is mph and `incline` is percent. A piece covers about the `piece_seconds` before its `completed_at` when it was logged live.
