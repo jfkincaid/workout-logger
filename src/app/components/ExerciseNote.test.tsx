@@ -62,6 +62,25 @@ describe('exercise notes on the card', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('stops the note box at 2,000 characters but shows a longer stored note whole', async () => {
+    const { core, we } = await setup();
+    const long = 'x'.repeat(2001);
+    await core.workouts.setExerciseNote(we.id, long);
+    cleanup();
+    const [stored] = await core.repository.listWorkoutExercises(we.workoutId);
+    render(
+      <CoreContext.Provider value={core}>
+        <ExerciseCard item={stored!} exercise={press} />
+      </CoreContext.Provider>,
+    );
+    await screen.findByRole('button', { name: 'Log set' });
+    click('Exercise menu');
+    click('Edit note');
+    const box = (await screen.findByLabelText('Note')) as HTMLTextAreaElement;
+    expect(box.getAttribute('maxlength')).toBe('2000');
+    expect(box.value).toBe(long);
+  });
+
   it('edits the note, starting from the saved text', async () => {
     const { core, we } = await setup();
     await addNote('Seat at 4');

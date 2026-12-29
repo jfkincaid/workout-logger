@@ -85,6 +85,14 @@ describe('Library and exercise screens', () => {
     });
   });
 
+  it('stops the exercise Notes box at 2,000 characters', async () => {
+    const { view } = await setup();
+    window.location.hash = '#/library/new';
+    view(<ExerciseEditScreen />);
+    const box = await screen.findByLabelText('Notes');
+    expect(box.getAttribute('maxlength')).toBe('2000');
+  });
+
   it('capitalizes a new custom name and shows the saved name after an edit', async () => {
     const { core, view } = await setup();
     window.location.hash = '#/library/new';

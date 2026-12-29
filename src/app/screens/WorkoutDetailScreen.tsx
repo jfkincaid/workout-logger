@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import { REOPEN_WITHIN_MS } from '../../core/services/workoutService';
 import { formatDuration, formatLocalDate, formatTimeOfDay } from '../../core/model/time';
 import { activeMs } from '../../core/model/pauses';
+import { NOTES_MAX_LENGTH } from '../../core/model/validation';
 import type { WorkoutDetail } from '../../core/services/historyService';
 import { Slot } from '../../plugin-host/Slot';
 import { Button, EFFORT_WORDS, Stack, confirm, effortText, setText, showToast } from '../../ui';
@@ -255,6 +256,7 @@ export function WorkoutDetailScreen(): JSX.Element {
             id="wd-notes"
             aria-label="Workout notes"
             rows={3}
+            maxLength={NOTES_MAX_LENGTH}
             value={draft.notes}
             onInput={(e) => setDraft({ ...draft, notes: e.currentTarget.value })}
           />

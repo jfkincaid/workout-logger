@@ -6,6 +6,8 @@ export const RIR_MIN = 0;
 export const RIR_MAX = 10;
 export const NAME_MIN_LENGTH = 1;
 export const NAME_MAX_LENGTH = 80;
+/** The note boxes stop here. Restore accepts longer notes, and stored ones are never cut. */
+export const NOTES_MAX_LENGTH = 2000;
 export const PIECE_SECONDS_MIN = 1;
 export const PIECE_SECONDS_MAX = 86_400;
 export const DISTANCE_MIN = 0;

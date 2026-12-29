@@ -9,7 +9,7 @@ import type {
   Sides,
   WeightMeans,
 } from '../../core/model/types';
-import { normalizeName } from '../../core/model/validation';
+import { normalizeName, NOTES_MAX_LENGTH } from '../../core/model/validation';
 import { useExtensionList, usePluginHost } from '../../plugin-host/extensionPoints';
 import { Button, Chip, Stack, confirm, showToast } from '../../ui';
 import { EQUIPMENT, MUSCLES, label } from '../components/ExerciseFilters';
@@ -414,6 +414,7 @@ export function ExerciseEditScreen(): JSX.Element {
             <textarea
               value={draft.notes}
               rows={3}
+              maxLength={NOTES_MAX_LENGTH}
               onInput={(e) => set('notes', e.currentTarget.value)}
             />
           </label>
