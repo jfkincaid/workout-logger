@@ -19,11 +19,24 @@ const preview: RestorePreview = {
 };
 
 function setup(
-  opts: { confirm?: boolean; canUndo?: boolean; shared?: 'shared' | 'cancelled' } = {},
+  opts: {
+    confirm?: boolean;
+    canUndo?: boolean;
+    shared?: 'shared' | 'cancelled';
+    fileWorkouts?: number;
+    phoneWorkouts?: number;
+  } = {},
 ) {
   const backup: BackupApi = {
     createBackupBlob: vi.fn(async () => ({ name: 'b.json', blob: new Blob(['{}']) })),
-    previewRestore: vi.fn(async () => preview),
+    previewRestore: vi.fn(async () => ({
+      ...preview,
+      counts: { ...preview.counts, workouts: opts.fileWorkouts ?? preview.counts.workouts },
+      currentCounts: {
+        ...preview.currentCounts,
+        workouts: opts.phoneWorkouts ?? preview.currentCounts.workouts,
+      },
+    })),
     restore: vi.fn(async () => undefined),
     canUndoRestore: vi.fn(async () => opts.canUndo ?? false),
     undoRestore: vi.fn(async () => undefined),
@@ -90,6 +103,54 @@ describe('BackupScreen', () => {
     await waitFor(() => expect(confirm).toHaveBeenCalled());
     expect(backup.restore).not.toHaveBeenCalled();
     expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('warns when the file has fewer workouts than the phone', async () => {
+    setup({ fileWorkouts: 2, phoneWorkouts: 5 });
+    await pickFile();
+    expect(
+      screen.getByText(/This backup has 2 workouts and this phone has 5/).getAttribute('role'),
+    ).toBe('alert');
+  });
+
+  it('says "1 workout" for a file with one', async () => {
+    setup({ fileWorkouts: 1, phoneWorkouts: 5 });
+    await pickFile();
+    expect(screen.getByText(/This backup has 1 workout and this phone has 5/)).toBeTruthy();
+  });
+
+  it('has no such warning when the file has as many workouts or more', async () => {
+    for (const fileWorkouts of [5, 6]) {
+      setup({ fileWorkouts, phoneWorkouts: 5 });
+      await pickFile();
+      expect(screen.queryByText(/This backup has/)).toBeNull();
+      cleanup();
+    }
+  });
+
+  it('backs up from the preview and keeps the preview open', async () => {
+    const { backup, ctx } = setup();
+    await pickFile();
+    fireEvent.click(screen.getByText('Back up this phone first'));
+    await waitFor(() => expect(screen.getByText(/Last backup:/)).toBeTruthy());
+    expect(backup.createBackupBlob).toHaveBeenCalledTimes(1);
+    expect(ctx.platform.shareOrDownload).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Replace all my data')).toBeTruthy();
+    expect(backup.restore).not.toHaveBeenCalled();
+  });
+
+  it('says an earlier undo copy will be replaced only when there is one', async () => {
+    const ending = 'Your earlier undo copy will be replaced.';
+    for (const canUndo of [true, false]) {
+      const { confirm } = setup({ canUndo, confirm: false });
+      if (canUndo) await screen.findByText('Undo last restore');
+      await pickFile();
+      fireEvent.click(screen.getByText('Replace all my data'));
+      await waitFor(() => expect(confirm).toHaveBeenCalled());
+      const [{ message }] = confirm.mock.calls[0] as unknown as [{ message: string }];
+      expect(message.endsWith(ending)).toBe(canUndo);
+      cleanup();
+    }
   });
 
   it('shows the plain message when the file is refused', async () => {
