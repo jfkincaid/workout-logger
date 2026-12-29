@@ -4,6 +4,24 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-29: Security check, 9 pass, 2 fail
+
+**What was checked:** REVIEW.md section 8 on `main` at e9b7f0e, comparing with the `m10` tag (no earlier "Security check" entry). Pull requests 139 to 164. Model: Sonnet 5.6 (claude-sonnet-5-6).
+
+1. Text on screen: pass. No HTML sinks; data-built links start with `#`, and the only other one is the local file download.
+2. Network: pass. No network calls or addresses in `src`; `index.html`, and so the Content Security Policy, is unchanged.
+3. Restore: pass. New fields `notStarted` and `cardioStyle` accept one value each and have bad-file tests that show nothing changed; the fix 24b checks are in; the new `rateEachRound` setting is type-checked on read.
+4. CSV: pass. Every column, including the new `cardio_style`, goes through `csvField`.
+5. Packages: pass. `package.json` changes only the version (0.9.0 to 0.10.0, pull request 141); `package-lock.json` was not opened (blocked), only seen to change two lines. `npm audit --omit=dev` shows 0. Full audit: 10 findings, 2 high (`domutils`, and `css-select` above it, brought in by `@preact/preset-vite`), build tools only.
+6. Workflows: pass. The one change makes CI's token read-only (fix 3e); only `actions/...` actions.
+7. GitHub settings: **fail**. The ruleset requires "Browser tests" but not "check". Dependabot alerts and security updates, secret scanning and push protection are on; 7 open alerts, all under a week old.
+8. Plugins: pass. No new plugins; `src/plugin-host` unchanged.
+9. Updates: pass. `registerType: 'prompt'`, and the notice still waits while a workout is open.
+10. Help: **fail** (wording only). The README bullet puts Backup & export under Settings (fix 40b). Help and the fix 40a paragraphs are true.
+11. Pull requests: pass. All 26 came from this repository under Joel's account. 141 and 155 lack the usual title prefix.
+
+---
+
 ## 2026-12-29: Timer tucked away on boxing cards (fix 43d)
 
 **What happened:** trying the new rounds card, Joel added Boxing (Sparring) and got rounds of 0:02, 0:01 and 0:13 marked timed, and thought the card defaulted to live timing. It opens with typed boxes, but Start sat beside Log at the same size, and Next ended one round and started the next at once, counting the rest as round time. Joel picked "Tuck the timer away".
