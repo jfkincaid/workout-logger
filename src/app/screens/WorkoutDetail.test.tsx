@@ -138,6 +138,14 @@ describe('workout detail screen', () => {
     await screen.findByText('Seat at 5');
   });
 
+  it('stops the Workout notes box at 2,000 characters', async () => {
+    const { core } = await setup();
+    mount(core);
+    fireEvent.click(await screen.findByText('Edit'));
+    const box = await screen.findByLabelText('Workout notes');
+    expect(box.getAttribute('maxlength')).toBe('2000');
+  });
+
   it('moves the start to the day before', async () => {
     const { core, workoutId } = await setup();
     mount(core);

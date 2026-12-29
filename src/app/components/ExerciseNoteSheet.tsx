@@ -1,5 +1,6 @@
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { NOTES_MAX_LENGTH } from '../../core/model/validation';
 import { Button, Sheet, Stack } from '../../ui';
 
 export interface ExerciseNoteSheetProps {
@@ -31,6 +32,7 @@ export function ExerciseNoteSheet({
         <textarea
           aria-label="Note"
           rows={3}
+          maxLength={NOTES_MAX_LENGTH}
           autocapitalize="sentences"
           value={text}
           onInput={(e) => setText(e.currentTarget.value)}
