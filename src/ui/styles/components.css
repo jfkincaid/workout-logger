@@ -337,6 +337,24 @@
   font-size: var(--font-size-small);
   color: var(--color-muted);
 }
+/* A boxing card's timer, kept quiet so that Log is the one obvious button. */
+.piece-entry__time {
+  align-self: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+.piece-entry__time:focus-visible {
+  outline: 2px solid var(--color-accent);
+}
+.piece-entry__time:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .cardio-timer {
   display: flex;
   flex-direction: column;

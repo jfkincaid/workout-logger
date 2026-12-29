@@ -14,6 +14,8 @@ export interface CardioTimerProps {
   invalid: boolean;
   /** True while something is being saved; every button is disabled. */
   saving: boolean;
+  /** When false there is no Next button and Stop fills the row. */
+  showNext?: boolean;
 }
 
 /** `Timer 12 minutes 34 seconds`, with hours from an hour up. */
@@ -24,7 +26,7 @@ function spokenTime(total: number): string {
   return ['Timer', ...(h > 0 ? [part(h, 'hour')] : []), ...parts].join(' ');
 }
 
-/** The running clock of a timed cardio piece, with Stop, Next and Cancel under it. */
+/** The running clock of a timed cardio piece, with Stop, Next (unless hidden) and Cancel under it. */
 export function CardioTimer({
   startedAt,
   onStop,
@@ -32,6 +34,7 @@ export function CardioTimer({
   onCancel,
   invalid,
   saving,
+  showNext = true,
 }: CardioTimerProps): JSX.Element {
   const [now, setNow] = useState(() => nowIso());
   // A layout effect, so the interval starts the moment the clock is on screen.
@@ -58,9 +61,11 @@ export function CardioTimer({
         <Button variant="primary" onClick={onStop} disabled={invalid || saving}>
           Stop
         </Button>
-        <Button onClick={onNext} disabled={invalid || saving}>
-          Next
-        </Button>
+        {showNext ? (
+          <Button onClick={onNext} disabled={invalid || saving}>
+            Next
+          </Button>
+        ) : null}
       </div>
       <div class="cardio-timer__cancel">
         <Button onClick={onCancel} disabled={saving}>

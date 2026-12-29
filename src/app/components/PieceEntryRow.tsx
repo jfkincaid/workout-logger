@@ -150,6 +150,7 @@ export function PieceEntryRow({
           onStop={() => onStop(extras(), false)}
           onNext={() => onStop(extras(), true)}
           onCancel={onCancel}
+          showNext={!rounds}
           invalid={!extrasValid}
           saving={saving}
         />
@@ -208,9 +209,11 @@ export function PieceEntryRow({
       {running ? null : (
         <>
           <div class="set-entry__actions">
-            <Button onClick={onStart} disabled={startDisabled || saving}>
-              Start
-            </Button>
+            {rounds ? null : (
+              <Button onClick={onStart} disabled={startDisabled || saving}>
+                Start
+              </Button>
+            )}
             <Button
               variant="primary"
               onClick={() => onLog({ seconds, ...extras() }, rounds ? (count ?? 1) : 1)}
@@ -219,6 +222,16 @@ export function PieceEntryRow({
               Log
             </Button>
           </div>
+          {rounds ? (
+            <button
+              type="button"
+              class="piece-entry__time"
+              onClick={onStart}
+              disabled={startDisabled || saving}
+            >
+              Time a round
+            </button>
+          ) : null}
           {startNote ? <p class="piece-entry__effort">{startNote}</p> : null}
         </>
       )}

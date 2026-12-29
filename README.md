@@ -148,9 +148,24 @@ Cardio exercises, like Walk (Treadmill), log time instead of sets.
 3. Tap **Log**. The card lists Round 1, Round 2 and so on, with the total time worked.
 
 - **Add round** opens the boxes for one more round. **Repeat last round** adds a copy of your last round.
-- To time a round, tap **Start** at the bell and **Stop** when the round ends. Leave out the rest between rounds, so the total is time worked.
-- To rate each round, tap **More**, **Settings**, then turn on **Rate each boxing round**. Your rating after **Finish** stays the main number.
 - **Boxing (Sparring)** keeps sparring apart from bag and pad work.
+
+#### Time a round
+
+1. On the boxing card, tap **Time a round** under **Log** at the bell.
+2. Tap **Stop** when the round ends. The rest between rounds stays out, so the total is time worked.
+3. For the next round, tap **Add round**, then **Time a round** again.
+
+- **Cancel** under the clock throws that round away.
+- Forgot to tap **Stop**? Tap the round in the list to fix its time.
+
+#### Choose how to log boxing
+
+- **Type all rounds after the session:** quickest, with no phone in your gloves. Each round keeps the time you typed it, so it can't be lined up with heart rate from your watch.
+- **Type each round during the rest:** keeps a running count, but a one-minute rest is short with gloves on.
+- **Time each round:** saves when each round started and ended, so the CSV export can line rounds up with your watch's heart rate and show your rest. It means touching the phone at every bell.
+- **Rate each round:** turn on **Rate each boxing round** in **More**, **Settings**. It shows how hard rounds got as you tired, but studies haven't tested it as a measure of training load, and ratings given later from memory are weaker.
+- **Rate the whole session:** the 0 to 10 question after **Finish**. This is the measure research supports for boxing, so answer it even if you skip the rest.
 
 ### Routines
 

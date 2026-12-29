@@ -285,6 +285,31 @@ describe('rounds card (fix 43c)', () => {
     await waitFor(() => expect(button('Log').disabled).toBe(false));
   });
 
+  it('offers Time a round in place of Start, and its timer has no Next', async () => {
+    const { core, item } = await setup(pads);
+    await screen.findByRole('button', { name: 'Log' });
+    expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
+    fireEvent.click(button('Time a round'));
+    const timer = (await screen.findByRole('timer')).parentElement!;
+    expect(within(timer).getByRole('button', { name: 'Cancel' })).toBeTruthy();
+    expect(within(timer).queryByRole('button', { name: 'Next' })).toBeNull();
+    const stop = vi.spyOn(core.workouts, 'stopCardioTimer');
+    fireEvent.click(button('Stop'));
+    await screen.findByRole('list', { name: 'Logged time' });
+    expect(stop).toHaveBeenCalledWith(item.id, expect.any(Object), { next: false });
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0]).toContain('timed');
+  });
+
+  it('keeps Start and Next on a treadmill card', async () => {
+    await setup();
+    await screen.findByRole('button', { name: 'Log' });
+    expect(screen.queryByRole('button', { name: 'Time a round' })).toBeNull();
+    fireEvent.click(button('Start'));
+    await screen.findByRole('timer');
+    expect(screen.getByRole('button', { name: 'Next' })).toBeTruthy();
+  });
+
   it('shows Effort with the setting on', async () => {
     const { repo } = createMemoryRepository();
     await repo.putExercise(pads);
