@@ -468,4 +468,30 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
       },
     ],
   },
+  {
+    id: 'privacy',
+    title: 'Security and privacy',
+    blocks: [
+      {
+        kind: 'text',
+        text: 'Your workouts are stored only on this phone, inside the app. Nothing is sent anywhere, and there is no account and no tracking.',
+      },
+      {
+        kind: 'text',
+        text: 'The app has no lock of its own, so anyone who can unlock your phone can see your history. Backup and CSV files are plain files that anyone can read, so share them only with people you trust.',
+      },
+      {
+        kind: 'text',
+        text: 'Restore only backups you made yourself or got from someone you trust. Restoring replaces everything on this phone. **Undo last restore** on the Backup & export screen brings back what you had.',
+      },
+      {
+        kind: 'text',
+        text: 'The official app is only at jfkincaid.github.io/workout-logger. Copies at other addresses are not this app and may not be safe.',
+      },
+      {
+        kind: 'text',
+        text: 'The app never asks for payment details.',
+      },
+    ],
+  },
 ];

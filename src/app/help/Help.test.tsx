@@ -20,6 +20,7 @@ const TITLES = [
   'CSV export',
   'Data',
   'Update the app',
+  'Security and privacy',
 ];
 
 function mount(): void {
@@ -55,7 +56,7 @@ describe('Help screen', () => {
     expect(await screen.findByRole('heading', { name: 'Help' })).toBeTruthy();
   });
 
-  it('shows the eleven sections in order, all closed', async () => {
+  it('shows the twelve sections in order, all closed', async () => {
     window.location.hash = '#/help';
     mount();
     await screen.findByRole('heading', { name: 'Help' });
@@ -104,8 +105,8 @@ describe('Help screen', () => {
 });
 
 describe('Help content', () => {
-  it('has eleven sections with a title, at least one block and unique ids', () => {
-    expect(HELP_SECTIONS).toHaveLength(11);
+  it('has twelve sections with a title, at least one block and unique ids', () => {
+    expect(HELP_SECTIONS).toHaveLength(12);
     for (const s of HELP_SECTIONS) {
       expect(s.title.trim()).not.toBe('');
       expect(s.blocks.length).toBeGreaterThan(0);
