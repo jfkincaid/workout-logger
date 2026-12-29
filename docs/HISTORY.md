@@ -4,6 +4,16 @@ Dated decisions and review results, newest first. Each entry says what was decid
 
 ---
 
+## 2026-12-29: Boxing logged as rounds (fixes 43b and 43c)
+
+**What happened:** Joel noticed that the boxing cards show Min, Sec, Miles and Effort, like a treadmill, and asked whether they should be rounds, with research on how exercise scientists record boxing. The planner found that every boxing study counts rounds × round length × rest and none records distance, wrote it up with references, and drew a rounds card. Joel asked about default round length, part minutes and when rounds get logged, then chose: "Keep the time logging as you had originally — do the standard 3 mins", and for effort per round, "Settings switch, off at first".
+
+**Decision:** an optional `cardioStyle: 'rounds'` on the four boxing built-ins (schema version 8). Their card drops Miles, reads in rounds, opens at 3:00 and remembers the last length, and has a Rounds box that logs several rounds at once, because with gloves on most rounds will be typed in afterward. Effort per round is hidden until the Rate each boxing round setting is on, since only the whole-session rating is well supported. No rest box: timed rounds already give rest in the CSV.
+
+**Plan change:** follow-up fixes 43b (data) and 43c (card).
+
+---
+
 ## 2026-12-28: Security review, six fixes and a repeatable security check
 
 **What happened:** Joel asked for security reviews so a malicious actor could not abuse the app, with the vulnerabilities found, and a short note for users about anything that can't be fixed. The planner did a read-only review of `main` at 4e38134 (version 0.10.0) and the repository's GitHub settings. Report: "Workout Logger security review" (Claude Doc, 2026-12-28).
