@@ -1,5 +1,6 @@
 import { render } from 'preact';
 import { App } from './app/App';
+import { isFramed } from './app/frame';
 import { CoreContext } from './app/coreContext';
 import { version as appVersion } from '../package.json';
 import { createCore } from './core';
@@ -17,6 +18,11 @@ import { createDexieRepository } from './storage/dexie/dexieRepository';
 async function boot(): Promise<void> {
   const root = document.getElementById('app');
   if (!root) return;
+  if (isFramed(window)) {
+    root.textContent =
+      'This app only runs from its own address: jfkincaid.github.io/workout-logger';
+    return;
+  }
   const repository = createDexieRepository();
   await seedExercises(repository);
   const core = createCore({
