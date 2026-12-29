@@ -292,8 +292,22 @@ The file is named `workout-logger-sets-YYYY-MM-DD.csv`, with the oldest workouts
 - The app never reloads by itself. While a workout is open, the message waits until you finish or discard it.
 - The version number is at the bottom of Help and of **More**, **Settings**.
 
-## Privacy
+### Security and privacy
+
+See [Security and privacy](#security-and-privacy-1) below.
+
+## Security and privacy
 
 - Your workouts stay on your phone. They are stored in the browser's own database on the device, and the app never sends them anywhere.
 - There is no tracking, no analytics, no accounts and no third-party code. The app makes no network requests of its own, and a Content Security Policy in `index.html` makes the browser enforce this.
 - Backups are files you create and keep yourself (Settings, Backup & export). Nothing is uploaded; where the file goes is up to you.
+
+Your workouts are stored only on this phone, inside the app. Nothing is sent anywhere, and there is no account and no tracking.
+
+The app has no lock of its own, so anyone who can unlock your phone can see your history. Backup and CSV files are plain files that anyone can read, so share them only with people you trust.
+
+Restore only backups you made yourself or got from someone you trust. Restoring replaces everything on this phone. **Undo last restore** on the Backup & export screen brings back what you had.
+
+The official app is only at [jfkincaid.github.io/workout-logger](https://jfkincaid.github.io/workout-logger/). Copies at other addresses are not this app and may not be safe.
+
+The app never asks for payment details.
