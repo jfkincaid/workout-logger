@@ -321,8 +321,8 @@ See [Security and privacy](#security-and-privacy-1) below.
 ## Security and privacy
 
 - Your workouts stay on your phone. They are stored in the browser's own database on the device, and the app never sends them anywhere.
-- There is no tracking, no analytics, no accounts and no third-party code. The app makes no network requests of its own, and a Content Security Policy in `index.html` makes the browser enforce this.
-- Backups are files you create and keep yourself (Settings, Backup & export). Nothing is uploaded; where the file goes is up to you.
+- There is no tracking, no analytics, no accounts and no third-party services or scripts. The app makes no network requests of its own, and a Content Security Policy in `index.html` makes the browser enforce this.
+- Backups are files you create and keep yourself (**More**, then **Backup & export**). Nothing is uploaded; where the file goes is up to you.
 
 Your workouts are stored only on this phone, inside the app. Nothing is sent anywhere, and there is no account and no tracking.
 
